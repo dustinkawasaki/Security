@@ -48,8 +48,10 @@ export class VexoraInputManager extends EventTarget {
     return codes.some(code => this.keys.has(code));
   }
 
-  axis(negative, positive) {
-    return (this.isDown(positive) ? 1 : 0) - (this.isDown(negative) ? 1 : 0);
+  axis(negative, positive, alternateNegative, alternatePositive) {
+    const positiveDown = this.isDown(positive) || (alternatePositive && this.isDown(alternatePositive));
+    const negativeDown = this.isDown(negative) || (alternateNegative && this.isDown(alternateNegative));
+    return (positiveDown ? 1 : 0) - (negativeDown ? 1 : 0);
   }
 
   getState() {
