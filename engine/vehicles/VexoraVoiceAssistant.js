@@ -37,8 +37,8 @@ export class VexoraVoiceAssistant {
   stopListening(){if(this.recognition){this.recognition.stop();this.recognition=null}this.listening=false}
   parseCommand(text) {
     const phrase=String(text||"").trim(),normal=phrase.toLocaleLowerCase(this.language);
-    const wake=new RegExp("^hey\\s+"+this.name.replace(/[.*+?^${}()|[\\]\\]/g,"\\$&").toLocaleLowerCase(this.language)+"[, ]*","i");
-    const command=normal.replace(wake,"").trim();
+    const prefix=("hey "+this.name).toLocaleLowerCase(this.language);
+    const command=normal.startsWith(prefix)?normal.slice(prefix.length).replace(/^[, ]+/,"").trim():normal.replace(/^hey\\s+/,"").trim();
     if(/fahr mich nach hause|bring mich nach hause|nach hause fahren/.test(command))
       return {type:"navigate_home",style:"normal",requiresConfirmation:false,spokenName:this.name};
     if(/beeil dich|schneller|ich habe es eilig/.test(command))
