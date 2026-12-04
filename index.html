@@ -44,7 +44,10 @@
 
 <div id="vehicleHud" class="panel">
  <div class="vhrow"><div><div class="kicker">FAHRZEUG</div><b id="vehicleName">VEYRONIX CITY</b><br><small id="vehicleState">Bereit</small></div><div><b id="vehicleSpeed">0 km/h</b><br><small id="vehicleGear">P · Parken</small></div></div>
- <div class="vhrow" style="margin-top:9px"><button id="engineBtn">MOTOR START</button><button id="doorBtn">TÜREN</button><button id="lightBtn">LICHTER</button><button id="exitCarBtn">AUSSTEIGEN</button></div>
+ <div class="vhrow" style="margin-top:8px"><span><small>TANK</small> <b id="vehicleFuel">65 / 65 L</b></span><span><small>MOTOR</small> <b id="vehicleTemp">90 °C</b></span><span><small>DREHZAHL</small> <b id="vehicleRpm">800 RPM</b></span></div>
+ <div style="height:5px;background:#ffffff20;border-radius:8px;margin:6px 0 10px;overflow:hidden"><div id="fuelBar" style="height:100%;width:100%;background:#65e8ff"></div></div>
+ <div class="vhrow"><button id="engineBtn">MOTOR START</button><button id="refuelBtn">TANKEN</button><button id="doorBtn">TÜREN</button><button id="lightBtn">LICHTER</button><button id="exitCarBtn">AUSSTEIGEN</button></div>
+ <div style="margin-top:8px;font-size:9px;color:var(--muted)">COCKPIT-HUD · KM/H · TANK · MOTORTEMPERATUR · RPM</div>
 </div>
 <div id="taxiPanel" class="panel">
  <div class="kicker">VEXORA TAXI</div><b>Fahrdienst</b><div class="meter" id="taxiMeter">0,00 €</div>
@@ -131,19 +134,19 @@ function makeVehicle(spec,x,z){
  for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.88,1.12,.78);root.add(pivot);meshBox(pivot,.08,.52,1.35,bodyMat,side*.42,0,-.55);const win=new THREE.Mesh(new THREE.BoxGeometry(.04,.36,1.12),glass);win.position.set(side*.42,.4,-.55);pivot.add(win);doors.push({pivot,side})}
  const headMat=new THREE.MeshBasicMaterial({color:0xfff0ce});for(const side of [-1,1])meshBox(root,.38,.14,.08,headMat,side*.67,.83,2.13);
  const tailMat=new THREE.MeshBasicMaterial({color:0xff3636});for(const side of [-1,1])meshBox(root,.32,.13,.07,tailMat,side*.68,.83,-2.14);
- const vehicle={root,spec,doors,engine:false,lights:false,doorOpen:false,speed:0,steering:0,owned:false};vehicles.push(vehicle);return vehicle;
+ const vehicle={root,spec,doors,engine:false,lights:false,doorOpen:false,speed:0,steering:0,owned:false,fuel:spec.kind==='SPORTWAGEN'?72:spec.kind==='LIMOUSINE'?68:55,fuelCapacity:spec.kind==='SPORTWAGEN'?72:spec.kind==='LIMOUSINE'?68:55,temperature:90,rpm:800};vehicles.push(vehicle);return vehicle;
 }
 makeVehicle(vehicleFleet[0],6,-12);makeVehicle(vehicleFleet[1],-9,-18);makeVehicle(vehicleFleet[2],13,-26);
 let activeVehicle=null,taxi={active:false,phase:'idle',fare:0,pickup:new THREE.Vector3(35,0,-35),drop:new THREE.Vector3(-45,0,42),distance:0};
 function setDoors(v,open){v.doorOpen=open;v.doors.forEach(d=>{d.pivot.rotation.y=open?d.side*.95:0})}
 function closestVehicle(){let best=null,dist=5.5;for(const v of vehicles){const d=player.position.distanceTo(v.root.position);if(d<dist){best=v;dist=d}}return best}
 function interactVehicle(){if(activeVehicle){setDoors(activeVehicle,true);activeVehicle=null;player.visible=true;document.querySelector('#vehicleHud').style.display='none';toast('Du bist ausgestiegen.');return}
- const v=closestVehicle();if(!v){power();return}setDoors(v,true);activeVehicle=v;v.speed=0;player.visible=false;player.position.copy(v.root.position);document.querySelector('#vehicleHud').style.display='block';document.querySelector('#vehicleName').textContent=v.spec.name;document.querySelector('#vehicleState').textContent='Einstieg · Türen geöffnet';document.querySelector('#vehicleSpeed').textContent='0 km/h';toast('Eingestiegen: '+v.spec.name);
+ const v=closestVehicle();if(!v){power();return}setDoors(v,true);activeVehicle=v;v.speed=0;player.visible=false;player.position.copy(v.root.position);document.querySelector('#vehicleHud').style.display='block';document.querySelector('#vehicleName').textContent=v.spec.name;document.querySelector('#vehicleState').textContent='Einstieg · Türen geöffnet';document.querySelector('#vehicleSpeed').textContent='0 km/h';updateVehicleDashboard(v);toast('Eingestiegen: '+v.spec.name);
  setTimeout(()=>{if(activeVehicle===v)setDoors(v,false)},650)}
 function toggleEngine(){if(!activeVehicle)return;activeVehicle.engine=!activeVehicle.engine;document.querySelector('#engineBtn').textContent=activeVehicle.engine?'MOTOR AUS':'MOTOR START';document.querySelector('#vehicleState').textContent=activeVehicle.engine?'Motor läuft':'Motor aus';toast(activeVehicle.engine?'Motor gestartet':'Motor ausgeschaltet')}
 function toggleVehicleDoors(){if(!activeVehicle)return;setDoors(activeVehicle,!activeVehicle.doorOpen)}
 function toggleVehicleLights(){if(!activeVehicle)return;activeVehicle.lights=!activeVehicle.lights;toast(activeVehicle.lights?'Fahrlicht eingeschaltet':'Fahrlicht ausgeschaltet')}
-document.querySelector('#engineBtn').addEventListener('click',toggleEngine);
+document.querySelector('#engineBtn').addEventListener('click',toggleEngine);document.querySelector('#refuelBtn').addEventListener('click',refuelVehicle);
 document.querySelector('#doorBtn').addEventListener('click',toggleVehicleDoors);
 document.querySelector('#lightBtn').addEventListener('click',toggleVehicleLights);
 document.querySelector('#exitCarBtn').addEventListener('click',interactVehicle);
@@ -177,11 +180,22 @@ let gamepadMessage=false;function readGamepad(){const pads=navigator.getGamepads
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;readGamepad();let moving=false;
  if(activeVehicle){
   const v=activeVehicle, throttle=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0), steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);
-  if(v.engine){v.speed=THREE.MathUtils.damp(v.speed,throttle*v.spec.top,throttle?1.15:2.4,dt);v.root.rotation.y+=steer*dt*Math.min(1.25,Math.abs(v.speed)/55);v.root.translateZ(-v.speed*dt/3.6)}
-  else v.speed=THREE.MathUtils.damp(v.speed,0,3,dt);
+  if(v.engine&&v.fuel>0){
+   const accel=throttle>0?Math.max(0,(v.spec.power/390)*34):throttle<0?-24:0;
+   v.speed+=accel*dt; if(throttle===0)v.speed=THREE.MathUtils.damp(v.speed,0,1.05,dt);
+   v.speed=THREE.MathUtils.clamp(v.speed,-35,v.spec.top);
+   const load=Math.abs(throttle)*(.65+Math.abs(v.speed)/Math.max(1,v.spec.top)*.5);
+   v.fuel=Math.max(0,v.fuel-dt*(.0007+load*(v.spec.kind==='SPORTWAGEN'?.0045:.0025)));
+   v.temperature=THREE.MathUtils.clamp(v.temperature+dt*(throttle>0?load*2.8:-1.1),70,130);
+   v.rpm=THREE.MathUtils.clamp(800+Math.abs(v.speed)*48+Math.abs(throttle)*900,800,7600);
+   if(v.temperature>118){v.speed=THREE.MathUtils.damp(v.speed,Math.min(v.speed,65),2,dt);document.querySelector('#vehicleState').textContent='WARNUNG: MOTOR ÜBERHITZT'}
+   else if(v.fuel<=0){v.engine=false;v.speed=0;document.querySelector('#engineBtn').textContent='MOTOR START';document.querySelector('#vehicleState').textContent='Tank leer · Motor aus';toast('Tank leer.')}
+   else document.querySelector('#vehicleState').textContent='Motor läuft';
+   if(v.speed!==0){v.root.rotation.y+=steer*dt*Math.min(1.15,Math.abs(v.speed)/42)*(v.speed<0?-1:1);v.root.translateZ(-v.speed*dt/3.6)}
+  }else{v.speed=THREE.MathUtils.damp(v.speed,0,3,dt);v.rpm=THREE.MathUtils.damp(v.rpm,0,2,dt);v.temperature=THREE.MathUtils.damp(v.temperature,70,0.12,dt)}
   document.querySelector('#vehicleSpeed').textContent=Math.round(Math.abs(v.speed))+' km/h';
   document.querySelector('#vehicleGear').textContent=v.speed>2?'D · Fahren':v.speed< -2?'R · Rückwärts':'P · Parken';
-  player.position.copy(v.root.position);
+  updateVehicleDashboard(v);player.position.copy(v.root.position);
  }else{
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX+(keys.gpX||0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyY+(keys.gpY||0);let move=right.multiplyScalar(mx).add(forward.multiplyScalar(-my));moving=move.lengthSq()>.025;if(moving){move.normalize();const speed=(hero==='speed'?9.5:hero==='civilian'?4.1:5.4)*(boost?1.7:1);player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(-move.x,-move.z)}
  if(flying&&hero==='armor'){let vertical=(keys[' ']||keys.gpY<-.55?1:0)-(keys.control||keys.gpY>.55?1:0);player.position.y=Math.max(1.2,Math.min(45,player.position.y+vertical*8*dt));player.position.y=THREE.MathUtils.damp(player.position.y,Math.max(player.position.y,1.2),3,dt)}else{velocityY-=17*dt;player.position.y=Math.max(0,player.position.y+velocityY*dt);if(player.position.y===0)velocityY=0}
