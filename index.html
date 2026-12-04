@@ -17,7 +17,7 @@
 #mobile{display:none;position:fixed;inset:auto 0 13px;justify-content:space-between;align-items:end;padding:0 13px;pointer-events:none}.stick-area{width:132px;height:132px;border-radius:50%;background:#08172775;border:1px solid #9deeff70;position:relative;pointer-events:auto;touch-action:none}.stick-knob{position:absolute;width:52px;height:52px;left:39px;top:39px;border-radius:50%;background:#8eeeff70;border:1px solid #c5f8ff;pointer-events:none}.mobile-actions{display:flex;gap:7px;align-items:end;pointer-events:auto}.mobile-actions button{min-width:58px;height:48px;border-radius:11px;background:#071727c9;border:1px solid #8cecff88;color:white;font-size:9px;font-weight:800;touch-action:none}.mobile-actions button:active{background:#1b6686}
 #lookHint{position:fixed;right:14px;bottom:158px;color:#ffffff75;font-size:9px;display:none;pointer-events:none}
 #footer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:8px;color:#d4e4f077;letter-spacing:1.4px;pointer-events:none}
-@media(max-width:700px){#mission{top:76px;width:174px;padding:10px}#stats{top:12px;right:12px;min-width:118px;padding:9px}#brand{top:12px;left:12px}#heroPanel{right:10px;bottom:158px;width:174px;padding:10px}#controls,#footer{display:none}#mobile{display:flex}#lookHint{display:block}#brand b{font-size:11px}#brand small{font-size:8px}.hero{padding:7px 5px}.hero-desc{font-size:9px}}
+@media(max-width:700px){#mobile{display:none}body.playing #mobile{display:flex}#mission{top:76px;width:174px;padding:10px}#stats{top:12px;right:12px;min-width:118px;padding:9px}#brand{top:12px;left:12px}#heroPanel{right:10px;bottom:158px;width:174px;padding:10px}#controls,#footer{display:none}#mobile{display:flex}#lookHint{display:block}#brand b{font-size:11px}#brand small{font-size:8px}.hero{padding:7px 5px}.hero-desc{font-size:9px}}
 @media(max-height:520px) and (max-width:900px){#heroPanel{bottom:10px;right:10px;width:160px}#mobile{bottom:8px}.stick-area{width:105px;height:105px}.stick-knob{left:31px;top:31px;width:42px;height:42px}}
 
 #vehicleHud{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));padding:12px;z-index:3}
@@ -60,14 +60,14 @@
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9baeb9);scene.fog=new THREE.Fog(0x9baeb9,100,390);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,900);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe4f2ff,0x59636b,2.1));const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-90,140,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-170;sun.shadow.camera.right=170;sun.shadow.camera.top=170;sun.shadow.camera.bottom=-170;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.NoToneMapping;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f2ff,0x59636b,1.35));const sun=new THREE.DirectionalLight(0xffedcf,1.05);sun.position.set(-90,140,80);sun.castShadow=false;scene.add(sun);
 const material=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const asphalt=material(0x252b30),concrete=material(0x9a9b96),lineMat=material(0xe1dfd3),glass=material(0x526d7a,.2,.55),darkGlass=material(0x172b38,.18,.55);
 function meshBox(parent,w,h,d,mat,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),material(0x596c5e));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
 const road=material(0x272d32),walk=material(0x9a9c98),lane=material(0xc9c8b9);
-for(let i=-6;i<=6;i++){let p=i*32;meshBox(scene,13,.035,900,road,p,0,0);meshBox(scene,900,.035,13,road,0,0,p);meshBox(scene,7,.13,900,walk,p+10,.04,0);meshBox(scene,900,.13,7,walk,0,.04,p+10);for(let z=-430;z<430;z+=12)meshBox(scene,.12,.04,3,lane,p,.03,z);for(let x=-430;x<430;x+=12)meshBox(scene,3,.04,.12,lane,x,.03,p)}
+for(let i=-4;i<=4;i++){let p=i*32;meshBox(scene,13,.035,900,road,p,0,0);meshBox(scene,900,.035,13,road,0,0,p);meshBox(scene,7,.13,900,walk,p+10,.04,0);meshBox(scene,900,.13,7,walk,0,.04,p+10);for(let z=-420;z<420;z+=36)meshBox(scene,.12,.04,3,lane,p,.03,z);for(let x=-420;x<420;x+=36)meshBox(scene,3,.04,.12,lane,x,.03,p)}
 const facade=[0x747c80,0x9c9b91,0x56636b,0xb0a99b,0x6a7779,0x424e56,0x887d70].map(c=>material(c,.82,.08));
 const windowMats=[material(0x355565,.2,.55),material(0x718c99,.24,.4),material(0x263e4d,.18,.65)];glass.transparent=true;glass.opacity=.38;darkGlass.transparent=true;darkGlass.opacity=.55;
 let seed=29;const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
@@ -76,10 +76,10 @@ function makeBuilding(x,z,w,d,h,n){const g=new THREE.Group();g.position.set(x,0,
  for(let xx=-w/2;xx<=w/2;xx+=w){meshBox(g,.16,h,.16,material(0x41494b),xx,h/2,d/2+.08)}
  if(h>30){meshBox(g,w*.38,1.5,d*.38,facade[(n+2)%facade.length],0,h+.75,0)}
 }
-for(let gx=-5;gx<=5;gx++)for(let gz=-5;gz<=5;gz++){if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;const x=gx*32+(rand()-.5)*5,z=gz*32+(rand()-.5)*5;makeBuilding(x,z,12+rand()*9,12+rand()*9,15+rand()*64,Math.floor(rand()*facade.length))}
-const treeTrunk=material(0x51402f),leaves=material(0x425f4b);for(let i=0;i<110;i++){let x=(rand()-.5)*330,z=(rand()-.5)*330;if(Math.abs(x%32)<11||Math.abs(z%32)<11)continue;meshBox(scene,.45,2.5,.45,treeTrunk,x,1.25,z);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),leaves);crown.position.set(x,3.4,z);crown.castShadow=true;scene.add(crown)}
+for(let gx=-3;gx<=3;gx++)for(let gz=-3;gz<=3;gz++){if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;const x=gx*32+(rand()-.5)*5,z=gz*32+(rand()-.5)*5;makeBuilding(x,z,12+rand()*9,12+rand()*9,15+rand()*64,Math.floor(rand()*facade.length))}
+const treeTrunk=material(0x51402f),leaves=material(0x425f4b);for(let i=0;i<42;i++){let x=(rand()-.5)*330,z=(rand()-.5)*330;if(Math.abs(x%32)<11||Math.abs(z%32)<11)continue;meshBox(scene,.45,2.5,.45,treeTrunk,x,1.25,z);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),leaves);crown.position.set(x,3.4,z);crown.castShadow=true;scene.add(crown)}
 // street lights
-const poleMat=material(0x343b3e,.4,.7),lampMat=new THREE.MeshBasicMaterial({color:0xffe6ad});for(let x=-160;x<=160;x+=32)for(let z=-160;z<=160;z+=32){if(Math.abs(x)<20&&Math.abs(z)<20)continue;meshBox(scene,.12,5,.12,poleMat,x+9,2.5,z+9);meshBox(scene,.9,.12,.35,poleMat,x+9.35,4.9,z+9);meshBox(scene,.55,.09,.3,lampMat,x+9.7,4.82,z+9)}
+const poleMat=material(0x343b3e,.4,.7),lampMat=new THREE.MeshBasicMaterial({color:0xffe6ad});for(let x=-128;x<=128;x+=64)for(let z=-128;z<=128;z+=64){if(Math.abs(x)<20&&Math.abs(z)<20)continue;meshBox(scene,.12,5,.12,poleMat,x+9,2.5,z+9);meshBox(scene,.9,.12,.35,poleMat,x+9.35,4.9,z+9);meshBox(scene,.55,.09,.3,lampMat,x+9.7,4.82,z+9)}
 // Detailed stylized-realistic human character rig (separate articulated limbs, layered clothing, face and footwear)
 const player=new THREE.Group();scene.add(player);
 const skin=material(0xb77f60,.85),hair=material(0x282522),shirt=material(0x273b4d,.65),pants=material(0x202a32,.85),shoe=material(0x171b20,.65),metal=material(0x9bb7c5,.3,.7),red=material(0x873f43,.7),gold=material(0xb68b42,.35,.55);
@@ -191,7 +191,7 @@ stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCap
 document.querySelector('#jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});document.querySelector('#powerBtn').addEventListener('pointerdown',e=>{e.preventDefault();power()});document.querySelector('#flyBtn').addEventListener('pointerdown',e=>{e.preventDefault();toggleFly()});
 // Standard gamepad: left stick move, right stick camera, A jump, X ability, Y flight, LB sprint
 let gamepadMessage=false;function readGamepad(){const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const ax=p.axes||[],bt=p.buttons||[];const dead=v=>Math.abs(v)<.16?0:v;const gx=dead(ax[0]||0),gy=dead(ax[1]||0);if(Math.abs(gx)>.12||Math.abs(gy)>.12){keys.gpX=gx;keys.gpY=gy}else{keys.gpX=0;keys.gpY=0}yaw-=dead(ax[2]||0)*.055;pitch=THREE.MathUtils.clamp(pitch+dead(ax[3]||0)*.035,-.15,.85);if(bt[0]?.pressed&&!keys.gpJump){jump();keys.gpJump=true}if(!bt[0]?.pressed)keys.gpJump=false;if(bt[2]?.pressed&&!keys.gpPower){power();keys.gpPower=true}if(!bt[2]?.pressed)keys.gpPower=false;if(bt[3]?.pressed&&!keys.gpFly){toggleFly();keys.gpFly=true}if(!bt[3]?.pressed)keys.gpFly=false;boost=!!(bt[4]?.pressed||bt[5]?.pressed);if(!gamepadMessage){toast('Controller verbunden');gamepadMessage=true}}}
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;readGamepad();let moving=false;
+const clock=new THREE.Clock();let lastFrame=0;function animate(now=0){requestAnimationFrame(animate);if(now-lastFrame<33)return;lastFrame=now;if(document.hidden)return;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;readGamepad();let moving=false;
  if(activeVehicle){
   const v=activeVehicle, throttle=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0), steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);
   if(v.engine&&v.fuel>0){
@@ -228,7 +228,7 @@ function enterGame(mode){
  currentMode=mode;
  if(mode==='story'){if(!restorePlayerPosition())player.position.set(0,0,6);document.querySelector('#missionDesc').textContent='Willkommen zurück. Dein letzter Standort wurde geladen.'}
  else{player.position.set(0,0,6);document.querySelector('#missionDesc').textContent='Multiplayer-Vorschau: Online-Server und echte Synchronisierung sind noch nicht verbunden.'}
- document.querySelector('#start').style.display='none';
+ document.querySelector('#start').style.display='none';document.body.classList.add('playing');document.querySelector('#mobile').style.display='flex';
  document.querySelector('#taxiCompanyBtn').style.display='block';
  toast(mode==='story'?'Story gestartet · letzter Standort geladen':'Multiplayer-Vorschau gestartet');
  try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch(e){}
