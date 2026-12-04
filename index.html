@@ -1,138 +1,114 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#08111f">
-<title>VEXORA CITY — Open World RP</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08111c"><title>VEXORA CITY — Open World</title>
 <style>
-:root{--cyan:#51e6ff;--blue:#278bff;--panel:rgba(7,15,29,.82);--line:rgba(81,230,255,.25);--muted:#9bb0c8}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111f;color:#eef7ff;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 12px 40px #0006;border-radius:15px}
-#brand{position:fixed;top:18px;left:18px;padding:12px 15px;display:flex;gap:11px;align-items:center;pointer-events:none}
-.logo{width:37px;height:37px;border-radius:11px;background:linear-gradient(140deg,#53eaff,#246bff);display:grid;place-items:center;color:#03101e;font-weight:1000;font-size:19px;box-shadow:0 0 24px #28cfff66}
-#brand b{letter-spacing:2px;font-size:14px}#brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:3px}
-#stats{position:fixed;right:18px;top:18px;padding:12px 15px;min-width:170px;font-size:11px;color:var(--muted)}
-.statline{display:flex;justify-content:space-between;margin:5px 0}.statline strong{color:#fff;font-weight:700}
-#mission{position:fixed;left:18px;top:91px;width:230px;padding:14px}
-.kicker{font-size:9px;letter-spacing:2px;color:var(--cyan);font-weight:800}.mission-title{font-size:14px;font-weight:800;margin:7px 0}.mission-desc{font-size:11px;color:var(--muted);line-height:1.5}
-#controls{position:fixed;left:18px;bottom:18px;padding:12px 14px;font-size:10px;color:var(--muted);line-height:1.8}
-kbd{background:#ffffff16;border:1px solid #ffffff24;border-radius:5px;padding:2px 6px;color:#fff;font:inherit}
-#heroPanel{position:fixed;right:18px;bottom:18px;width:245px;padding:14px}
-#heroPanel h3{margin:5px 0 3px;font-size:15px}.hero-desc{color:var(--muted);font-size:10px;line-height:1.45;margin-bottom:10px}
-.hero-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.hero{border:1px solid #ffffff20;background:#ffffff0b;color:#eaf5ff;border-radius:9px;padding:9px;text-align:left;cursor:pointer;font-size:10px}
-.hero.active{border-color:var(--cyan);background:#38dfff20;box-shadow:inset 0 0 0 1px #38dfff20}
-.hero span{display:block;color:var(--muted);font-size:9px;margin-top:4px}
-button{font-family:inherit}
-#toast{position:fixed;top:22%;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.25s;padding:11px 17px;border-radius:10px;background:#071727ed;border:1px solid var(--line);font-size:12px;pointer-events:none}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(110deg,#050c18dd,#07172ddd);z-index:5}
-.start-card{width:min(520px,calc(100% - 32px));padding:28px;text-align:center}
-.start-card .logo{margin:0 auto 15px;width:54px;height:54px;font-size:26px}
-.start-card h1{font-size:clamp(25px,6vw,42px);letter-spacing:2px;margin:6px 0}
-.start-card p{color:var(--muted);font-size:13px;line-height:1.6}
-.primary{border:0;border-radius:10px;background:linear-gradient(100deg,#43ddf5,#3689ff);color:#061322;font-weight:900;padding:13px 22px;cursor:pointer;margin-top:9px}
-#mobile{position:fixed;inset:auto 0 14px;display:none;justify-content:space-between;padding:0 14px;pointer-events:none}
-.pad{display:grid;grid-template-columns:repeat(3,43px);grid-template-rows:repeat(2,43px);gap:4px;pointer-events:auto}
-.pad button,.actionpad button{background:#071727b8;border:1px solid #8cecff66;color:white;border-radius:10px;font-weight:800;touch-action:none}
-.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}
-.actionpad{display:flex;gap:7px;align-items:end;pointer-events:auto}.actionpad button{padding:12px 10px;font-size:10px}
-#crosshair{position:fixed;left:50%;top:50%;width:5px;height:5px;border:1px solid #b9f5ff;border-radius:50%;opacity:.55;pointer-events:none}
-#footer{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:9px;color:#b8cce0a0;letter-spacing:1px;pointer-events:none}
-@media(max-width:700px){#mission{top:83px;width:190px}#stats{top:18px;min-width:130px}#heroPanel{right:12px;bottom:115px;width:190px}#controls{display:none}#mobile{display:flex}#footer{display:none}#brand{top:12px;left:12px}#stats{top:12px;right:12px}}
+:root{--cyan:#69e8ff;--panel:rgba(7,15,27,.78);--line:#69e8ff55;--muted:#a9bacb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b25;color:#eff8ff;font-family:Inter,system-ui,Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:13px;box-shadow:0 10px 32px #0005}
+#brand{position:fixed;top:16px;left:16px;padding:11px 14px;display:flex;gap:10px;align-items:center;pointer-events:none}.logo{width:35px;height:35px;border-radius:9px;background:linear-gradient(140deg,#7df2ff,#267bdb);display:grid;place-items:center;color:#04111e;font-weight:1000;font-size:19px}#brand b{font-size:13px;letter-spacing:2px}#brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.4px;margin-top:3px}
+#stats{position:fixed;right:16px;top:16px;padding:11px 14px;min-width:145px;font-size:10px;color:var(--muted)}.stat{display:flex;justify-content:space-between;gap:18px;margin:5px 0}.stat strong{color:white}
+#mission{position:fixed;top:83px;left:16px;width:220px;padding:13px}.kicker{font-size:9px;letter-spacing:2px;color:var(--cyan);font-weight:800}.mission-title{font-size:13px;font-weight:800;margin:7px 0}.mission-desc{font-size:10px;color:var(--muted);line-height:1.5}
+#heroPanel{position:fixed;right:16px;bottom:16px;width:230px;padding:13px}#heroPanel h3{margin:6px 0 3px;font-size:14px}.hero-desc{font-size:10px;line-height:1.45;color:var(--muted);margin-bottom:9px}.hero-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.hero{border:1px solid #ffffff25;background:#ffffff0b;color:white;border-radius:8px;padding:8px;text-align:left;font-size:9px}.hero.active{border-color:var(--cyan);background:#38dfff20}.hero span{display:block;color:var(--muted);font-size:8px;margin-top:3px}
+#controls{position:fixed;left:16px;bottom:16px;padding:11px 13px;color:var(--muted);font-size:9px;line-height:1.8}kbd{background:#ffffff16;border:1px solid #ffffff28;border-radius:4px;padding:2px 5px;color:white;font:inherit}
+#toast{position:fixed;top:22%;left:50%;transform:translate(-50%,-8px);opacity:0;transition:.2s;padding:10px 15px;background:#071727ed;border:1px solid var(--line);border-radius:9px;font-size:11px;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(110deg,#050c18dd,#07172ddd);z-index:5}.start-card{width:min(510px,calc(100% - 30px));padding:27px;text-align:center}.start-card .logo{margin:0 auto 14px;width:50px;height:50px;font-size:25px}.start-card h1{font-size:clamp(26px,6vw,42px);letter-spacing:2px;margin:7px 0}.start-card p{color:var(--muted);font-size:12px;line-height:1.6}.primary{border:0;border-radius:9px;background:linear-gradient(100deg,#67eaff,#438cff);color:#061322;font-weight:900;padding:13px 22px;margin-top:8px}
+#mobile{display:none;position:fixed;inset:auto 0 13px;justify-content:space-between;align-items:end;padding:0 13px;pointer-events:none}.stick-area{width:132px;height:132px;border-radius:50%;background:#08172775;border:1px solid #9deeff70;position:relative;pointer-events:auto;touch-action:none}.stick-knob{position:absolute;width:52px;height:52px;left:39px;top:39px;border-radius:50%;background:#8eeeff70;border:1px solid #c5f8ff;pointer-events:none}.mobile-actions{display:flex;gap:7px;align-items:end;pointer-events:auto}.mobile-actions button{min-width:58px;height:48px;border-radius:11px;background:#071727c9;border:1px solid #8cecff88;color:white;font-size:9px;font-weight:800;touch-action:none}.mobile-actions button:active{background:#1b6686}
+#lookHint{position:fixed;right:14px;bottom:158px;color:#ffffff75;font-size:9px;display:none;pointer-events:none}
+#footer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:8px;color:#d4e4f077;letter-spacing:1.4px;pointer-events:none}
+@media(max-width:700px){#mission{top:76px;width:174px;padding:10px}#stats{top:12px;right:12px;min-width:118px;padding:9px}#brand{top:12px;left:12px}#heroPanel{right:10px;bottom:158px;width:174px;padding:10px}#controls,#footer{display:none}#mobile{display:flex}#lookHint{display:block}#brand b{font-size:11px}#brand small{font-size:8px}.hero{padding:7px 5px}.hero-desc{font-size:9px}}
+@media(max-height:520px) and (max-width:900px){#heroPanel{bottom:10px;right:10px;width:160px}#mobile{bottom:8px}.stick-area{width:105px;height:105px}.stick-knob{left:31px;top:31px;width:42px;height:42px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<div id="game"></div>
-<div id="brand"><div class="logo">V</div><div><b>VEXORA CITY</b><small>OPEN WORLD ROLEPLAY</small></div></div>
-<div id="stats" class="panel"><div class="statline"><span>STANDORT</span><strong id="location">DOWNTOWN</strong></div><div class="statline"><span>STATUS</span><strong id="status">BEREIT</strong></div><div class="statline"><span>ROLLE</span><strong id="role">HELD</strong></div><div class="statline"><span>GUTHABEN</span><strong>2.500 €</strong></div></div>
-<div id="mission" class="panel"><div class="kicker">VEXORA DISPATCH</div><div class="mission-title" id="missionTitle">Willkommen in Vexora</div><div class="mission-desc" id="missionDesc">Erkunde die Stadt, entdecke deine Fähigkeiten und finde deinen Platz im RP.</div></div>
-<div id="heroPanel" class="panel"><div class="kicker">CHARAKTER & KRAFT</div><h3 id="heroName">Aero Armor</h3><div class="hero-desc" id="heroDesc">Ein Hightech-Anzug mit Schubdüsen und Energieschild.</div><div class="hero-list">
-<button class="hero active" data-hero="armor">AERO ARMOR<span>Flug · Schild</span></button>
-<button class="hero" data-hero="storm">STORM GUARDIAN<span>Blitz · Sprung</span></button>
-<button class="hero" data-hero="speed">VELOCITY<span>Superspeed</span></button>
-<button class="hero" data-hero="civilian">ZIVILIST<span>Freies RP</span></button>
+<div id="game"></div><div id="brand"><div class="logo">V</div><div><b>VEXORA CITY</b><small>OPEN WORLD ROLEPLAY</small></div></div>
+<div id="stats" class="panel"><div class="stat"><span>GEBIET</span><strong id="location">DOWNTOWN</strong></div><div class="stat"><span>STATUS</span><strong id="status">BEREIT</strong></div><div class="stat"><span>CHARAKTER</span><strong id="role">AERO ARMOR</strong></div></div>
+<div id="mission" class="panel"><div class="kicker">VEXORA DISPATCH</div><div class="mission-title" id="missionTitle">Willkommen in Vexora</div><div class="mission-desc" id="missionDesc">Erkunde die Stadt und entdecke deine eigene Geschichte.</div></div>
+<div id="heroPanel" class="panel"><div class="kicker">CHARAKTER WÄHLEN</div><h3 id="heroName">Aero Armor</h3><div class="hero-desc" id="heroDesc">Technologie-Anzug mit Schubdüsen. Kann fliegen.</div><div class="hero-list">
+<button class="hero active" data-hero="armor">AERO ARMOR<span>Flug · Energie</span></button><button class="hero" data-hero="storm">STORM GUARDIAN<span>Blitz · Sprung</span></button><button class="hero" data-hero="speed">VELOCITY<span>Schnelligkeit</span></button><button class="hero" data-hero="civilian">ZIVILIST<span>Normales Leben</span></button>
 </div></div>
-<div id="controls" class="panel"><b style="color:white">STEUERUNG</b><br><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Bewegen<br><kbd>Maus</kbd> Kamera drehen<br><kbd>F</kbd> Fliegen · <kbd>Shift</kbd> Boost<br><kbd>E</kbd> Spezialfähigkeit · <kbd>R</kbd> Mission<br><kbd>1</kbd>–<kbd>4</kbd> Charakter wechseln</div>
-<div id="crosshair"></div><div id="toast"></div><div id="footer">VEXORA CITY · EARLY ACCESS PROTOTYPE</div>
-<div id="mobile"><div class="pad"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actionpad"><button id="flyBtn">FLUG</button><button id="powerBtn">POWER</button></div></div>
-<div id="start"><div class="start-card panel"><div class="logo">V</div><div class="kicker">EINE NEUE WELT BEGINNT</div><h1>VEXORA CITY</h1><p>Deine Stadt. Deine Geschichte. Deine Fähigkeiten.<br>Erkunde eine 3D-Open-World und starte dein eigenes Roleplay-Abenteuer.</p><button class="primary" id="startBtn">SPIEL STARTEN</button><p style="font-size:10px;margin-top:14px">Am Computer: WASD + Maus · Auf dem Handy: Touch-Steuerung</p></div></div>
+<div id="controls" class="panel"><b style="color:white">STEUERUNG</b><br><kbd>W A S D</kbd> Bewegen · Maus ziehen: Kamera<br><kbd>Shift</kbd> Sprint · <kbd>Leertaste</kbd> Springen<br><kbd>F</kbd> Fliegen (nur Aero Armor) · <kbd>E</kbd> Fähigkeit<br><kbd>1–4</kbd> Charakter wechseln · Controller unterstützt</div>
+<div id="mobile"><div class="stick-area" id="stick"><div class="stick-knob" id="knob"></div></div><div class="mobile-actions"><button id="jumpBtn">SPRUNG</button><button id="powerBtn">POWER</button><button id="flyBtn" style="display:none">FLUG</button></div></div>
+<div id="lookHint">RECHTE BILDSCHIRMHÄLFTE: UMSCHAUEN</div><div id="toast"></div><div id="footer">VEXORA CITY · OPEN WORLD PROTOTYPE</div>
+<div id="start"><div class="start-card panel"><div class="logo">V</div><div class="kicker">OPEN WORLD ROLEPLAY</div><h1>VEXORA CITY</h1><p>Eine lebendige 3D-Stadt. Erkunde Straßen und Plätze, wähle deinen Charakter und starte dein Abenteuer.<br>Unterstützt Touch, Tastatur und Controller.</p><button class="primary" id="startBtn">SPIEL STARTEN</button><p style="font-size:10px">PC: WASD + Maus · Handy: linker Joystick + rechts umsehen · Controller: beide Sticks</p></div></div>
 <script type="module">
 import * as THREE from 'three';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4db);scene.fog=new THREE.Fog(0x9bc4db,90,330);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;document.querySelector('#game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdff5ff,0x40516a,2.0));
-const sun=new THREE.DirectionalLight(0xfff0d7,2.4);sun.position.set(-80,120,70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-160;sun.shadow.camera.right=160;sun.shadow.camera.top=160;sun.shadow.camera.bottom=-160;scene.add(sun);
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const asphalt=mat(0x242d38),sidewalk=mat(0x9aa6ad),white=mat(0xe4e9e9),glass= new THREE.MeshStandardMaterial({color:0x5e9db8,roughness:.22,metalness:.45}),darkGlass=new THREE.MeshStandardMaterial({color:0x172b3b,roughness:.18,metalness:.5}),green=mat(0x315e4c),trunk=mat(0x55402d);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x526d61));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-const roadMat=asphalt;
-function box(w,h,d,material,x,y,z,sh=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;scene.add(o);return o}
-for(let i=-5;i<=5;i++){const p=i*28;box(11,.025,600,roadMat,p,.01,0,false);box(600,.025,11,roadMat,0,.012,p,false);box(17,.06,600,sidewalk,p+(i%2?8:-8),.04,0,false);box(600,.06,17,sidewalk,0,.04,p+(i%2?8:-8),false);
- for(let t=-270;t<=270;t+=28){box(.13,.035,3,white,p,.04,t,false);box(3,.035,.13,white,t,.04,p,false)}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9baeb9);scene.fog=new THREE.Fog(0x9baeb9,100,390);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,900);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f2ff,0x59636b,2.1));const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-90,140,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-170;sun.shadow.camera.right=170;sun.shadow.camera.top=170;sun.shadow.camera.bottom=-170;scene.add(sun);
+const material=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const asphalt=material(0x252b30),concrete=material(0x9a9b96),lineMat=material(0xe1dfd3),glass=material(0x526d7a,.2,.55),darkGlass=material(0x172b38,.18,.55);
+function meshBox(parent,w,h,d,mat,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),material(0x596c5e));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const road=material(0x272d32),walk=material(0x9a9c98),lane=material(0xc9c8b9);
+for(let i=-6;i<=6;i++){let p=i*32;meshBox(scene,13,.035,900,road,p,0,0);meshBox(scene,900,.035,13,road,0,0,p);meshBox(scene,7,.13,900,walk,p+10,.04,0);meshBox(scene,900,.13,7,walk,0,.04,p+10);for(let z=-430;z<430;z+=12)meshBox(scene,.12,.04,3,lane,p,.03,z);for(let x=-430;x<430;x+=12)meshBox(scene,3,.04,.12,lane,x,.03,p)}
+const facade=[0x747c80,0x9c9b91,0x56636b,0xb0a99b,0x6a7779,0x424e56,0x887d70].map(c=>material(c,.82,.08));
+const windowMats=[material(0x355565,.2,.55),material(0x718c99,.24,.4),material(0x263e4d,.18,.65)];
+let seed=29;const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+function makeBuilding(x,z,w,d,h,n){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const wall=facade[n%facade.length];meshBox(g,w,h,d,wall,0,h/2,0);
+ const floors=Math.floor(h/3.2);for(let f=0;f<floors;f++){const y=1.3+f*3.2;for(let xx=-w/2+1.25;xx<w/2-.8;xx+=2.8){const wm=windowMats[(n+f+Math.floor(xx))%3];meshBox(g,1.35,1.55,.055,wm,xx,y,d/2+.035);meshBox(g,1.35,1.55,.055,wm,xx,y,-d/2-.035)}}
+ for(let xx=-w/2;xx<=w/2;xx+=w){meshBox(g,.16,h,.16,material(0x41494b),xx,h/2,d/2+.08)}
+ if(h>30){meshBox(g,w*.38,1.5,d*.38,facade[(n+2)%facade.length],0,h+.75,0)}
 }
-const buildingMats=[0x697f91,0x9babb4,0x526879,0xb0a99b,0x7d8c96,0x435c6d].map(c=>mat(c,.75,.12));
-function building(x,z,w,d,h,idx){const b=box(w,h,d,buildingMats[idx%buildingMats.length],x,h/2,z);const floors=Math.floor(h/3.5);for(let y=1.8;y<h-1;y+=3.5){for(let xx=-w/2+1.4;xx<w/2-1;xx+=3.2){const win=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.35,.07),idx%3===0?darkGlass:glass);win.position.set(x+xx,y,z+d/2+.045);scene.add(win);const win2=win.clone();win2.position.z=z-d/2-.045;scene.add(win2)}}
- if(h>35){box(w*.3,1.5,d*.3,buildingMats[(idx+2)%buildingMats.length],x,h+.75,z)}return b}
-let seed=17;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
-for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){if(Math.abs(gx)<1&&Math.abs(gz)<1)continue;const x=gx*28+(rand()-.5)*5,z=gz*28+(rand()-.5)*5,w=10+rand()*7,d=10+rand()*7,h=12+rand()*57;building(x,z,w,d,h,Math.floor(rand()*buildingMats.length));
- if(rand()>.35){const tx=x+(rand()-.5)*12,tz=z+(rand()-.5)*12;box(.5,3,.5,trunk,tx,1.5,tz);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.2,1),green);crown.position.set(tx,4,tz);crown.castShadow=true;scene.add(crown)}
-}
-const plaza=box(32,.3,32,mat(0x9daeb5),0,.05,0);plaza.position.y=.05;
-for(let i=0;i<4;i++){const fountain=new THREE.Mesh(new THREE.CylinderGeometry(3,3.5,.7,32),mat(0x718b98));fountain.position.set((i%2?1:-1)*10,.5,(i<2?-10:10));scene.add(fountain);const water=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.12,32),mat(0x45b9d1,.2,.3));water.position.set(fountain.position.x,.9,fountain.position.z);scene.add(water)}
-// parked city vehicles
-const carColors=[0x2677a8,0xb8c5cc,0x293746,0x9b493c,0x3f806f].map(c=>mat(c,.35,.45));
-function car(x,z,color,rot=0){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,.8,4.2),color);body.position.y=.75;body.castShadow=true;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.7,2),darkGlass);cabin.position.set(0,1.42,-.15);g.add(cabin);for(const xx of [-1,1])for(const zz of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x10151b));wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.42,zz);g.add(wheel)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);return g}
-for(let i=0;i<18;i++){let x=(Math.floor(rand()*9)-4)*28+ (rand()>.5?9:-9),z=(Math.floor(rand()*9)-4)*28+(rand()>.5?8:-8);if(Math.abs(x)<18&&Math.abs(z)<18)continue;car(x,z,carColors[i%carColors.length],rand()>.5?Math.PI/2:0)}
-// Character rig with human proportions and suit details
+for(let gx=-5;gx<=5;gx++)for(let gz=-5;gz<=5;gz++){if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;const x=gx*32+(rand()-.5)*5,z=gz*32+(rand()-.5)*5;makeBuilding(x,z,12+rand()*9,12+rand()*9,15+rand()*64,Math.floor(rand()*facade.length))}
+const treeTrunk=material(0x51402f),leaves=material(0x425f4b);for(let i=0;i<110;i++){let x=(rand()-.5)*330,z=(rand()-.5)*330;if(Math.abs(x%32)<11||Math.abs(z%32)<11)continue;meshBox(scene,.45,2.5,.45,treeTrunk,x,1.25,z);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),leaves);crown.position.set(x,3.4,z);crown.castShadow=true;scene.add(crown)}
+// street lights
+const poleMat=material(0x343b3e,.4,.7),lampMat=new THREE.MeshBasicMaterial({color:0xffe6ad});for(let x=-160;x<=160;x+=32)for(let z=-160;z<=160;z+=32){if(Math.abs(x)<20&&Math.abs(z)<20)continue;meshBox(scene,.12,5,.12,poleMat,x+9,2.5,z+9);meshBox(scene,.9,.12,.35,poleMat,x+9.35,4.9,z+9);meshBox(scene,.55,.09,.3,lampMat,x+9.7,4.82,z+9)}
+// Detailed stylized-realistic human character rig (separate articulated limbs, layered clothing, face and footwear)
 const player=new THREE.Group();scene.add(player);
-const skin=mat(0xc58f70),suitBlue=mat(0x172d47,.35,.55),suitSilver=mat(0x9db9ca,.3,.65),gold=mat(0xf4b94f,.3,.55),red=mat(0x9f3142,.4,.25);
-function limb(parent,rad,len,material,x,y,z){const o=new THREE.Mesh(new THREE.CapsuleGeometry(rad,len,4,8),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-const torso=new THREE.Mesh(new THREE.BoxGeometry(.78,1.05,.42),suitBlue);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
-const chest=new THREE.Mesh(new THREE.BoxGeometry(.52,.48,.06),suitSilver);chest.position.set(0,1.62,.24);player.add(chest);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.25,20,16),skin);head.position.y=2.35;head.castShadow=true;player.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x25212a));hair.position.y=2.43;player.add(hair);
-const armL=limb(player,.12,.65,suitBlue,-.52,1.58,0),armR=limb(player,.12,.65,suitBlue,.52,1.58,0);
-const legL=limb(player,.14,.72,suitBlue,-.22,.55,0),legR=limb(player,.14,.72,suitBlue,.22,.55,0);
-const bootL=box(.28,.2,.42,suitSilver,0,0,0),bootR=bootL.clone();player.add(bootL,bootR);bootL.position.set(-.22,.12,.07);bootR.position.set(.22,.12,.07);
-const cape=new THREE.Mesh(new THREE.BoxGeometry(.72,1.2,.06),red);cape.position.set(0,1.42,-.29);player.add(cape);
-const core=new THREE.Mesh(new THREE.SphereGeometry(.12,16,16),new THREE.MeshBasicMaterial({color:0x65efff}));core.position.set(0,1.65,.3);player.add(core);
-player.position.set(0,0,7);
-const beacon=new THREE.Group();const beaconBase=new THREE.Mesh(new THREE.CylinderGeometry(.6,.8,.25,20),gold);beacon.add(beaconBase);const beaconOrb=new THREE.Mesh(new THREE.SphereGeometry(.35,20,16),new THREE.MeshBasicMaterial({color:0x43e8ff}));beaconOrb.position.y=.7;beacon.add(beaconOrb);beacon.position.set(48,0,-42);scene.add(beacon);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.045,8,48),new THREE.MeshBasicMaterial({color:0x48eaff}));ring.rotation.x=Math.PI/2;ring.position.y=.2;ring.visible=false;scene.add(ring);
-const keys={};let yaw=0,camPitch=.22,velocityY=0,flying=false,boost=false,hero='armor',role='HELD',missionDone=false,lastToast=0;
-const heroData={armor:['Aero Armor','Ein Hightech-Anzug mit Schubdüsen und Energieschild.'],storm:['Storm Guardian','Ein mythischer Beschützer mit Blitzenergie und gewaltigem Sprung.'],speed:['Velocity','Bewege dich blitzschnell durch die Straßen der Stadt.'],civilian:['Zivilist','Erlebe das Stadtleben ganz ohne Superkräfte.']};
-function toast(s){const t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');clearTimeout(lastToast);lastToast=setTimeout(()=>t.classList.remove('show'),2100)}
-function setHero(h){hero=h;document.querySelectorAll('.hero').forEach(b=>b.classList.toggle('active',b.dataset.hero===h));document.querySelector('#heroName').textContent=heroData[h][0];document.querySelector('#heroDesc').textContent=heroData[h][1];cape.visible=h==='storm';core.visible=h==='armor';torso.material=h==='storm'?red:h==='speed'?gold:h==='civilian'?mat(0x344c61):suitBlue;[armL,armR,legL,legR].forEach(o=>o.material=torso.material);if(h==='civilian'){flying=false;toast('Zivilist ausgewählt — freies RP!')}else toast(heroData[h][0]+' ausgewählt')}
+const skin=material(0xb77f60,.85),hair=material(0x282522),shirt=material(0x273b4d,.65),pants=material(0x202a32,.85),shoe=material(0x171b20,.65),metal=material(0x9bb7c5,.3,.7),red=material(0x873f43,.7),gold=material(0xb68b42,.35,.55);
+const hips=new THREE.Group();hips.position.y=1.02;player.add(hips);
+meshBox(hips,.48,.42,.29,pants,0,0,0);
+const torsoPivot=new THREE.Group();torsoPivot.position.y=.23;hips.add(torsoPivot);meshBox(torsoPivot,.68,.78,.34,shirt,0,.42,0);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.17,12),skin);neck.position.y=.86;torsoPivot.add(neck);
+const face=new THREE.Group();face.position.set(0,1.12,.015);torsoPivot.add(face);const head=new THREE.Mesh(new THREE.SphereGeometry(.205,24,20),skin);head.scale.set(.88,1.12,.92);face.add(head);
+const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.211,20,12,0,Math.PI*2,0,Math.PI*.52),hair);hairCap.position.y=.065;face.add(hairCap);
+const eyeMat=new THREE.MeshBasicMaterial({color:0x171a1c});for(const x of [-.075,.075]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),eyeMat);eye.position.set(x,.015,.18);face.add(eye)}
+const nose=new THREE.Mesh(new THREE.ConeGeometry(.025,.07,8),skin);nose.rotation.x=Math.PI/2;nose.position.set(0,-.045,.195);face.add(nose);
+function capsule(parent,r,len,mat,x,y,z){const p=new THREE.Group();p.position.set(x,y,z);parent.add(p);const c=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,10),mat);c.castShadow=true;c.position.y=-len*.08;p.add(c);return p}
+const upperArmL=capsule(torsoPivot,.105,.31,shirt,-.42,.67,0),upperArmR=capsule(torsoPivot,.105,.31,shirt,.42,.67,0);
+const foreL=capsule(upperArmL,.085,.29,skin,0,-.35,0),foreR=capsule(upperArmR,.085,.29,skin,0,-.35,0);
+const handL=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),skin),handR=handL.clone();handL.position.y=-.25;handR.position.y=-.25;foreL.add(handL);foreR.add(handR);
+const thighL=capsule(hips,.13,.36,pants,-.16,-.28,0),thighR=capsule(hips,.13,.36,pants,.16,-.28,0);
+const shinL=capsule(thighL,.095,.34,pants,0,-.38,0),shinR=capsule(thighR,.095,.34,pants,0,-.38,0);
+function foot(parent){const f=meshBox(parent,.22,.13,.36,shoe,0,-.24,.075);return f}foot(shinL);foot(shinR);
+const armorShoulders=material(0x9bb7c5,.3,.65),chestCore=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshBasicMaterial({color:0x61eaff}));chestCore.position.set(0,.55,.19);torsoPivot.add(chestCore);
+const shoulderL=meshBox(torsoPivot,.22,.19,.25,armorShoulders,-.42,.69,0),shoulderR=meshBox(torsoPivot,.22,.19,.25,armorShoulders,.42,.69,0);
+const cape=meshBox(player,.64,.92,.035,red,0,1.55,-.23);cape.rotation.x=-.08;
+player.position.set(0,0,6);
+const beacon=new THREE.Group();const beaconBase=new THREE.Mesh(new THREE.CylinderGeometry(.65,.85,.25,24),gold);beacon.add(beaconBase);const orb=new THREE.Mesh(new THREE.SphereGeometry(.3,20,16),new THREE.MeshBasicMaterial({color:0x57eaff}));orb.position.y=.7;beacon.add(orb);beacon.position.set(48,0,-44);scene.add(beacon);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.045,8,48),new THREE.MeshBasicMaterial({color:0x55eaff}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
+let hero='armor',flying=false,boost=false,velocityY=0,yaw=0,pitch=.18,mission=0,missionDone=false,ringUntil=0;
+const data={armor:['Aero Armor','Hightech-Anzug mit Schubdüsen. Dieser Charakter kann fliegen.'],storm:['Storm Guardian','Blitzkräfte und ein kräftiger Sprung. Kein Flugmodus.'],speed:['Velocity','Schnelle Sprints und flinke Bewegungen. Kein Flugmodus.'],civilian:['Zivilist','Ein normaler Mensch. Keine Superkräfte und kein Flugmodus.']};
+function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
+function setHero(h){hero=h;flying=false;velocityY=0;document.querySelectorAll('.hero').forEach(b=>b.classList.toggle('active',b.dataset.hero===h));document.querySelector('#heroName').textContent=data[h][0];document.querySelector('#heroDesc').textContent=data[h][1];document.querySelector('#role').textContent=data[h][0].toUpperCase();const armored=h==='armor';chestCore.visible=armored;shoulderL.visible=armored;shoulderR.visible=armored;cape.visible=h==='storm';torsoPivot.children[1].material=h==='civilian'?material(0x52606b):h==='speed'?gold:h==='storm'?red:shirt;document.querySelector('#flyBtn').style.display=armored?'block':'none';toast(data[h][0]+' ausgewählt')}
 document.querySelectorAll('.hero').forEach(b=>b.addEventListener('click',()=>setHero(b.dataset.hero)));
-function power(){if(hero==='armor'){ring.visible=true;ring.position.copy(player.position);ring.position.y=.15;toast('ENERGIESCHILD AKTIVIERT')}else if(hero==='storm'){ring.visible=true;ring.position.copy(player.position);ring.position.y=.15;toast('STURMENERGIE FREIGESETZT')}else if(hero==='speed'){boost=true;toast('VELOCITY BOOST!')}else toast('Du bist bereit für dein nächstes RP-Abenteuer.');setTimeout(()=>ring.visible=false,850)}
-function toggleFly(){if(hero==='armor'||hero==='storm'){flying=!flying;toast(flying?'Flugmodus aktiviert':'Flugmodus beendet')}else toast('Wähle Aero Armor oder Storm Guardian zum Fliegen.')}
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown'].includes(e.key.toLowerCase()))e.preventDefault();if(e.repeat)return;if(e.key.toLowerCase()==='f')toggleFly();if(e.key.toLowerCase()==='e')power();if(e.key.toLowerCase()==='r')newMission();if('1234'.includes(e.key))setHero(['armor','storm','speed','civilian'][Number(e.key)-1]);if(e.key==='Shift')boost=true});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')boost=false});
-document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-document.querySelector('#flyBtn').onclick=toggleFly;document.querySelector('#powerBtn').onclick=power;
-let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.004;camPitch=Math.max(-.1,Math.min(.8,camPitch+(e.clientY-lastY)*.002));lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>dragging=false);
-let mission=0;const missions=[['Stadt erkunden','Finde den leuchtenden Dispatch-Punkt im Stadtzentrum.'],['Skyline entdecken','Nutze deine Fähigkeiten und erkunde die Dächer von Vexora.'],['RP beginnt','Wähle eine Rolle und schreibe deine eigene Geschichte.']];
-function newMission(){mission=(mission+1)%missions.length;document.querySelector('#missionTitle').textContent=missions[mission][0];document.querySelector('#missionDesc').textContent=missions[mission][1];missionDone=false;toast('Neue Aufgabe erhalten')}
+const keys={};function toggleFly(){if(hero!=='armor'){toast('Dieser Charakter kann nicht fliegen.');return}flying=!flying;velocityY=0;toast(flying?'Schubdüsen aktiviert':'Zurück auf dem Boden')}
+function jump(){if(flying)return;if(player.position.y<.08){velocityY=hero==='storm'?8.5:5.2}}
+function power(){if(hero==='armor')toast('Energieschild aktiviert');else if(hero==='storm')toast('Blitzenergie freigesetzt');else if(hero==='speed'){boost=true;setTimeout(()=>boost=false,2200);toast('Velocity Sprint!')}else toast('Keine Spezialfähigkeit: Du bist Zivilist.');ring.visible=hero==='armor'||hero==='storm';ringUntil=performance.now()+700}
+function newMission(){mission=(mission+1)%3;const a=[['Stadt erkunden','Finde den leuchtenden Dispatch-Punkt im Stadtzentrum.'],['Skyline entdecken','Erkunde die Straßen und entdecke neue Orte.'],['Dein Roleplay','Wähle eine Rolle und schreibe deine eigene Geschichte.']][mission];document.querySelector('#missionTitle').textContent=a[0];document.querySelector('#missionDesc').textContent=a[1];missionDone=false;toast('Neue Aufgabe')}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown'].includes(k))e.preventDefault();if(e.repeat)return;if(k==='f')toggleFly();if(k==='e')power();if(k==='r')newMission();if(k===' ')jump();if('1234'.includes(k))setHero(['armor','storm','speed','civilian'][Number(k)-1]);if(k==='shift')boost=true});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='shift')boost=false});
+// Mouse drag camera orbit
+let mouseLook=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){mouseLook=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(mouseLook){yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.003,-.15,.85);lastX=e.clientX;lastY=e.clientY}else if(e.pointerType==='touch'&&e.clientX>innerWidth*.42){if(touchLook){yaw-=(e.clientX-touchLook.x)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-touchLook.y)*.004,-.15,.85);touchLook={x:e.clientX,y:e.clientY}}}});renderer.domElement.addEventListener('pointerup',()=>{mouseLook=false;touchLook=null});renderer.domElement.addEventListener('pointercancel',()=>{mouseLook=false;touchLook=null});let touchLook=null;
+// Mobile analog joystick
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let stickId=null,joyX=0,joyY=0;
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);updateStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e)});function updateStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy),scale=len>max?max/len:1;joyX=dx*scale/max;joyY=dy*scale/max;knob.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'}function resetStick(){stickId=null;joyX=joyY=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+document.querySelector('#jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});document.querySelector('#powerBtn').addEventListener('pointerdown',e=>{e.preventDefault();power()});document.querySelector('#flyBtn').addEventListener('pointerdown',e=>{e.preventDefault();toggleFly()});
+// Standard gamepad: left stick move, right stick camera, A jump, X ability, Y flight, LB sprint
+let gamepadMessage=false;function readGamepad(){const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const ax=p.axes||[],bt=p.buttons||[];const dead=v=>Math.abs(v)<.16?0:v;const gx=dead(ax[0]||0),gy=dead(ax[1]||0);if(Math.abs(gx)>.12||Math.abs(gy)>.12){keys.gpX=gx;keys.gpY=gy}else{keys.gpX=0;keys.gpY=0}yaw-=dead(ax[2]||0)*.055;pitch=THREE.MathUtils.clamp(pitch+dead(ax[3]||0)*.035,-.15,.85);if(bt[0]?.pressed&&!keys.gpJump){jump();keys.gpJump=true}if(!bt[0]?.pressed)keys.gpJump=false;if(bt[2]?.pressed&&!keys.gpPower){power();keys.gpPower=true}if(!bt[2]?.pressed)keys.gpPower=false;if(bt[3]?.pressed&&!keys.gpFly){toggleFly();keys.gpFly=true}if(!bt[3]?.pressed)keys.gpFly=false;boost=!!(bt[4]?.pressed||bt[5]?.pressed);if(!gamepadMessage){toast('Controller verbunden');gamepadMessage=true}}}
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;readGamepad();
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX+(keys.gpX||0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyY+(keys.gpY||0);let move=right.multiplyScalar(mx).add(forward.multiplyScalar(-my));const moving=move.lengthSq()>.025;if(moving){move.normalize();const speed=(hero==='speed'?9.5:hero==='civilian'?4.1:5.4)*(boost?1.7:1);player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(-move.x,-move.z)}
+ if(flying&&hero==='armor'){let vertical=(keys[' ']||keys.gpY<-.55?1:0)-(keys.control||keys.gpY>.55?1:0);player.position.y=Math.max(1.2,Math.min(45,player.position.y+vertical*8*dt));player.position.y=THREE.MathUtils.damp(player.position.y,Math.max(player.position.y,1.2),3,dt)}else{velocityY-=17*dt;player.position.y=Math.max(0,player.position.y+velocityY*dt);if(player.position.y===0)velocityY=0}
+ const stride=moving?Math.sin(t*10)*.65:0;upperArmL.rotation.x=stride*.65;upperArmR.rotation.x=-stride*.65;thighL.rotation.x=-stride;thighR.rotation.x=stride;shinL.rotation.x=Math.max(0,stride)*.65;shinR.rotation.x=Math.max(0,-stride)*.65;torsoPivot.rotation.z=moving?Math.sin(t*5)*.025:0;
+ if(ring.visible){ring.position.set(player.position.x,.12+player.position.y,player.position.z);ring.scale.setScalar(1+((t*2)%1)*1.3);if(performance.now()>ringUntil)ring.visible=false}
+ orb.position.y=.7+Math.sin(t*2)*.13;beacon.rotation.y=t*.4;
+ const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));const dist=8.5;const horiz=Math.cos(pitch)*dist;const desired=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*horiz,2.5+Math.sin(pitch)*dist,Math.cos(yaw)*horiz));camera.position.lerp(desired,1-Math.pow(.0008,dt));camera.lookAt(target);
+ const d=player.position.distanceTo(beacon.position);if(d<5&&!missionDone){missionDone=true;document.querySelector('#missionTitle').textContent='Dispatch erreicht!';document.querySelector('#missionDesc').textContent='Du hast den ersten Vexora-Punkt entdeckt. Drücke R für die nächste Aufgabe.';toast('Dispatch-Punkt entdeckt!')}
+ document.querySelector('#location').textContent=Math.abs(player.position.x)<40&&Math.abs(player.position.z)<40?'DOWNTOWN':player.position.y>12?'SKYLINE':'VEXORA CITY';document.querySelector('#status').textContent=flying?'FLUGAKTIV':moving?'UNTERWEGS':'BEREIT';renderer.render(scene,camera)}
 document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').style.display='none';toast('Willkommen in Vexora City!')};
-const clock=new THREE.Clock();const camOffset=new THREE.Vector3(0,5.2,-10);
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let move=new THREE.Vector3();if(keys.w||keys.arrowup)move.add(forward);if(keys.s||keys.arrowdown)move.sub(forward);if(keys.a||keys.arrowleft)move.sub(right);if(keys.d||keys.arrowright)move.add(right);
- const moving=move.lengthSq()>0;if(moving){move.normalize();const speed=(hero==='speed'?13:hero==='civilian'?4.2:6.2)*(boost?2.1:1);player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(-move.x,-move.z)}
- if(flying){velocityY+=(keys[' ']||keys['arrowup']?13:keys['shift']?5:0)*dt;velocityY-=2.2*dt;velocityY=Math.max(-2,Math.min(12,velocityY));player.position.y=Math.max(1.1,player.position.y+velocityY*dt);if(player.position.y<1.11)velocityY=0}else{player.position.y=THREE.MathUtils.damp(player.position.y,0,10,dt);velocityY=0}
- if(hero==='storm'&&flying)player.position.y=Math.max(1,player.position.y);
- armL.rotation.x=moving?Math.sin(t*10)*.6:0;armR.rotation.x=moving?-Math.sin(t*10)*.6:0;legL.rotation.x=moving?-Math.sin(t*10)*.65:0;legR.rotation.x=moving?Math.sin(t*10)*.65:0;
- if(ring.visible){ring.position.x=player.position.x;ring.position.z=player.position.z;ring.scale.setScalar(1+((t*2)%1)*1.5)}
- beaconOrb.position.y=.7+Math.sin(t*2)*.15;beacon.rotation.y=t*.5;
- const target=player.position.clone().add(new THREE.Vector3(0,1.5,0));const desired=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*10,5.2+camPitch*4,Math.cos(yaw)*10));camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
- const dist=player.position.distanceTo(beacon.position);if(dist<5&&!missionDone){missionDone=true;document.querySelector('#missionTitle').textContent='Dispatch erreicht!';document.querySelector('#missionDesc').textContent='Gut gemacht! Du hast den ersten Vexora-Punkt entdeckt. Drücke R für die nächste Aufgabe.';toast('Dispatch-Punkt entdeckt! +250 €')}
- const zone=Math.abs(player.position.x)<35&&Math.abs(player.position.z)<35?'DOWNTOWN':player.position.y>12?'SKYLINE':'VEXORA CITY';document.querySelector('#location').textContent=zone;document.querySelector('#status').textContent=flying?'FLUGMODUS':moving?'UNTERWEGS':'BEREIT';document.querySelector('#role').textContent=role;
- renderer.render(scene,camera)}
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
-</body></html>
+setHero('armor');animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
