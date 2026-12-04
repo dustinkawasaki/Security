@@ -29,7 +29,8 @@
 #taxiPanel p{font-size:10px;color:var(--muted);line-height:1.45}
 #taxiPanel button{width:100%;margin-top:5px}
 @media(max-width:700px){#vehicleHud{bottom:155px}#taxiPanel{top:auto;bottom:160px;left:10px;width:155px;transform:none;padding:9px}#taxiPanel p{font-size:9px}}
-</style>
+
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0 8px}.menu-grid button{margin:0;width:100%;min-height:44px}.menu-secondary{border:1px solid #69e8ff66;border-radius:9px;background:#10283a;color:#eff8ff;font-weight:800;padding:11px 15px}#orientation{display:none;position:fixed;inset:0;z-index:20;background:#06111f;color:white;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}#orientation h2{margin:12px 0 4px}#orientation p{color:#a9bacb;font-size:13px}.rotate-icon{font-size:58px;color:#69e8ff;animation:rotatePhone 1.8s ease-in-out infinite}@keyframes rotatePhone{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}#taxiCompanyBtn{position:fixed;right:14px;bottom:14px;z-index:4;display:none}#taxiCompany{display:none;position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 24px));padding:17px}#taxiCompany p{font-size:12px;line-height:1.55;color:#d4e4f0}#taxiCompany button{margin:5px 4px 0 0}#taxiCompany #taxiCloseBtn{display:block;margin-top:12px}@media(orientation:portrait){#orientation{display:flex}#start{display:none!important}#taxiCompanyBtn{display:none!important}}@media(orientation:landscape) and (max-width:900px){#taxiCompanyBtn{display:block}#start .start-card{max-height:94vh;overflow:auto;padding:17px}#start .start-card p{margin:7px 0}}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -49,13 +50,12 @@
  <div class="vhrow"><button id="engineBtn">MOTOR START</button><button id="refuelBtn">TANKEN</button><button id="doorBtn">TÜREN</button><button id="lightBtn">LICHTER</button><button id="exitCarBtn">AUSSTEIGEN</button></div>
  <div style="margin-top:8px;font-size:9px;color:var(--muted)">COCKPIT-HUD · KM/H · TANK · MOTORTEMPERATUR · RPM</div>
 </div>
-<div id="taxiPanel" class="panel">
- <div class="kicker">VEXORA TAXI</div><b>Fahrdienst</b><div class="meter" id="taxiMeter">0,00 €</div>
- <p id="taxiInfo">Nimm einen Auftrag über dein Handy an. Du brauchst ein Fahrzeug.</p>
- <button id="taxiAccept">AUFTRAG ANNEHMEN</button>
+<div id="taxiPanel" class="panel" style="display:none">
+ <div class="kicker">TAXI-DISPATCH · HUD</div><b>Aktiver Fahrdienst</b><div class="meter" id="taxiMeter">0,00 €</div>
+ <p id="taxiInfo">Keine Fahrt aktiv.</p><button id="taxiAccept">NEUEN AUFTRAG ANNEHMEN</button>
 </div>
 <div id="lookHint">RECHTE BILDSCHIRMHÄLFTE: UMSCHAUEN</div><div id="toast"></div><div id="footer">VEXORA CITY · OPEN WORLD PROTOTYPE</div>
-<div id="start"><div class="start-card panel"><div class="logo">V</div><div class="kicker">OPEN WORLD ROLEPLAY</div><h1>VEXORA CITY</h1><p>Eine lebendige 3D-Stadt. Erkunde Straßen und Plätze, wähle deinen Charakter und starte dein Abenteuer.<br>Unterstützt Touch, Tastatur und Controller.</p><button class="primary" id="startBtn">SPIEL STARTEN</button><p style="font-size:10px">PC: WASD + Maus · Handy: linker Joystick + rechts umsehen · Controller: beide Sticks</p></div></div>
+<div id="start"><div class="start-card panel"><div class="logo">V</div><div class="kicker">OPEN WORLD ROLEPLAY</div><h1>VEXORA CITY</h1><p>Eine offene Welt. Unzählige Möglichkeiten. Deine Geschichte beginnt hier.</p><div class="menu-grid"><button class="primary" id="startBtn">STORY-MODUS</button><button class="primary" id="multiBtn">MULTIPLAYER</button><button class="menu-secondary" id="settingsBtn">EINSTELLUNGEN</button><button class="menu-secondary" id="optionsBtn">OPTIONEN</button><button class="menu-secondary" id="serversBtn">SERVER</button></div><p id="menuMessage" style="font-size:10px">Wähle deinen Spielmodus. Das Spiel läuft nur im Querformat.</p></div></div><div id="orientation"><div class="rotate-icon">↻</div><h2>Bitte Handy drehen</h2><p>VEXORA CITY ist nur im Querformat spielbar.</p></div><button id="taxiCompanyBtn" class="menu-secondary">HANDY · TAXIUNTERNEHMEN</button><div id="taxiCompany" class="panel"><div class="kicker">SMARTPHONE · NACHRICHTEN</div><h3>VEXORA TAXI GmbH</h3><p id="taxiChat">Zentrale: Guten Tag! Möchtest du dich bei uns als Fahrer bewerben?</p><button id="taxiApplyBtn">BEWERBUNG SENDEN</button><div id="taxiReply" style="display:none"><p>Antwort der Personalabteilung:</p><button id="taxiHireBtn">BEWERBUNG ANNEHMEN</button><button id="taxiRejectBtn">ABLEHNEN</button></div><button id="taxiCloseBtn" class="menu-secondary">SCHLIESSEN</button></div>
 <script type="module">
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9baeb9);scene.fog=new THREE.Fog(0x9baeb9,100,390);
@@ -150,7 +150,8 @@ document.querySelector('#engineBtn').addEventListener('click',toggleEngine);docu
 document.querySelector('#doorBtn').addEventListener('click',toggleVehicleDoors);
 document.querySelector('#lightBtn').addEventListener('click',toggleVehicleLights);
 document.querySelector('#exitCarBtn').addEventListener('click',interactVehicle);
-function acceptTaxi(){if(taxi.active){toast('Du hast bereits einen Auftrag.');return}taxi.active=true;taxi.phase='pickup';taxi.fare=0;document.querySelector('#taxiInfo').textContent='Fahre zum markierten Abholpunkt. Danach geht es zum Ziel.';toast('Taxi-Auftrag angenommen · GPS-Ziel markiert')}
+let taxiEmployed=false;
+function acceptTaxi(){if(!taxiEmployed){toast('Du musst zuerst beim Taxiunternehmen angenommen werden.');return}if(taxi.active){toast('Du hast bereits einen Auftrag.');return}taxi.active=true;taxi.phase='pickup';taxi.fare=0;document.querySelector('#taxiInfo').textContent='Auftrag angenommen: Fahre zum Abholpunkt. Das Taxameter läuft nach Fahrtbeginn.';document.querySelector('#taxiMeter').textContent='0,00 €';toast('Taxi-Auftrag angenommen · GPS-Ziel markiert')}
 document.querySelector('#taxiAccept').addEventListener('click',acceptTaxi);
 function updateTaxi(dt){if(!taxi.active)return;const target=taxi.phase==='pickup'?taxi.pickup:taxi.drop;const pos=activeVehicle?activeVehicle.root.position:player.position;const d=pos.distanceTo(target);if(taxi.phase==='pickup'&&d<5){taxi.phase='drop';toast('Fahrgast eingestiegen · Ziel angefahren');document.querySelector('#taxiInfo').textContent='Fahrgast an Bord. Fahre zum Ziel.'}
  if(taxi.phase==='drop'){taxi.fare+=Math.max(0,activeVehicle?activeVehicle.speed:0)*dt*.018;document.querySelector('#taxiMeter').textContent=taxi.fare.toFixed(2).replace('.',',')+' €';if(d<5){taxi.active=false;taxi.phase='idle';const pay=Math.max(18,Math.round(taxi.fare+35));document.querySelector('#taxiInfo').textContent='Fahrt abgeschlossen. Einnahmen: '+pay+' Euro.';toast('Taxi-Fahrt beendet · +'+pay+' Euro')}}
@@ -206,6 +207,16 @@ const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);
  updateTaxi(dt);const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));const dist=activeVehicle?10:8.5;const horiz=Math.cos(pitch)*dist;const desired=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*horiz,2.5+Math.sin(pitch)*dist,Math.cos(yaw)*horiz));camera.position.lerp(desired,1-Math.pow(.0008,dt));camera.lookAt(activeVehicle?activeVehicle.root.position.clone().add(new THREE.Vector3(0,1,0)):target);
  const d=player.position.distanceTo(beacon.position);if(d<5&&!missionDone){missionDone=true;document.querySelector('#missionTitle').textContent='Dispatch erreicht!';document.querySelector('#missionDesc').textContent='Du hast den ersten Vexora-Punkt entdeckt. Drücke R für die nächste Aufgabe.';toast('Dispatch-Punkt entdeckt!')}
  document.querySelector('#location').textContent=Math.abs(player.position.x)<40&&Math.abs(player.position.z)<40?'DOWNTOWN':player.position.y>12?'SKYLINE':'VEXORA CITY';document.querySelector('#status').textContent=activeVehicle?'FAHRZEUG':flying?'FLUGAKTIV':moving?'UNTERWEGS':'BEREIT';renderer.render(scene,camera)}
-document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').style.display='none';toast('Willkommen in Vexora City!')};
+function enterGame(mode){document.querySelector('#start').style.display='none';document.querySelector('#taxiCompanyBtn').style.display='block';toast(mode==='story'?'Story-Modus geladen':'Multiplayer-Prototyp geöffnet');if(mode==='multi')document.querySelector('#missionDesc').textContent='Multiplayer-Vorschau: Online-Server und echte Synchronisierung sind noch nicht verbunden.';try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}
+document.querySelector('#startBtn').onclick=()=>enterGame('story');
+document.querySelector('#multiBtn').onclick=()=>enterGame('multi');
+for(const id of ['settingsBtn','optionsBtn','serversBtn'])document.querySelector('#'+id).onclick=()=>{document.querySelector('#menuMessage').textContent=id==='serversBtn'?'Serverliste: Noch keine Online-Server verbunden.':id==='settingsBtn'?'Einstellungen: Grafik- und Steuerungsoptionen folgen.':'Optionen: Weitere Spieloptionen folgen.'};
+document.querySelector('#taxiCompanyBtn').onclick=()=>document.querySelector('#taxiCompany').style.display='block';
+document.querySelector('#taxiCloseBtn').onclick=()=>document.querySelector('#taxiCompany').style.display='none';
+document.querySelector('#taxiApplyBtn').onclick=()=>{document.querySelector('#taxiChat').textContent='Du: Guten Tag, ich möchte mich als Taxifahrer bewerben. Haben Sie eine freie Stelle?';document.querySelector('#taxiReply').style.display='block';document.querySelector('#taxiApplyBtn').style.display='none';toast('Bewerbung an die Taxi-Zentrale gesendet')};
+document.querySelector('#taxiHireBtn').onclick=()=>{taxiEmployed=true;document.querySelector('#taxiChat').textContent='Zentrale: Willkommen im Team! Deine Bewerbung wurde angenommen. Du kannst jetzt Taxi-Aufträge über dein HUD annehmen.';document.querySelector('#taxiPanel').style.display='block';document.querySelector('#taxiCompany').style.display='none';toast('Du wurdest als Taxifahrer eingestellt!')};
+document.querySelector('#taxiRejectBtn').onclick=()=>{taxiEmployed=false;document.querySelector('#taxiChat').textContent='Zentrale: Leider können wir dir derzeit keine Stelle anbieten. Du kannst dich später erneut bewerben.';document.querySelector('#taxiReply').style.display='none';document.querySelector('#taxiApplyBtn').style.display='block';toast('Bewerbung abgelehnt')};
+function checkOrientation(){const portrait=innerHeight>innerWidth;document.querySelector('#orientation').style.display=portrait?'flex':'none';if(portrait)document.querySelector('#taxiCompany').style.display='none'}
+checkOrientation();addEventListener('resize',checkOrientation);addEventListener('orientationchange',()=>setTimeout(checkOrientation,120));
 setHero('armor');animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
