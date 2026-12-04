@@ -59,19 +59,21 @@ export class VexoraWorkshopSystem {
   orderPart(partId, { money, deliveryAddress = "Garage" } = {}) {
     const part = this.catalog[partId];
     if (!part) return { ok: false, reason: "unknown_part" };
-    if (!Number.isFinite(money) || money < part.price) return { ok: false, reason: "insufficient_funds", price: part.price };
+    const deliveryFee = Math.max(25, Math.round(part.price * 0.04));
+    const totalCost = part.price + deliveryFee;
+    if (!Number.isFinite(money) || money < totalCost) return { ok: false, reason: "insufficient_funds", price: part.price, deliveryFee, totalCost };
     const order = {
       id: `partora-${this.orders.length + 1}`,
       partId,
       price: part.price,
-      deliveryFee: Math.max(25, Math.round(part.price * 0.04)),
+      deliveryFee,
       deliveryAddress,
       remainingMinutes: part.deliveryMinutes,
       status: "shipping"
     };
     this.orders.push(order);
     this.onEvent({ type: "part_ordered", order: clone(order) });
-    return { ok: true, order: clone(order), totalCost: order.price + order.deliveryFee };
+    return { ok: true, order: clone(order), totalCost };
   }
 
   advanceTime(minutes = 1) {
@@ -109,6 +111,7 @@ export class VexoraWorkshopSystem {
     if (!vehicle.inWorkshop) return { ok: false, reason: "not_in_workshop" };
     if (part.category === "tool") return { ok: false, reason: "tool_is_not_vehicle_part" };
     if ((this.inventory[partId] || 0) < 1) return { ok: false, reason: "part_not_in_inventory" };
+    if ((this.inventory.tool_basic || 0) < 1) return { ok: false, reason: "toolkit_required" };
     if (!part.fits?.includes(vehicle.class)) return { ok: false, reason: "incompatible_vehicle" };
 
     const slot = part.category;
@@ -126,6 +129,7 @@ export class VexoraWorkshopSystem {
     const vehicle = this.vehicles[vehicleId];
     if (!vehicle) return { ok: false, reason: "vehicle_not_found" };
     if (!vehicle.inWorkshop) return { ok: false, reason: "not_in_workshop" };
+    if ((this.inventory.tool_basic || 0) < 1) return { ok: false, reason: "toolkit_required" };
     const partId = vehicle.installed[slot];
     if (!partId) return { ok: false, reason: "empty_slot" };
     this.inventory[partId] = (this.inventory[partId] || 0) + 1;
