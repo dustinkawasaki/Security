@@ -19,6 +19,16 @@
 #footer{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:8px;color:#d4e4f077;letter-spacing:1.4px;pointer-events:none}
 @media(max-width:700px){#mission{top:76px;width:174px;padding:10px}#stats{top:12px;right:12px;min-width:118px;padding:9px}#brand{top:12px;left:12px}#heroPanel{right:10px;bottom:158px;width:174px;padding:10px}#controls,#footer{display:none}#mobile{display:flex}#lookHint{display:block}#brand b{font-size:11px}#brand small{font-size:8px}.hero{padding:7px 5px}.hero-desc{font-size:9px}}
 @media(max-height:520px) and (max-width:900px){#heroPanel{bottom:10px;right:10px;width:160px}#mobile{bottom:8px}.stick-area{width:105px;height:105px}.stick-knob{left:31px;top:31px;width:42px;height:42px}}
+
+#vehicleHud{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));padding:12px;z-index:3}
+#vehicleHud .vhrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#vehicleHud button,#taxiPanel button{border:1px solid #69e8ff66;background:#10283a;color:#eff8ff;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800}
+#vehicleHud small,#taxiPanel small{color:var(--muted)}
+#taxiPanel{position:fixed;left:16px;top:50%;transform:translateY(-50%);width:190px;padding:12px;z-index:2}
+#taxiPanel .meter{font-size:23px;font-weight:900;color:#8ff0ff;margin:8px 0}
+#taxiPanel p{font-size:10px;color:var(--muted);line-height:1.45}
+#taxiPanel button{width:100%;margin-top:5px}
+@media(max-width:700px){#vehicleHud{bottom:155px}#taxiPanel{top:auto;bottom:160px;left:10px;width:155px;transform:none;padding:9px}#taxiPanel p{font-size:9px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -31,6 +41,16 @@
 </div></div>
 <div id="controls" class="panel"><b style="color:white">STEUERUNG</b><br><kbd>W A S D</kbd> Bewegen · Maus ziehen: Kamera<br><kbd>Shift</kbd> Sprint · <kbd>Leertaste</kbd> Springen<br><kbd>F</kbd> Fliegen (nur Aero Armor) · <kbd>E</kbd> Fähigkeit<br><kbd>1–4</kbd> Charakter wechseln · Controller unterstützt</div>
 <div id="mobile"><div class="stick-area" id="stick"><div class="stick-knob" id="knob"></div></div><div class="mobile-actions"><button id="jumpBtn">SPRUNG</button><button id="powerBtn">POWER</button><button id="flyBtn" style="display:none">FLUG</button></div></div>
+
+<div id="vehicleHud" class="panel">
+ <div class="vhrow"><div><div class="kicker">FAHRZEUG</div><b id="vehicleName">VEYRONIX CITY</b><br><small id="vehicleState">Bereit</small></div><div><b id="vehicleSpeed">0 km/h</b><br><small id="vehicleGear">P · Parken</small></div></div>
+ <div class="vhrow" style="margin-top:9px"><button id="engineBtn">MOTOR START</button><button id="doorBtn">TÜREN</button><button id="lightBtn">LICHTER</button><button id="exitCarBtn">AUSSTEIGEN</button></div>
+</div>
+<div id="taxiPanel" class="panel">
+ <div class="kicker">VEXORA TAXI</div><b>Fahrdienst</b><div class="meter" id="taxiMeter">0,00 €</div>
+ <p id="taxiInfo">Nimm einen Auftrag über dein Handy an. Du brauchst ein Fahrzeug.</p>
+ <button id="taxiAccept">AUFTRAG ANNEHMEN</button>
+</div>
 <div id="lookHint">RECHTE BILDSCHIRMHÄLFTE: UMSCHAUEN</div><div id="toast"></div><div id="footer">VEXORA CITY · OPEN WORLD PROTOTYPE</div>
 <div id="start"><div class="start-card panel"><div class="logo">V</div><div class="kicker">OPEN WORLD ROLEPLAY</div><h1>VEXORA CITY</h1><p>Eine lebendige 3D-Stadt. Erkunde Straßen und Plätze, wähle deinen Charakter und starte dein Abenteuer.<br>Unterstützt Touch, Tastatur und Controller.</p><button class="primary" id="startBtn">SPIEL STARTEN</button><p style="font-size:10px">PC: WASD + Maus · Handy: linker Joystick + rechts umsehen · Controller: beide Sticks</p></div></div>
 <script type="module">
@@ -79,6 +99,60 @@ const armorShoulders=material(0x9bb7c5,.3,.65),chestCore=new THREE.Mesh(new THRE
 const shoulderL=meshBox(torsoPivot,.22,.19,.25,armorShoulders,-.42,.69,0),shoulderR=meshBox(torsoPivot,.22,.19,.25,armorShoulders,.42,.69,0);
 const cape=meshBox(player,.64,.92,.035,red,0,1.55,-.23);cape.rotation.x=-.08;
 player.position.set(0,0,6);
+
+// VEXORA VEHICLES: procedural prototype fleet with interactive doors, cockpit and driving.
+const vehicleMat=(c,r=.45,m=.25)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const vehicleFleet=[
+ {name:'VEYRONIX CITY',price:2800,color:0x87939b,power:82,top:145,kind:'KLEINWAGEN'},
+ {name:'AURON TOURER',price:18400,color:0x243b52,power:155,top:205,kind:'LIMOUSINE'},
+ {name:'VELTRAX GT',price:148000,color:0x8c2824,power:390,top:295,kind:'SPORTWAGEN'}
+];
+const vehicles=[];
+function makeVehicle(spec,x,z){
+ const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
+ const bodyMat=vehicleMat(spec.color,.32,.55),trim=vehicleMat(0x171d22,.28,.65),tire=vehicleMat(0x101214,.9,.05),seatMat=vehicleMat(0x252b30,.78),screenMat=new THREE.MeshBasicMaterial({color:0x4bd8ee});
+ meshBox(root,2.05,.48,4.25,bodyMat,0,.72,0);
+ meshBox(root,1.82,.48,2.25,bodyMat,0,1.12,-.12);
+ // Glazed cabin; open gaps at the side keep the cockpit visible.
+ const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.72,.62,.055),glass);windshield.position.set(0,1.43,1.05);windshield.rotation.x=-.25;root.add(windshield);
+ const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.7,.58,.05),darkGlass);rearGlass.position.set(0,1.43,-1.15);rearGlass.rotation.x=.25;root.add(rearGlass);
+ for(const side of [-1,1]){
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(.045,.55,1.72),glass);pane.position.set(side*.91,1.43,-.05);root.add(pane);
+  for(const zc of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,20),tire);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.02,.4,zc);wheel.castShadow=true;root.add(wheel)}
+ }
+ // cockpit, dashboard, steering wheel, seats and console
+ meshBox(root,1.68,.22,.35,trim,0,1.2,.72);
+ meshBox(root,.72,.24,.62,seatMat,-.48,.95,.25);meshBox(root,.72,.24,.62,seatMat,.48,.95,.25);
+ meshBox(root,.22,.12,.32,trim,0,1.0,.38);
+ const dash=meshBox(root,.32,.16,.035,screenMat,0,1.31,.86);
+ const steering=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),trim);steering.position.set(-.48,1.37,.7);steering.rotation.y=.2;root.add(steering);
+ // Hinged front doors; pivots swing outward when opened.
+ const doors=[];
+ for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.88,1.12,.78);root.add(pivot);meshBox(pivot,.08,.52,1.35,bodyMat,side*.42,0,-.55);const win=new THREE.Mesh(new THREE.BoxGeometry(.04,.36,1.12),glass);win.position.set(side*.42,.4,-.55);pivot.add(win);doors.push({pivot,side})}
+ const headMat=new THREE.MeshBasicMaterial({color:0xfff0ce});for(const side of [-1,1])meshBox(root,.38,.14,.08,headMat,side*.67,.83,2.13);
+ const tailMat=new THREE.MeshBasicMaterial({color:0xff3636});for(const side of [-1,1])meshBox(root,.32,.13,.07,tailMat,side*.68,.83,-2.14);
+ const vehicle={root,spec,doors,engine:false,lights:false,doorOpen:false,speed:0,steering:0,owned:false};vehicles.push(vehicle);return vehicle;
+}
+makeVehicle(vehicleFleet[0],6,-12);makeVehicle(vehicleFleet[1],-9,-18);makeVehicle(vehicleFleet[2],13,-26);
+let activeVehicle=null,taxi={active:false,phase:'idle',fare:0,pickup:new THREE.Vector3(35,0,-35),drop:new THREE.Vector3(-45,0,42),distance:0};
+function setDoors(v,open){v.doorOpen=open;v.doors.forEach(d=>{d.pivot.rotation.y=open?d.side*.95:0})}
+function closestVehicle(){let best=null,dist=5.5;for(const v of vehicles){const d=player.position.distanceTo(v.root.position);if(d<dist){best=v;dist=d}}return best}
+function interactVehicle(){if(activeVehicle){setDoors(activeVehicle,true);activeVehicle=null;player.visible=true;document.querySelector('#vehicleHud').style.display='none';toast('Du bist ausgestiegen.');return}
+ const v=closestVehicle();if(!v){power();return}setDoors(v,true);activeVehicle=v;v.speed=0;player.visible=false;player.position.copy(v.root.position);document.querySelector('#vehicleHud').style.display='block';document.querySelector('#vehicleName').textContent=v.spec.name;document.querySelector('#vehicleState').textContent='Einstieg · Türen geöffnet';document.querySelector('#vehicleSpeed').textContent='0 km/h';toast('Eingestiegen: '+v.spec.name);
+ setTimeout(()=>{if(activeVehicle===v)setDoors(v,false)},650)}
+function toggleEngine(){if(!activeVehicle)return;activeVehicle.engine=!activeVehicle.engine;document.querySelector('#engineBtn').textContent=activeVehicle.engine?'MOTOR AUS':'MOTOR START';document.querySelector('#vehicleState').textContent=activeVehicle.engine?'Motor läuft':'Motor aus';toast(activeVehicle.engine?'Motor gestartet':'Motor ausgeschaltet')}
+function toggleVehicleDoors(){if(!activeVehicle)return;setDoors(activeVehicle,!activeVehicle.doorOpen)}
+function toggleVehicleLights(){if(!activeVehicle)return;activeVehicle.lights=!activeVehicle.lights;toast(activeVehicle.lights?'Fahrlicht eingeschaltet':'Fahrlicht ausgeschaltet')}
+document.querySelector('#engineBtn').addEventListener('click',toggleEngine);
+document.querySelector('#doorBtn').addEventListener('click',toggleVehicleDoors);
+document.querySelector('#lightBtn').addEventListener('click',toggleVehicleLights);
+document.querySelector('#exitCarBtn').addEventListener('click',interactVehicle);
+function acceptTaxi(){if(taxi.active){toast('Du hast bereits einen Auftrag.');return}taxi.active=true;taxi.phase='pickup';taxi.fare=0;document.querySelector('#taxiInfo').textContent='Fahre zum markierten Abholpunkt. Danach geht es zum Ziel.';toast('Taxi-Auftrag angenommen · GPS-Ziel markiert')}
+document.querySelector('#taxiAccept').addEventListener('click',acceptTaxi);
+function updateTaxi(dt){if(!taxi.active)return;const target=taxi.phase==='pickup'?taxi.pickup:taxi.drop;const pos=activeVehicle?activeVehicle.root.position:player.position;const d=pos.distanceTo(target);if(taxi.phase==='pickup'&&d<5){taxi.phase='drop';toast('Fahrgast eingestiegen · Ziel angefahren');document.querySelector('#taxiInfo').textContent='Fahrgast an Bord. Fahre zum Ziel.'}
+ if(taxi.phase==='drop'){taxi.fare+=Math.max(0,activeVehicle?activeVehicle.speed:0)*dt*.018;document.querySelector('#taxiMeter').textContent=taxi.fare.toFixed(2).replace('.',',')+' €';if(d<5){taxi.active=false;taxi.phase='idle';const pay=Math.max(18,Math.round(taxi.fare+35));document.querySelector('#taxiInfo').textContent='Fahrt abgeschlossen. Einnahmen: '+pay+' Euro.';toast('Taxi-Fahrt beendet · +'+pay+' Euro')}}
+}
+
 const beacon=new THREE.Group();const beaconBase=new THREE.Mesh(new THREE.CylinderGeometry(.65,.85,.25,24),gold);beacon.add(beaconBase);const orb=new THREE.Mesh(new THREE.SphereGeometry(.3,20,16),new THREE.MeshBasicMaterial({color:0x57eaff}));orb.position.y=.7;beacon.add(orb);beacon.position.set(48,0,-44);scene.add(beacon);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.045,8,48),new THREE.MeshBasicMaterial({color:0x55eaff}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
 let hero='armor',flying=false,boost=false,velocityY=0,yaw=0,pitch=.18,mission=0,missionDone=false,ringUntil=0;
@@ -90,7 +164,7 @@ const keys={};function toggleFly(){if(hero!=='armor'){toast('Dieser Charakter ka
 function jump(){if(flying)return;if(player.position.y<.08){velocityY=hero==='storm'?8.5:5.2}}
 function power(){if(hero==='armor')toast('Energieschild aktiviert');else if(hero==='storm')toast('Blitzenergie freigesetzt');else if(hero==='speed'){boost=true;setTimeout(()=>boost=false,2200);toast('Velocity Sprint!')}else toast('Keine Spezialfähigkeit: Du bist Zivilist.');ring.visible=hero==='armor'||hero==='storm';ringUntil=performance.now()+700}
 function newMission(){mission=(mission+1)%3;const a=[['Stadt erkunden','Finde den leuchtenden Dispatch-Punkt im Stadtzentrum.'],['Skyline entdecken','Erkunde die Straßen und entdecke neue Orte.'],['Dein Roleplay','Wähle eine Rolle und schreibe deine eigene Geschichte.']][mission];document.querySelector('#missionTitle').textContent=a[0];document.querySelector('#missionDesc').textContent=a[1];missionDone=false;toast('Neue Aufgabe')}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown'].includes(k))e.preventDefault();if(e.repeat)return;if(k==='f')toggleFly();if(k==='e')power();if(k==='r')newMission();if(k===' ')jump();if('1234'.includes(k))setHero(['armor','storm','speed','civilian'][Number(k)-1]);if(k==='shift')boost=true});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown'].includes(k))e.preventDefault();if(e.repeat)return;if(k==='f'){if(activeVehicle)interactVehicle();else toggleFly();}if(k==='e')interactVehicle();if(k==='r')newMission();if(k===' ')jump();if('1234'.includes(k))setHero(['armor','storm','speed','civilian'][Number(k)-1]);if(k==='shift')boost=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='shift')boost=false});
 // Mouse drag camera orbit
 let mouseLook=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){mouseLook=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(mouseLook){yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.003,-.15,.85);lastX=e.clientX;lastY=e.clientY}else if(e.pointerType==='touch'&&e.clientX>innerWidth*.42){if(touchLook){yaw-=(e.clientX-touchLook.x)*.006;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-touchLook.y)*.004,-.15,.85);touchLook={x:e.clientX,y:e.clientY}}}});renderer.domElement.addEventListener('pointerup',()=>{mouseLook=false;touchLook=null});renderer.domElement.addEventListener('pointercancel',()=>{mouseLook=false;touchLook=null});let touchLook=null;
@@ -101,14 +175,23 @@ document.querySelector('#jumpBtn').addEventListener('pointerdown',e=>{e.preventD
 // Standard gamepad: left stick move, right stick camera, A jump, X ability, Y flight, LB sprint
 let gamepadMessage=false;function readGamepad(){const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const ax=p.axes||[],bt=p.buttons||[];const dead=v=>Math.abs(v)<.16?0:v;const gx=dead(ax[0]||0),gy=dead(ax[1]||0);if(Math.abs(gx)>.12||Math.abs(gy)>.12){keys.gpX=gx;keys.gpY=gy}else{keys.gpX=0;keys.gpY=0}yaw-=dead(ax[2]||0)*.055;pitch=THREE.MathUtils.clamp(pitch+dead(ax[3]||0)*.035,-.15,.85);if(bt[0]?.pressed&&!keys.gpJump){jump();keys.gpJump=true}if(!bt[0]?.pressed)keys.gpJump=false;if(bt[2]?.pressed&&!keys.gpPower){power();keys.gpPower=true}if(!bt[2]?.pressed)keys.gpPower=false;if(bt[3]?.pressed&&!keys.gpFly){toggleFly();keys.gpFly=true}if(!bt[3]?.pressed)keys.gpFly=false;boost=!!(bt[4]?.pressed||bt[5]?.pressed);if(!gamepadMessage){toast('Controller verbunden');gamepadMessage=true}}}
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;readGamepad();
+ if(activeVehicle){
+  const v=activeVehicle, throttle=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0), steer=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);
+  if(v.engine){v.speed=THREE.MathUtils.damp(v.speed,throttle*v.spec.top,throttle?1.15:2.4,dt);v.root.rotation.y+=steer*dt*Math.min(1.25,Math.abs(v.speed)/55);v.root.translateZ(-v.speed*dt/3.6)}
+  else v.speed=THREE.MathUtils.damp(v.speed,0,3,dt);
+  document.querySelector('#vehicleSpeed').textContent=Math.round(Math.abs(v.speed))+' km/h';
+  document.querySelector('#vehicleGear').textContent=v.speed>2?'D · Fahren':v.speed< -2?'R · Rückwärts':'P · Parken';
+  player.position.copy(v.root.position);
+ }else{
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX+(keys.gpX||0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyY+(keys.gpY||0);let move=right.multiplyScalar(mx).add(forward.multiplyScalar(-my));const moving=move.lengthSq()>.025;if(moving){move.normalize();const speed=(hero==='speed'?9.5:hero==='civilian'?4.1:5.4)*(boost?1.7:1);player.position.addScaledVector(move,speed*dt);player.rotation.y=Math.atan2(-move.x,-move.z)}
  if(flying&&hero==='armor'){let vertical=(keys[' ']||keys.gpY<-.55?1:0)-(keys.control||keys.gpY>.55?1:0);player.position.y=Math.max(1.2,Math.min(45,player.position.y+vertical*8*dt));player.position.y=THREE.MathUtils.damp(player.position.y,Math.max(player.position.y,1.2),3,dt)}else{velocityY-=17*dt;player.position.y=Math.max(0,player.position.y+velocityY*dt);if(player.position.y===0)velocityY=0}
+ } 
  const stride=moving?Math.sin(t*10)*.65:0;upperArmL.rotation.x=stride*.65;upperArmR.rotation.x=-stride*.65;thighL.rotation.x=-stride;thighR.rotation.x=stride;shinL.rotation.x=Math.max(0,stride)*.65;shinR.rotation.x=Math.max(0,-stride)*.65;torsoPivot.rotation.z=moving?Math.sin(t*5)*.025:0;
  if(ring.visible){ring.position.set(player.position.x,.12+player.position.y,player.position.z);ring.scale.setScalar(1+((t*2)%1)*1.3);if(performance.now()>ringUntil)ring.visible=false}
  orb.position.y=.7+Math.sin(t*2)*.13;beacon.rotation.y=t*.4;
- const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));const dist=8.5;const horiz=Math.cos(pitch)*dist;const desired=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*horiz,2.5+Math.sin(pitch)*dist,Math.cos(yaw)*horiz));camera.position.lerp(desired,1-Math.pow(.0008,dt));camera.lookAt(target);
+ updateTaxi(dt);const target=player.position.clone().add(new THREE.Vector3(0,1.55,0));const dist=activeVehicle?10:8.5;const horiz=Math.cos(pitch)*dist;const desired=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*horiz,2.5+Math.sin(pitch)*dist,Math.cos(yaw)*horiz));camera.position.lerp(desired,1-Math.pow(.0008,dt));camera.lookAt(activeVehicle?activeVehicle.root.position.clone().add(new THREE.Vector3(0,1,0)):target);
  const d=player.position.distanceTo(beacon.position);if(d<5&&!missionDone){missionDone=true;document.querySelector('#missionTitle').textContent='Dispatch erreicht!';document.querySelector('#missionDesc').textContent='Du hast den ersten Vexora-Punkt entdeckt. Drücke R für die nächste Aufgabe.';toast('Dispatch-Punkt entdeckt!')}
- document.querySelector('#location').textContent=Math.abs(player.position.x)<40&&Math.abs(player.position.z)<40?'DOWNTOWN':player.position.y>12?'SKYLINE':'VEXORA CITY';document.querySelector('#status').textContent=flying?'FLUGAKTIV':moving?'UNTERWEGS':'BEREIT';renderer.render(scene,camera)}
+ document.querySelector('#location').textContent=Math.abs(player.position.x)<40&&Math.abs(player.position.z)<40?'DOWNTOWN':player.position.y>12?'SKYLINE':'VEXORA CITY';document.querySelector('#status').textContent=activeVehicle?'FAHRZEUG':flying?'FLUGAKTIV':moving?'UNTERWEGS':'BEREIT';renderer.render(scene,camera)}
 document.querySelector('#startBtn').onclick=()=>{document.querySelector('#start').style.display='none';toast('Willkommen in Vexora City!')};
 setHero('armor');animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
