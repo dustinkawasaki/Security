@@ -65,6 +65,12 @@
     try { if (session?.access_token) await request('/auth/v1/logout', { method: 'POST', body: '{}' }, false); }
     finally { saveSession(null); }
   }
+  function hasSession() { return !!session?.access_token; }
+  async function getAccessToken() {
+    if (!session?.access_token) return null;
+    await getUser();
+    return session?.access_token || null;
+  }
   async function getUser() {
     if (!session?.access_token) return null;
     try { return await request('/auth/v1/user', { method: 'GET' }); }
@@ -95,6 +101,6 @@
 
   window.VexoraSupabaseSecurity = Object.freeze({
     configured: true,
-    getUser, signUp, signIn, signOut, listDevices, registerDevice, approveDevice, revokeDevice
+    getUser, getAccessToken, hasSession, signUp, signIn, signOut, listDevices, registerDevice, approveDevice, revokeDevice
   });
 })();
