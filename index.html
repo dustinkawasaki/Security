@@ -45,6 +45,11 @@
 <section class="view" id="cameras"><div class="sectionhead"><div><h2>Geräteverwaltung</h2><p class="muted small">Kameras hinzufügen, umbenennen und entfernen.</p></div><button class="btn primary" data-action="add-camera">＋ Neue Kamera</button></div><div id="cameraList" class="grid"></div><div class="notice" style="margin-top:15px">Hinweis: Diese erste Version erkennt IP-Kameras nicht automatisch. Für Livebild, Mikrofon, Lautsprecher und PIR-Meldungen benötigen wir die lokale API bzw. das unterstützte Protokoll des konkreten Kameramodells.</div></section>
 <section class="view" id="events"><div class="sectionhead"><div><h2>Ereignisprotokoll</h2><p class="muted small">Auf diesem Gerät gespeicherte Meldungen.</p></div><button class="btn" id="clearEvents">Protokoll leeren</button></div><div class="card"><div id="eventList"></div></div></section>
 <section class="view" id="security"><div class="grid">
+<div class="card full" id="alarmDemoCard">
+  <div class="sectionhead"><div><h2>Alarm-Demo</h2><p class="muted small">Teste die rote Alarmansicht und den wiederholten Signalton. Es wird kein echter Sensor ausgelöst.</p></div><span class="secureline"><span class="dot"></span> TESTMODUS</span></div>
+  <div class="notice" style="margin-bottom:12px">Der Demoalarm bleibt aktiv, bis du ihn in der Alarmansicht manuell deaktivierst. Beim Neuladen wird ein noch aktiver Demoalarm wieder angezeigt.</div>
+  <button class="btn danger" id="testAlarmDemoButton" type="button">⚠ DEMO-ALARM STARTEN</button>
+</div>
 <div class="card full" id="supabaseAccountCard">
   <div class="sectionhead"><div><h2>VEXORA Security Konto</h2><p class="muted small">Eigene Anmeldung für deine private Geräteverwaltung.</p></div><span class="secureline"><span class="dot"></span> SUPABASE</span></div>
   <div class="field"><label>E-MAIL-ADRESSE</label><input id="securityEmail" type="email" maxlength="254" autocomplete="email" placeholder="deine E-Mail-Adresse"></div>
