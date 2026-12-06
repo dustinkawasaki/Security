@@ -17,7 +17,8 @@ Status: design baseline only. This document does not claim that end-to-end encry
 - `VexoraDiscordEventBridge` sends a small allowlist of signed event notifications over HTTPS. It has no camera-control or media API.
 - The event bridge HMAC key authenticates event requests. It is not an E2EE media key and must never be reused as one.
 - The current browser app stores its event-bridge secret in browser local storage. This means anyone who can execute script in that browser origin or access that browser profile may be able to read it. Do not treat it as a camera private key.
-- E2EE media, device key generation, owner approval, secure pairing, revocation, and camera integration are not implemented yet.
+- `device-crypto.js` now creates a local non-exportable ECDH P-256 private key in IndexedDB and exposes a public identity package plus SHA-256 fingerprint. It derives an AES-256-GCM key through ECDH + HKDF only when the peer fingerprint is explicitly supplied and matches. The UI currently exposes local identity creation and public-key export only.
+- The cryptographic foundation is not yet connected to a media transport. There is no complete pairing approval flow, persisted trusted-device registry, server-enforced revocation, replay protection, camera-side encryption, or camera integration. Do not describe the product as end-to-end encrypted yet.
 
 ## Transport policy
 
@@ -41,3 +42,22 @@ Encryption prevents a person on the same Wi-Fi from reading media only if encryp
 ## Release gate
 
 Do not label the system "end-to-end encrypted" or "only the owner can view" until the camera-to-client path, pairing, key storage, revocation, and failure cases have been implemented and independently tested against the actual camera hardware.
+
+## Cryptographic foundation added in the privacy-hardening branch
+
+The browser-side module uses Web Crypto:
+- ECDH over P-256 for device-to-device shared-secret derivation.
+- HKDF-SHA-256 to derive an AES-256-GCM key with a VEXORA-specific context.
+- AES-GCM with a fresh random 96-bit nonce and authenticated context for each encrypted packet.
+- Non-exportable private identity key stored as a CryptoKey in IndexedDB.
+- Public identity package and SHA-256 fingerprint for manual out-of-band verification.
+
+Important remaining work before production:
+- Build an explicit two-sided pairing ceremony and owner approval UX.
+- Persist and manage trusted peers safely; add revocation that is enforced by the actual camera/gateway transport.
+- Add directional send/receive keys, sequence numbers and replay protection for media packets.
+- Integrate the cryptographic layer into a verified camera or trusted gateway media pipeline.
+- Review browser XSS, device compromise, backup/recovery, key rotation, and loss-of-device behavior.
+- Add automated interoperability and security tests on the actual supported browsers and camera hardware.
+
+The current module is a cryptographic building block, not a finished audited protocol. Fingerprint verification must happen over a separate trusted channel; accepting an unverified peer package is vulnerable to a man-in-the-middle attack.
