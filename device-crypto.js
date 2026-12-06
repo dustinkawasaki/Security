@@ -48,8 +48,11 @@
     const digest = await crypto.subtle.digest('SHA-256', publicKey);
     return toHex(digest);
   }
+  async function getExistingIdentity() {
+    return dbRequest('readonly', store => store.get('identity'));
+  }
   async function getIdentity() {
-    let identity = await dbRequest('readonly', store => store.get('identity'));
+    let identity = await getExistingIdentity();
     if (identity) return identity;
     const pair = await crypto.subtle.generateKey(
       { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']
@@ -132,6 +135,6 @@
   }
 
   global.VexoraDeviceCrypto = Object.freeze({
-    getIdentity, exportIdentity, inspectPeer, deriveSharedKey, encrypt, decrypt, deleteIdentity
+    getIdentity, getExistingIdentity, exportIdentity, inspectPeer, deriveSharedKey, encrypt, decrypt, deleteIdentity
   });
 })(window);
