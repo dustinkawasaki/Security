@@ -194,6 +194,29 @@ $('#saveDiscordBridge').onclick=()=>{const raw=$('#discordBridgeUrl').value.trim
 $('#generateDiscordSecret').onclick=()=>{if(state.settings.discordBridgeSecret&&!confirm('Einen neuen Schlüssel erzeugen? Der bisherige Schlüssel funktioniert danach nicht mehr, sobald du den Worker ebenfalls umstellst.'))return;const secret=randomToken();state.settings.discordBridgeSecret=secret;save();modal('Discord-Einmalschlüssel','<p>Kopiere diesen 64-stelligen Schlüssel jetzt. Er wird in dieser Ansicht nur einmal angezeigt. Trage ihn als Cloudflare Worker-Secret <code>VEXORA_SECURITY_EVENT_SECRET</code> ein.</p><div class="token" id="discordSecretValue">'+secret+'</div><div class="notice">Der Bot kann mit diesem Schlüssel nur fest definierte Ereignismeldungen empfangen. Er erhält keinen Kamera-Zugriff.</div>','<button class="btn" id="copyDiscordSecret">Schlüssel kopieren</button><button class="btn primary" id="ackDiscordSecret">Fertig</button>');$('#copyDiscordSecret').onclick=async()=>{try{await navigator.clipboard.writeText(secret);toast('Schlüssel kopiert.')}catch{toast('Bitte den Schlüssel manuell kopieren.')}};$('#ackDiscordSecret').onclick=()=>{closeModal();updateDiscordBridgeStatus();}};
 async function sendDiscordSecurityEvent(eventType,cameraName='VEXORA Security',detail=''){if(!state.settings.discordBridgeUrl||!state.settings.discordBridgeSecret)return false;try{const bridge=new window.VexoraDiscordEventBridge({url:state.settings.discordBridgeUrl,secret:state.settings.discordBridgeSecret});await bridge.send({eventType,cameraName,detail});return true}catch(error){console.warn('VEXORA Discord bridge:',error.message);return false}}
 $('#testDiscordBridge').onclick=async()=>{if(!state.settings.discordBridgeUrl||!state.settings.discordBridgeSecret){toast('Bitte zuerst Worker-URL speichern und Einmalschlüssel erzeugen.');return}$('#testDiscordBridge').disabled=true;const ok=await sendDiscordSecurityEvent('test_alarm','VEXORA Security','Manueller Verbindungstest');$('#testDiscordBridge').disabled=false;toast(ok?'Testmeldung an VEXORA Bot gesendet.':'Test fehlgeschlagen. Worker-URL, Secret und Discord-Empfänger prüfen.')};
+$('#runDiagnostics').onclick=async()=>{
+ const output=$('#diagnosticsResults'),button=$('#runDiagnostics');
+ button.disabled=true;output.className='notice';output.textContent='System wird geprüft …';
+ const checks=[];
+ const add=(name,ok,detail)=>checks.push({name,ok,detail});
+ add('Sichere HTTPS-Verbindung',!!window.isSecureContext&&!!crypto?.subtle,window.isSecureContext?'Sicherer Browser-Kontext aktiv.':'Erforderlich für WebCrypto und geschützte Gerätefunktionen.');
+ let storageOk=false;try{const k='vexora.security.diag';localStorage.setItem(k,'1');storageOk=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch{}
+ add('Lokaler Speicher',storageOk,storageOk?'Einstellungen können lokal gespeichert werden.':'Browser-Speicher ist blockiert oder voll.');
+ add('IndexedDB',!!window.indexedDB,window.indexedDB?'Lokale Schlüsselablage wird vom Browser unterstützt.':'Geräteidentität kann hier nicht sicher abgelegt werden.');
+ add('Web Crypto',!!crypto?.subtle&&!!crypto?.getRandomValues,crypto?.subtle?'Kryptografische Browser-API verfügbar.':'Kryptografische Browser-API fehlt.');
+ let sw=false;try{sw='serviceWorker'in navigator&&!!(await navigator.serviceWorker.getRegistration('./'))}catch{}
+ add('Offline-App',sw,sw?'Service Worker ist registriert.':'Service Worker noch nicht registriert; Seite über HTTPS neu laden.');
+ const adapters=cameraEngine?.adapters?.size||0;
+ add('Kamera-Treiber',adapters>0,adapters?adapters+' geprüfte Adapter registriert.':'Kein bestätigter Kamera-Treiber registriert. Livebild, Audio und Hardwaresteuerung bleiben deshalb gesperrt.');
+ add('Supabase-Modul',!!window.VexoraSupabaseSecurity?.configured,window.VexoraSupabaseSecurity?.configured?'Kontomodul ist eingebunden.':'Supabase-Modul wurde nicht geladen.');
+ let account='Anmeldestatus nicht geprüft.';
+ try{const user=await window.VexoraSupabaseSecurity?.getUser();account=user?'Angemeldet: '+(user.email||'Konto vorhanden'):'Nicht angemeldet.';add('Supabase-Sitzung',true,account)}catch(error){add('Supabase-Verbindung',false,String(error.message||error).slice(0,140))}
+ add('Discord-Meldungen',!!(state.settings.discordBridgeUrl&&state.settings.discordBridgeSecret),state.settings.discordBridgeUrl&&state.settings.discordBridgeSecret?'Lokal konfiguriert. Für den echten Verbindungstest bitte „Test-DM senden“ verwenden.':'Worker-URL oder Einmalschlüssel fehlt.');
+ const failed=checks.filter(x=>!x.ok).length;
+ output.className='notice '+(failed?'':'good');
+ output.innerHTML='<strong>'+ (failed?failed+' Punkt(e) benötigen Aufmerksamkeit.':'Alle geprüften Browser-Grundlagen sind bereit.')+'</strong><div style="margin-top:10px;display:grid;gap:8px">'+checks.map(x=>'<div><strong style="color:'+(x.ok?'var(--green)':'var(--amber)')+'">'+(x.ok?'✓ ':'! ')+escapeHTML(x.name)+'</strong><div class="small muted">'+escapeHTML(x.detail)+'</div></div>').join('')+'</div>';
+ button.disabled=false;
+};
 $('#exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vexora-security-local-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Lokaler Export erstellt.')};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 render();
