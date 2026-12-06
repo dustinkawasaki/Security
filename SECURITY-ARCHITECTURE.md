@@ -1,0 +1,43 @@
+# VEXORA Security – Privacy and encryption design
+
+Status: design baseline only. This document does not claim that end-to-end encryption (E2EE), camera pairing, or a verified camera driver is implemented.
+
+## Security goals
+
+1. A camera is accessible only to devices explicitly paired and authorized by its owner.
+2. Each authorized device has its own cryptographic identity and can be revoked independently.
+3. Private keys remain on the device that owns them. There is no developer, operator, Discord, or server master key.
+4. Camera media is encrypted at the camera or a trusted local gateway before it leaves that trusted boundary. Only authorized clients decrypt it.
+5. Servers may relay ciphertext and limited connection metadata, but must never receive plaintext audio/video or keys.
+6. VEXORA Bot is a separate, one-way notification destination. It receives only allowlisted event labels and minimal text metadata. It must not receive camera media, stream URLs, camera credentials, pairing secrets, or camera-control commands.
+
+## Current implementation status
+
+- `camera-engine.js` is an adapter contract. It deliberately refuses to connect unless a verified adapter is registered. No vendor protocol is assumed.
+- `VexoraDiscordEventBridge` sends a small allowlist of signed event notifications over HTTPS. It has no camera-control or media API.
+- The event bridge HMAC key authenticates event requests. It is not an E2EE media key and must never be reused as one.
+- The current browser app stores its event-bridge secret in browser local storage. This means anyone who can execute script in that browser origin or access that browser profile may be able to read it. Do not treat it as a camera private key.
+- E2EE media, device key generation, owner approval, secure pairing, revocation, and camera integration are not implemented yet.
+
+## Transport policy
+
+The app Content Security Policy must not allow plaintext HTTP or WS connections to private LAN address ranges. Camera control and any future media transport must use authenticated, encrypted channels. A local camera that only exposes unauthenticated HTTP/RTSP or plaintext streams is not compatible with the privacy goal until a trusted gateway can secure that link.
+
+## Required design before enabling a camera
+
+- Verify the exact camera model, firmware, and supported local interfaces. Do not guess RTSP, ONVIF, vendor API, or cloud capabilities.
+- Prefer a camera or trusted local gateway that can encrypt media before it crosses an untrusted network.
+- Generate a separate public/private key pair for every authorized client. Use non-exportable private keys where supported; never upload private keys.
+- Pair a new device only after an explicit owner action, using a short-lived authenticated pairing flow.
+- Encrypt media with an authenticated modern construction and rotate session keys. The relay/server receives ciphertext only.
+- Maintain an owner-visible device list, access history, and immediate revocation. Revocation must prevent future sessions; already captured copies cannot be recalled.
+- Keep Discord notifications event-only and redact unnecessary personal details.
+- Fail closed: if encryption, authentication, or authorization cannot be verified, do not start the camera stream.
+
+## Network and threat-model limits
+
+Encryption prevents a person on the same Wi-Fi from reading media only if encryption is applied before the media reaches that Wi-Fi or any untrusted relay. It does not hide all traffic metadata, stop denial-of-service, secure a compromised camera/phone, or prevent an authorized viewer from recording what they can see. A router administrator may observe connection metadata and disrupt traffic. Network isolation and strong router credentials are useful additional protections, not substitutes for E2EE.
+
+## Release gate
+
+Do not label the system "end-to-end encrypted" or "only the owner can view" until the camera-to-client path, pairing, key storage, revocation, and failure cases have been implemented and independently tested against the actual camera hardware.
