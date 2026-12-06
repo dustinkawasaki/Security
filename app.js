@@ -138,15 +138,17 @@ async function securityAuthAction(action){
  if(!email||!password){toast('Bitte E-Mail-Adresse und Passwort eintragen.');return;}
  if(password.length<8){toast('Das Passwort muss mindestens 8 Zeichen haben.');return;}
  const button=action==='signup'?$('#securitySignUp'):$('#securitySignIn');
+ let needsEmailConfirmation=false;
  button.disabled=true;
  try{
   if(action==='signup'){
    const result=await window.VexoraSupabaseSecurity.signUp(email,password);
    if(result.access_token){toast('Konto erstellt und angemeldet.');}
-   else{$('#supabaseAuthStatus').textContent='Konto erstellt. Bitte bestätige zuerst deine E-Mail-Adresse. Danach kannst du dich anmelden.';toast('E-Mail-Bestätigung erforderlich.');}
+   else{needsEmailConfirmation=true;toast('E-Mail-Bestätigung erforderlich.');}
   }else{await window.VexoraSupabaseSecurity.signIn(email,password);toast('Anmeldung erfolgreich.');}
   $('#securityPassword').value='';
   await refreshSecurityAccount();
+  if(needsEmailConfirmation){$('#supabaseAuthStatus').className='notice';$('#supabaseAuthStatus').textContent='Konto erstellt. Bitte bestätige zuerst deine E-Mail-Adresse über den Link in deinem Postfach. Danach kannst du dich anmelden.';}
  }catch(error){$('#supabaseAuthStatus').className='notice';$('#supabaseAuthStatus').textContent='Anmeldung fehlgeschlagen: '+String(error.message||error).slice(0,200);toast('Anmeldung fehlgeschlagen.');}
  finally{button.disabled=false;await refreshSecurityAccount();}
 }
