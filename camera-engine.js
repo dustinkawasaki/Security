@@ -34,3 +34,30 @@ class VexoraCameraEngine extends EventTarget{
 }
 global.VexoraCameraEngine=VexoraCameraEngine;
 })(window);
+
+/* One-way Discord event bridge. This class has no camera-control or media APIs. */
+(function(global){
+'use strict';
+const allowed=new Set(['motion','camera_offline','camera_online','battery_low','security_update','test_alarm']);
+const hexBytes=value=>Uint8Array.from(value.match(/.{2}/g),x=>parseInt(x,16));
+const toHex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+class VexoraDiscordEventBridge{
+ constructor({url,secret}){this.url=url;this.secret=secret;}
+ async send({eventType,cameraName='VEXORA Security',detail=''}) {
+  if(!allowed.has(eventType))throw new TypeError('Unsupported security event');
+  const endpoint=new URL(this.url);
+  if(endpoint.protocol!=='https:'||endpoint.pathname!=='/api/security/event'||endpoint.username||endpoint.password||endpoint.search||endpoint.hash)throw new TypeError('Invalid event endpoint');
+  if(!/^[a-f0-9]{64}$/i.test(this.secret||''))throw new TypeError('Invalid 256-bit event key');
+  const payload={eventId:crypto.randomUUID(),eventType,cameraName:String(cameraName).replace(/[\r\n<>]/g,' ').slice(0,48),detail:String(detail).replace(/[\r\n<>]/g,' ').slice(0,140)};
+  const body=JSON.stringify(payload),timestamp=String(Math.floor(Date.now()/1000));
+  const key=await crypto.subtle.importKey('raw',hexBytes(this.secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const signature=toHex(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(timestamp+'.'+body)));
+  const response=await fetch(endpoint.toString(),{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','X-Vexora-Timestamp':timestamp,'X-Vexora-Signature':signature},body});
+  if(!response.ok)throw new Error('Worker event endpoint returned HTTP '+response.status);
+  const result=await response.json();
+  if(!result.ok)throw new Error('Worker rejected security event');
+  return result;
+ }
+}
+global.VexoraDiscordEventBridge=VexoraDiscordEventBridge;
+})(window);

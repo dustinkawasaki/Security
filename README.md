@@ -41,3 +41,14 @@ Ein Treiber muss die konkrete lokale API des Modells implementieren und darf nur
 - camera-engine.js: lokaler Kamera-Adapter-Vertrag
 - manifest.webmanifest: PWA-Metadaten
 - sw.js: Offline-Cache
+
+## VEXORA Bot – einseitige Discord-Meldungen
+Die App kann über `VexoraDiscordEventBridge` ausschließlich signierte Ereignisse an den VEXORA-Bot-Worker senden. Erlaubte Ereignisse: `motion`, `camera_offline`, `camera_online`, `battery_low`, `security_update`, `test_alarm`. Es gibt keine API für Bilder, Audio, Livebild oder Kamerasteuerung.
+
+1. In VEXORA Security unter Einstellungen die Worker-URL `https://vexora-discord.<dein-subdomain>.workers.dev/api/security/event` eintragen.
+2. Einmaligen 64-stelligen Schlüssel erzeugen und sicher kopieren.
+3. Den Schlüssel als Cloudflare Worker-Secret `VEXORA_SECURITY_EVENT_SECRET` setzen.
+4. Im Worker die feste Empfänger-ID `VEXORA_SECURITY_ALERT_USER_ID` setzen und sicherstellen, dass `DISCORD_BOT_TOKEN` eingerichtet ist.
+5. In der App den Test senden.
+
+Der Schlüssel wird lokal im Browser gespeichert. Er wird niemals im Git-Repository abgelegt. Das Protokoll signiert den unveränderten JSON-Body mit HMAC-SHA-256 und einem Zeitstempel. Die Meldung enthält nur Ereignistyp, Kameraname und kurzen Text. Keine URLs, Bilder, Audio-Daten, Kamera-Zugangsdaten oder Steuerbefehle. Die Discord-Verbindung ist ein zusätzlicher externer Meldungskanal; die Kamera-Steuerung bleibt davon getrennt.
