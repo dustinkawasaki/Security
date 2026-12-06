@@ -158,8 +158,8 @@
       sendSequence: 0n, receiveHighest: -1n, receiveWindow: 0n
     };
   }
-  function packetAad(session, sender, sequence) {
-    return encoder.encode('VEXORA-E2EE-PACKET-v2|' + session.sessionId + '|' + sender + '|' + sequence);
+  function packetAad(session, sender, recipient, sequence) {
+    return encoder.encode('VEXORA-E2EE-PACKET-v2|' + session.sessionId + '|' + sender + '|' + recipient + '|' + sequence);
   }
   async function encryptPacket(session, value) {
     if (!session || session.version !== 2 || !session.sendKey) throw new TypeError('Invalid VEXORA v2 session');
@@ -169,7 +169,7 @@
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const plaintext = encoder.encode(typeof value === 'string' ? value : JSON.stringify(value));
     const ciphertext = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: packetAad(session, session.localDeviceId, sequence), tagLength: 128 },
+      { name: 'AES-GCM', iv, additionalData: packetAad(session, session.localDeviceId, session.peerDeviceId, sequence), tagLength: 128 },
       session.sendKey, plaintext
     );
     return { version: 2, sessionId: session.sessionId, senderDeviceId: session.localDeviceId, sequence: sequence.toString(), iv: toBase64(iv), ciphertext: toBase64(ciphertext) };
@@ -198,7 +198,7 @@
     const iv = fromBase64(packet.iv);
     if (iv.length !== 12) throw new TypeError('Invalid AES-GCM nonce');
     const plaintext = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv, additionalData: packetAad(session, packet.senderDeviceId, sequence), tagLength: 128 },
+      { name: 'AES-GCM', iv, additionalData: packetAad(session, packet.senderDeviceId, session.localDeviceId, sequence), tagLength: 128 },
       session.receiveKey, fromBase64(packet.ciphertext)
     );
     if (packetWasSeen(session, sequence)) throw new Error('Replayed packet rejected');
