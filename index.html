@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
 <meta name="description" content="VEXORA SECURITY – lokale Kamera- und Alarmzentrale.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev http://192.168.0.0/16 http://10.0.0.0/8 http://172.16.0.0/12 ws://192.168.0.0/16 ws://10.0.0.0/8 ws://172.16.0.0/12; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <title>VEXORA SECURITY</title>
 <style>
@@ -46,6 +46,7 @@
 <section class="view" id="events"><div class="sectionhead"><div><h2>Ereignisprotokoll</h2><p class="muted small">Auf diesem Gerät gespeicherte Meldungen.</p></div><button class="btn" id="clearEvents">Protokoll leeren</button></div><div class="card"><div id="eventList"></div></div></section>
 <section class="view" id="security"><div class="grid">
 <div class="card wide"><div class="sectionhead"><div><h2>Geräteschutz</h2><p class="muted small">Einmaliger Kopplungs-Code und Gerätezugriff.</p></div><span class="secureline"><span class="dot"></span> AKTIV</span></div><div id="tokenState"></div><div class="row" style="margin-top:14px"><button class="btn primary" id="createToken">Einrichtungs-Code erstellen</button><button class="btn danger" id="resetToken">Code zurücksetzen</button></div></div>
+<div class="card full"><div class="sectionhead"><div><h2>Geräteidentität & Schlüssel</h2><p class="muted small">Lokaler kryptografischer Geräteschlüssel für die spätere sichere Kopplung.</p></div></div><div id="deviceIdentityStatus" class="notice">Noch keine Geräteidentität auf diesem Browser angelegt.</div><div class="row" style="margin-top:12px"><button class="btn primary" id="createDeviceIdentity">Geräteidentität erstellen</button><button class="btn" id="copyDeviceIdentity" disabled>Öffentlichen Schlüssel kopieren</button></div><p class="muted small" style="line-height:1.7;margin-top:12px">Der private Schlüssel wird nicht exportiert und bleibt in diesem Browser gespeichert. Der öffentliche Schlüssel darf geteilt werden. Ein Fingerprint muss vor einer späteren Kopplung über einen unabhängigen Kanal verglichen werden. Diese Funktion aktiviert noch keinen Kamerastream und ist noch keine vollständige Gerätefreigabe.</p></div>
 <div class="card narrow"><h2>Verbindungsregeln</h2><div class="setting"><div><strong>Cloud-Übertragung</strong><p>In dieser App nicht eingerichtet.</p></div><span class="badge muted">AUS</span></div><div class="setting"><div><strong>Lokaler Modus</strong><p>Keine absichtlichen Kamera-Uploads.</p></div><span class="secureline"><span class="dot"></span></span></div><div class="setting"><div><strong>Browser-Benachrichtigungen</strong><p>Nur lokale Browser-Berechtigung.</p></div><button class="btn" id="enableNotifications">Aktivieren</button></div></div>
 <div class="card full"><h2>Was der Code macht – und was nicht</h2><p class="muted small" style="line-height:1.7">Der 64-stellige Code ist ein geheimer Besitznachweis für die spätere Geräte-Kopplung. In dieser Web-Vorschau wird er lokal erzeugt und sein Prüfwert gespeichert. Er kann noch keine XIAOVV-Kamera anmelden oder entsperren: Dafür muss die Kamera bzw. ein lokaler Vermittler das Kopplungsprotokoll unterstützen. Den Code niemals an andere Personen senden.</p></div>
 </div></section>
@@ -65,6 +66,7 @@
 <p class="footnote">VEXORA SECURITY · PRIVATE CONTROL CENTER · Diese Version ist eine lokale Bedienoberflächen-Vorschau, keine zertifizierte Alarmanlage.</p>
 </main></div>
 <div class="alarm-overlay" id="securityAlarm" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle"><div class="alarm-panel"><div style="font-size:42px">⚠</div><div style="font-size:11px;letter-spacing:3px;font-weight:900">VEXORA SECURITY · ALARM</div><h2 id="alarmTitle">BEWEGUNG ERKANNT</h2><p id="alarmDetails">Bewegung an einer Kamera erkannt.</p><div class="alarm-actions"><button id="ackAlarm">ALARM BESTÄTIGEN</button></div></div></div><div class="modalback hidden" id="modal"><div class="modal" id="modalContent"></div></div><div class="toast" id="toast"></div>
+<script src="./device-crypto.js"></script>
 <script src="./camera-engine.js"></script>
 <script>
 (()=>{'use strict';
@@ -90,7 +92,63 @@ $('#saveEvents').checked=state.settings.saveEvents;$('#alarmSound').checked=stat
 }
 function modal(title,body,actions){$('#modalContent').innerHTML='<h2>'+title+'</h2>'+body+'<div class="modalactions">'+actions+'</div>';$('#modal').classList.remove('hidden')}
 function closeModal(){$('#modal').classList.add('hidden')}
-function addCamera(){modal('Kamera hinzufügen','<p>Trage die Geräteinformationen ein. Die Kamera wird zunächst als nicht verbunden gespeichert, bis ihr lokales Protokoll eingerichtet wurde.</p><div class="field"><label>KAMERANAME</label><input id="camName" maxlength="40" placeholder="z. B. Hauseingang"></div><div class="field"><label>MODELL</label><input id="camModel" maxlength="60" placeholder="z. B. XIAOVV 2K Solar"></div><div class="field"><label>STANDORT</label><input id="camLocation" maxlength="60" placeholder="z. B. Haustür"></div><div class="field"><label>LOKALE VERBINDUNG (optional)</label><input id="camHost" maxlength="100" placeholder="z. B. 192.168.1.50"></div><div class="notice">Noch keine Verbindung wird aufgebaut. Bitte keine Cloud-Passwörter oder öffentlichen Freigabelinks eintragen.</div>','<button class="btn" id="cancelModal">Abbrechen</button><button class="btn primary" id="saveCam">Kamera speichern</button>');$('#cancelModal').onclick=closeModal;$('#saveCam').onclick=()=>{const name=$('#camName').value.trim();if(!name){toast('Bitte einen Kameranamen eingeben.');return}state.cameras.push({id:crypto.randomUUID(),name,model:$('#camModel').value.trim(),location:$('#camLocation').value.trim(),host:$('#camHost').value.trim(),status:'pending'});save();closeModal();log('Kamera angelegt',name);toast('Kamera lokal gespeichert – Verbindung noch offen.')}}
+function addCamera(){
+ const body='<p>Wähle, wie du die Kamera hinzufügen möchtest. VEXORA speichert zunächst nur die Gerätedaten – eine echte Verbindung wird erst nach Prüfung des Kameraprotokolls aktiviert.</p><div class="featuregrid"><button class="featurebtn" data-setup-method="wifi"><strong>⌁ WLAN / IP-Adresse</strong><span>Im selben WLAN einrichten oder lokale IP eintragen</span></button><button class="featurebtn" data-setup-method="bluetooth"><strong>ᛒ Bluetooth</strong><span>Gerät suchen, falls der Browser es unterstützt</span></button><button class="featurebtn" data-setup-method="qr"><strong>▦ QR-Code scannen</strong><span>Code auf Verpackung oder Kamera lesen</span></button><button class="featurebtn" data-setup-method="serial"><strong>№ Seriennummer / Gerätecode</strong><span>Nummer von Verpackung oder Aufkleber eingeben</span></button></div><div class="notice">Wichtig: QR-Codes können geheime Einrichtungsschlüssel enthalten. VEXORA übernimmt daraus nur erkennbare Modell- und Seriennummern – keine Passwörter oder vollständigen Freigabelinks.</div>';
+ modal('Kamera hinzufügen',body,'<button class="btn" id="cancelModal">Abbrechen</button>');
+ $('#cancelModal').onclick=closeModal;
+ $$('#modalContent [data-setup-method]').forEach(btn=>btn.onclick=()=>showCameraSetup(btn.dataset.setupMethod));
+}
+function showCameraSetup(method, detected={}){
+ const labels={wifi:'WLAN / IP-Adresse',bluetooth:'Bluetooth',qr:'QR-Code',serial:'Seriennummer / Gerätecode'};
+ let extra='';
+ if(method==='wifi') extra='<div class="notice">Verbinde dein Handy zuerst über die WLAN-Einstellungen mit demselben Netzwerk wie die Kamera. Webseiten dürfen WLAN-Netze aus Sicherheitsgründen nicht selbst durchsuchen oder dein Handy-WLAN umstellen.</div><div class="field"><label>LOKALE IP-ADRESSE (falls bekannt)</label><input id="camHost" maxlength="45" placeholder="z. B. 192.168.1.50"></div>';
+ if(method==='bluetooth') extra='<div class="notice">Bluetooth-Erkennung funktioniert nur in unterstützten Browsern und auf einer sicheren HTTPS-Seite. Das Finden eines Geräts bedeutet noch nicht, dass VEXORA sein Hersteller-Einrichtungsprotokoll kennt.</div><button class="btn primary" id="findBluetooth">Bluetooth-Gerät suchen</button><p class="small muted" id="bluetoothStatus">Noch kein Gerät ausgewählt.</p>';
+ if(method==='qr') extra='<div class="notice">Erlaube den Kamerazugriff zum Scannen. Falls dein Browser keinen QR-Scanner bereitstellt, kannst du den Code alternativ mit einer anderen Kamera-App lesen und die Seriennummer unten eintragen. Bitte keine WLAN-Passwörter hier einfügen.</div><video id="qrVideo" playsinline muted style="display:none;width:100%;max-height:220px;border-radius:10px;background:#000"></video><button class="btn" id="startQr">QR-Code scannen</button><p class="small muted" id="qrStatus">Kamerascanner noch nicht gestartet.</p><div class="field"><label>SERIENNUMMER / GERÄTE-ID AUS DEM QR-CODE</label><input id="camSerial" maxlength="80" placeholder="Nur Geräte-ID, keine Passwörter"></div>';
+ if(method==='serial') extra='<div class="field"><label>SERIENNUMMER / GERÄTE-ID</label><input id="camSerial" maxlength="80" placeholder="Nummer von Verpackung oder Kamera"></div><p class="small muted">Ein reiner Gerätecode kann ein Modell identifizieren, aber nicht automatisch beweisen, dass du Eigentümer bist. Dafür ist später eine Bestätigung direkt an der Kamera nötig.</p>';
+ const name=detected.name||'',model=detected.model||'',serial=detected.serial||'';
+ modal(labels[method]+' – Einrichtung','<p>Trage die Angaben ein. Felder, die du nicht kennst, kannst du leer lassen.</p><div class="field"><label>KAMERANAME</label><input id="camName" maxlength="40" placeholder="z. B. Hauseingang" value="'+escapeHTML(name)+'"></div><div class="field"><label>HERSTELLER / MODELL</label><input id="camModel" maxlength="80" placeholder="z. B. XIAOVV 2K Solar" value="'+escapeHTML(model)+'"></div><div class="field"><label>STANDORT</label><input id="camLocation" maxlength="60" placeholder="z. B. Haustür"></div>'+extra+'<div class="notice">Status nach dem Speichern: „Einrichtung offen“. Es wird noch kein Livebild geladen und keine Kamera als sicher verbunden markiert.</div>','<button class="btn" id="backSetup">Zurück</button><button class="btn primary" id="saveCam">Gerät speichern</button>');
+ let selectedBluetoothName='';
+ let qrStream=null, qrTimer=null;
+ const stopQr=()=>{if(qrTimer)clearInterval(qrTimer);if(qrStream)qrStream.getTracks().forEach(t=>t.stop());qrTimer=null;qrStream=null;};
+ $('#backSetup').onclick=()=>{stopQr();addCamera();};
+ $('#saveCam').onclick=()=>{
+  const camName=$('#camName').value.trim(), camModel=$('#camModel').value.trim(), camSerial=$('#camSerial')?.value.trim()||serial, camHost=$('#camHost')?.value.trim()||'';
+  if(!camName){toast('Bitte einen Kameranamen eingeben.');return;}
+  if(camSerial && !/^[A-Za-z0-9._:-]{4,80}$/.test(camSerial)){toast('Bitte nur die Seriennummer oder Geräte-ID eingeben – keine Passwörter.');return;}
+  state.cameras.push({id:crypto.randomUUID(),name:camName,model:camModel,location:$('#camLocation').value.trim(),host:camHost,serial:camSerial,setupMethod:method,bluetoothName:selectedBluetoothName,status:'pending'});
+  stopQr();save();closeModal();log('Kamera vorgemerkt',camName+' · '+labels[method]);toast('Kamera gespeichert. Verbindung und Gerätekompatibilität sind noch nicht bestätigt.');
+ };
+ if(method==='bluetooth'){
+  $('#findBluetooth').onclick=async()=>{
+   const status=$('#bluetoothStatus');
+   if(!navigator.bluetooth?.requestDevice){status.textContent='Bluetooth-Gerätesuche wird von diesem Browser/Gerät nicht unterstützt.';return;}
+   try{const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true});selectedBluetoothName=device.name||'Bluetooth-Gerät';status.textContent='Gerät gefunden: '+selectedBluetoothName+'. Herstellerkopplung noch nicht eingerichtet.';if(!$('#camName').value)$('#camName').value=selectedBluetoothName;}
+   catch(error){status.textContent=error.name==='NotFoundError'?'Kein Gerät ausgewählt.':'Bluetooth-Suche abgebrochen oder nicht verfügbar.';}
+  };
+ }
+ if(method==='qr'){
+  $('#startQr').onclick=async()=>{
+   const status=$('#qrStatus'), video=$('#qrVideo');
+   if(!('BarcodeDetector'in window)){status.textContent='QR-Scanner wird von diesem Browser nicht unterstützt. Nutze bitte die Seriennummer-Eingabe.';return;}
+   try{
+    const detector=new BarcodeDetector({formats:['qr_code']});
+    qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    video.srcObject=qrStream;video.style.display='block';await video.play();status.textContent='Halte den QR-Code vor die Kamera …';
+    qrTimer=setInterval(async()=>{
+     try{
+      const codes=await detector.detect(video);if(!codes.length)return;
+      const raw=String(codes[0].rawValue||'');let found='';
+      try{const u=new URL(raw);for(const key of ['serial','sn','deviceId','device_id','id']){const v=u.searchParams.get(key);if(v&&/^[A-Za-z0-9._:-]{4,80}$/.test(v)){found=v;break;}}}catch{}
+      if(!found&&/^[A-Za-z0-9._:-]{4,80}$/.test(raw))found=raw;
+      if(found){$('#camSerial').value=found;status.textContent='Gerätekennung erkannt. Der übrige QR-Inhalt wurde nicht übernommen.';}
+      else status.textContent='QR-Code gelesen, aber keine sichere Seriennummer erkannt. Bitte Nummer manuell eintragen.';
+      stopQr();
+     }catch{}
+    },450);
+   }catch(error){status.textContent='Kamerazugriff nicht möglich: '+(error.name||'Fehler')+'. Du kannst die Nummer manuell eingeben.';}
+  };
+ }
+}
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function randomToken(){const bytes=crypto.getRandomValues(new Uint8Array(32));return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function createToken(){if(state.tokenHash){toast('Es existiert bereits ein Code. Setze ihn zuerst zurück.');return}const token=randomToken();state.tokenHash=await hash(token);state.tokenCreated=stamp();save();modal('Dein einmaliger Sicherheitstoken','<p>Dieser Code wird nur jetzt angezeigt. Kopiere ihn und bewahre ihn sicher auf. VEXORA speichert nur den Prüfwert.</p><div class="token" id="newToken">'+token+'</div><div class="notice" style="margin-top:12px">Achtung: In dieser Version ist der Code noch nicht mit der Kamera gekoppelt. Er ist die Vorbereitung für die spätere Geräte-Authentifizierung.</div>','<button class="btn" id="copyToken">Code kopieren</button><button class="btn primary" id="ackToken">Sicher gespeichert</button>');$('#copyToken').onclick=async()=>{try{await navigator.clipboard.writeText(token);toast('Token kopiert.')}catch{toast('Kopieren nicht möglich – bitte manuell kopieren.')}};$('#ackToken').onclick=()=>{closeModal();log('Sicherheitstoken erstellt','Einmaliger Gerätecode lokal angelegt.');render()}}
@@ -104,6 +162,22 @@ $('#testAlarmButton').addEventListener('click',testMotion);
 cameraEngine.addEventListener('motion',e=>{const d=e.detail||{};log('Bewegung erkannt',d.cameraName||'Kamera','alarm');showAlarm((d.cameraName||'Kamera')+' · Bewegung erkannt');notify('VEXORA SECURITY','Bewegung erkannt: '+(d.cameraName||'Kamera'));sendDiscordSecurityEvent('motion',d.cameraName||'Kamera','Bewegung erkannt');});
 function testMotion(){if(!state.cameras.length){toast('Füge zuerst eine Kamera hinzu.');return}log('Bewegung erkannt · TEST','Manuell ausgelöste Demo-Meldung – kein echter PIR-Sensor.','alarm');showAlarm('TESTALARM · Kein echter PIR-Sensor wurde ausgelöst.');notify('VEXORA SECURITY','Test-Bewegungsmeldung ausgelöst.');sendDiscordSecurityEvent('test_alarm',state.cameras[0]?.name||'Testkamera','Manuell ausgelöster Testalarm');toast('Testalarm ausgelöst.')}
 document.addEventListener('click',e=>{const nav=e.target.closest('[data-view]');if(nav){setView(nav.dataset.view);return}const link=e.target.closest('[data-view-link]');if(link){setView(link.dataset.viewLink);return}if(e.target.closest('[data-action="add-camera"]')){addCamera();return}const manage=e.target.closest('[data-camera]');if(manage){const c=state.cameras.find(x=>x.id===manage.dataset.camera);if(!c)return;modal('Kamera verwalten','<p><strong>'+escapeHTML(c.name)+'</strong></p><p class="muted">Status: Noch nicht verbunden · Engine wartet auf kompatiblen lokalen Kamera-Adapter.</p><div class="featuregrid"><button class="featurebtn" disabled><strong>▣ Livebild</strong><span>Lokaler Videostream nicht verfügbar</span></button><button class="featurebtn" disabled><strong>◖ Mikrofon / Hören</strong><span>Audio-Endpunkt nicht verfügbar</span></button><button class="featurebtn" disabled><strong>◉ Sprechanlage</strong><span>Audio-Sendeweg nicht verfügbar</span></button><button class="featurebtn" disabled><strong>⌁ Bewegungsmelder</strong><span>PIR-Steuerung nicht verfügbar</span></button><button class="featurebtn" disabled><strong>♫ Kamera-Piepton</strong><span>Signalton-Befehl nicht verfügbar</span></button><button class="featurebtn" disabled><strong>◌ Kameraprivatsphäre</strong><span>Hardware-Abdeckung nicht verfügbar</span></button></div><div class="notice">Diese Schalter bleiben gesperrt, bis das genaue Kameramodell und sein lokales Steuerprotokoll bestätigt sind. So zeigen wir keine Scheinfunktionen an.</div>','<button class="btn" id="closeManage">Schließen</button><button class="btn danger" id="deleteCam">Kamera entfernen</button>');$('#closeManage').onclick=closeModal;$('#deleteCam').onclick=()=>{state.cameras=state.cameras.filter(x=>x.id!==c.id);save();closeModal();log('Kamera entfernt',c.name);toast('Kamera aus lokaler Liste entfernt.')} }});
+let currentDeviceIdentity=null;
+async function loadDeviceIdentity(){
+ const status=$('#deviceIdentityStatus'),copy=$('#copyDeviceIdentity'),create=$('#createDeviceIdentity');
+ try{
+  currentDeviceIdentity=await window.VexoraDeviceCrypto.getExistingIdentity();
+  if(!currentDeviceIdentity){status.className='notice';status.textContent='Noch keine Geräteidentität auf diesem Browser angelegt.';copy.disabled=true;return;}
+  status.className='notice good';
+  status.innerHTML='Geräteidentität auf diesem Browser vorhanden.<br><strong>Fingerprint (SHA-256):</strong><br><code style="overflow-wrap:anywhere">'+currentDeviceIdentity.fingerprint+'</code><br><span class="small">Privater Schlüssel: lokal gespeichert · nicht exportierbar</span>';
+  copy.disabled=false;create.textContent='Identität aktualisieren';
+ }catch(error){
+  status.className='notice';status.textContent='Geräteidentität konnte nicht geladen werden: '+String(error.message||error);
+ }
+}
+$('#createDeviceIdentity').onclick=async()=>{const b=$('#createDeviceIdentity');b.disabled=true;try{await window.VexoraDeviceCrypto.getIdentity();await loadDeviceIdentity();toast('Lokale Geräteidentität bereit.')}catch{toast('Geräteidentität konnte nicht erstellt werden.')}finally{b.disabled=false}};
+$('#copyDeviceIdentity').onclick=async()=>{try{const pkg=await window.VexoraDeviceCrypto.exportIdentity();await navigator.clipboard.writeText(JSON.stringify(pkg));toast('Öffentliche Geräteidentität kopiert.')}catch{toast('Kopieren nicht möglich.')}};
+loadDeviceIdentity();
 $('#createToken').onclick=createToken;$('#resetToken').onclick=resetToken;$('#clearEvents').onclick=()=>{state.events=[];save();render();toast('Protokoll geleert.')};$('#enableNotifications').onclick=async()=>{if(!('Notification'in window)){toast('Dieser Browser unterstützt keine Benachrichtigungen.');return}const p=await Notification.requestPermission();state.settings.notifications=p==='granted';save();render();toast(p==='granted'?'Benachrichtigungen aktiviert.':'Berechtigung nicht erteilt.')};
 [['saveEvents','saveEvents'],['alarmSound','alarmSound'],['notifyToggle','notifications']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{state.settings[key]=e.target.checked;save()}));
 $('#discordBridgeUrl').value=state.settings.discordBridgeUrl||'https://vexora-discord.dustinleon11.workers.dev/api/security/event';
