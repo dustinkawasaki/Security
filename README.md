@@ -2,6 +2,18 @@
 
 Private Kamera- und Alarmzentrale mit lokaler Camera-Engine-Adapterarchitektur.
 
+## Zielgerät
+Vom Nutzer bestätigtes Amazon-Produktdatenblatt:
+- Marke: XIAOVV
+- Modellname: XIAOVV-R1-EU
+- WLAN: 802.11 b/g/n
+- Auflösung: 2K; Bildsensor laut Produkttext 1/2,7 Zoll
+- Solarpanel und integrierter 9000-mAh-Akku
+- PIR-Bewegungserkennung, beworbene Reichweite bis zu 10 m
+- Zwei-Wege-Audio, Nachtsicht, wetterfestes Gehäuse
+
+Das Datenblatt bestätigt die beworbenen Funktionen, aber nicht die lokale Steuer-API, RTSP/ONVIF-Unterstützung, Ports, Verschlüsselung oder ein LAN-Ereignisprotokoll. Kein herstellerspezifischer Treiber wird ohne diese Angaben behauptet.
+
 ## Enthalten
 - Responsive Security-Dashboard, Kamera-Verwaltung und lokales Ereignisprotokoll
 - Vollbild-Alarmansicht mit rotem Warnbildschirm und Bestätigung bei App-Aktivität
@@ -10,13 +22,13 @@ Private Kamera- und Alarmzentrale mit lokaler Camera-Engine-Adapterarchitektur.
 - Service-Worker für statische Offline-App-Dateien
 - camera-engine.js: Adapter-Vertrag für Livebild, Mikrofon, Gegensprechen, PIR, Kamera-Piepton und Privatsphäre-Modus
 
+## Solar-Standby und lokaler Alarm
+Die offizielle XIAOVV-FAQ beschreibt für solarbetriebene Kameras einen Low-Power-Standby: Das Hauptmodul kann abgeschaltet sein, während ein Kommunikationsmodul aktiv bleibt; PIR oder Remote-Wakeup wecken die Kamera zur Ereignisaufnahme, danach kehrt sie in den Standby zurück. Im Battery-Saving-Modus kann PIR-Wakeup deaktiviert sein. Ob genau das Modell R1-EU dieselbe Firmware-Logik nutzt, muss am Gerät geprüft werden.
+
+Ein rein lokaler Alarm auf einem Android-Handy setzt voraus, dass die Kamera ein lokales Ereignis an einen laufenden Empfänger senden kann. Die Produktangaben belegen diesen LAN-Ereigniskanal nicht. Eine Webseite oder ein Service Worker kann keine dauerhaft laufende Kamera-LAN-Verbindung garantieren. Für geschlossene App-Situationen ist eine native Android-Komponente oder ein lokaler Hub nötig; ein Remote-Push-Dienst wäre nicht rein lokal.
+
 ## Echte Kamera-Funktionen
-Die Engine erfindet keine Geräteprotokolle. Ein Treiber muss die konkrete lokale API des Kameramodells implementieren und darf nur bestätigte Fähigkeiten freigeben. Bis dahin sind die Hardware-Steuerungen in der Oberfläche absichtlich gesperrt.
-
-Das XIAOVV-Produkt ist anhand des Produktnamens im Screenshot nicht eindeutig einem Modell zuzuordnen. XIAOVV-Modelle nutzen teils App-basierte Verbindungen; ein offizieller RTSP-Pfad wird nicht allgemein dokumentiert. Deshalb sind Livebild, lokale PIR-Ereignisse und Zwei-Wege-Audio nicht pauschal über eine generische Browser-App steuerbar. Sie müssen am exakten Modell geprüft werden.
-
-## Alarm im Hintergrund
-Eine Webseite kann einen Alarmbildschirm und Ton nur anzeigen, solange sie aktiv ausgeführt wird. Ein Service Worker ist kein dauerhaft laufender Prozess und kann keine beliebige Kamera-LAN-Verbindung offen halten, um bei geschlossener App zuverlässig aufzuwachen. Für einen Alarm bei vollständig geschlossener App braucht es eine native Android-Komponente (z. B. einen geeigneten Foreground Service mit Nutzerfreigabe) oder einen lokalen Hub, der Ereignisse empfängt und das Handy über einen unterstützten Zustellweg alarmiert. Eine Remote-Push-Infrastruktur wäre nicht rein lokal.
+Ein Treiber muss die konkrete lokale API des Modells implementieren und darf nur bestätigte Fähigkeiten freigeben. Bis dahin sind Hardware-Steuerungen in der Oberfläche absichtlich gesperrt.
 
 ## Datenschutz-Grenzen
 - Kein Cloud-Kamera-Endpunkt und keine Analyse-/Tracking-Skripte eingebaut.
