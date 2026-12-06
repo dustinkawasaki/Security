@@ -61,3 +61,15 @@ Important remaining work before production:
 - Add automated interoperability and security tests on the actual supported browsers and camera hardware.
 
 The current module is a cryptographic building block, not a finished audited protocol. Fingerprint verification must happen over a separate trusted channel; accepting an unverified peer package is vulnerable to a man-in-the-middle attack.
+
+
+## Camera onboarding UI (current branch)
+
+The web UI now offers four camera-registration paths: Wi-Fi/local IP, Bluetooth device discovery where Web Bluetooth is available, QR scanning where the browser supports BarcodeDetector, and manual serial/device ID entry.
+
+These are onboarding/registration paths, not proof of a working camera connection:
+- Browser pages cannot scan nearby Wi-Fi networks or change the phone's Wi-Fi network. The user must use operating-system Wi-Fi settings; a local IP may be recorded for a future verified adapter.
+- Web Bluetooth discovery can display a device selected by the user, but does not implement a vendor-specific provisioning protocol or establish a camera session.
+- QR scanning extracts only a narrowly validated device identifier from supported QR formats. It does not retain the full QR payload, credentials, or arbitrary URLs. Browser support and camera permission are required.
+- A serial number is metadata, not an ownership proof or pairing secret.
+- Every newly added device remains pending/unconnected until its exact model, firmware, protocol, authentication, and encryption path are verified. No live stream is enabled by these UI paths.
