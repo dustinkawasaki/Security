@@ -52,3 +52,17 @@ Die App kann über `VexoraDiscordEventBridge` ausschließlich signierte Ereignis
 5. In der App den Test senden.
 
 Der Schlüssel wird lokal im Browser gespeichert. Er wird niemals im Git-Repository abgelegt. Das Protokoll signiert den unveränderten JSON-Body mit HMAC-SHA-256 und einem Zeitstempel. Die Meldung enthält nur Ereignistyp, Kameraname und kurzen Text. Keine URLs, Bilder, Audio-Daten, Kamera-Zugangsdaten oder Steuerbefehle. Die Discord-Verbindung ist ein zusätzlicher externer Meldungskanal; die Kamera-Steuerung bleibt davon getrennt.
+
+
+## Supabase Security-Projekt (aktueller Ausbau)
+
+Das separate Supabase-Projekt `VEXORA-Security` liegt in der EU-Region Frankfurt. Die Web-App nutzt ausschließlich die öffentliche Publishable-Key-Schnittstelle für Supabase Auth und die kontogeschützte Geräteverwaltung. Ein Supabase-Secret-/Service-Role-Key wird nicht in die Website eingebaut.
+
+- E-Mail-Konto erstellen/anmelden/abmelden über Supabase Auth.
+- Sitzung wird nur im `sessionStorage` des aktuellen Browser-Tabs gehalten; Passwörter werden nicht in VEXORA gespeichert.
+- Geräteidentitäten werden lokal mit dem bestehenden Web-Crypto-Modul erzeugt. An Supabase geht nur das öffentliche Identitätspaket samt Fingerprint.
+- Neue Geräte werden zunächst `pending`; der Kontoinhaber kann sie bewusst freigeben oder widerrufen.
+- Datenbanktabellen sind mit RLS geschützt. Die Geräteaktionen verwenden SECURITY INVOKER statt breit ausführbarer SECURITY DEFINER-Funktionen.
+- Verschlüsselte Medien-Chunks sind als Datenbankschema vorbereitet, werden von der App aber noch nicht übertragen oder entschlüsselt.
+
+**Statusgrenze:** Die Supabase-Anmeldung und das öffentliche Geräteverzeichnis sind integriert. Das ist noch keine vollständige Geräte-zu-Geräte-Kopplung und keine Ende-zu-Ende-verschlüsselte Kameraübertragung. Dafür fehlen insbesondere die bestätigte Kamera-/Gateway-Schnittstelle, ein vollständiger Pairing-Ablauf, Richtungs-Schlüssel, Replay-Schutz und Hardwaretests.
