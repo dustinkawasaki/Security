@@ -92,7 +92,63 @@ $('#saveEvents').checked=state.settings.saveEvents;$('#alarmSound').checked=stat
 }
 function modal(title,body,actions){$('#modalContent').innerHTML='<h2>'+title+'</h2>'+body+'<div class="modalactions">'+actions+'</div>';$('#modal').classList.remove('hidden')}
 function closeModal(){$('#modal').classList.add('hidden')}
-function addCamera(){modal('Kamera hinzufügen','<p>Trage die Geräteinformationen ein. Die Kamera wird zunächst als nicht verbunden gespeichert, bis ihr lokales Protokoll eingerichtet wurde.</p><div class="field"><label>KAMERANAME</label><input id="camName" maxlength="40" placeholder="z. B. Hauseingang"></div><div class="field"><label>MODELL</label><input id="camModel" maxlength="60" placeholder="z. B. XIAOVV 2K Solar"></div><div class="field"><label>STANDORT</label><input id="camLocation" maxlength="60" placeholder="z. B. Haustür"></div><div class="field"><label>LOKALE VERBINDUNG (optional)</label><input id="camHost" maxlength="100" placeholder="z. B. 192.168.1.50"></div><div class="notice">Noch keine Verbindung wird aufgebaut. Bitte keine Cloud-Passwörter oder öffentlichen Freigabelinks eintragen.</div>','<button class="btn" id="cancelModal">Abbrechen</button><button class="btn primary" id="saveCam">Kamera speichern</button>');$('#cancelModal').onclick=closeModal;$('#saveCam').onclick=()=>{const name=$('#camName').value.trim();if(!name){toast('Bitte einen Kameranamen eingeben.');return}state.cameras.push({id:crypto.randomUUID(),name,model:$('#camModel').value.trim(),location:$('#camLocation').value.trim(),host:$('#camHost').value.trim(),status:'pending'});save();closeModal();log('Kamera angelegt',name);toast('Kamera lokal gespeichert – Verbindung noch offen.')}}
+function addCamera(){
+ const body='<p>Wähle, wie du die Kamera hinzufügen möchtest. VEXORA speichert zunächst nur die Gerätedaten – eine echte Verbindung wird erst nach Prüfung des Kameraprotokolls aktiviert.</p><div class="featuregrid"><button class="featurebtn" data-setup-method="wifi"><strong>⌁ WLAN / IP-Adresse</strong><span>Im selben WLAN einrichten oder lokale IP eintragen</span></button><button class="featurebtn" data-setup-method="bluetooth"><strong>ᛒ Bluetooth</strong><span>Gerät suchen, falls der Browser es unterstützt</span></button><button class="featurebtn" data-setup-method="qr"><strong>▦ QR-Code scannen</strong><span>Code auf Verpackung oder Kamera lesen</span></button><button class="featurebtn" data-setup-method="serial"><strong>№ Seriennummer / Gerätecode</strong><span>Nummer von Verpackung oder Aufkleber eingeben</span></button></div><div class="notice">Wichtig: QR-Codes können geheime Einrichtungsschlüssel enthalten. VEXORA übernimmt daraus nur erkennbare Modell- und Seriennummern – keine Passwörter oder vollständigen Freigabelinks.</div>';
+ modal('Kamera hinzufügen',body,'<button class="btn" id="cancelModal">Abbrechen</button>');
+ $('#cancelModal').onclick=closeModal;
+ $$('#modalContent [data-setup-method]').forEach(btn=>btn.onclick=()=>showCameraSetup(btn.dataset.setupMethod));
+}
+function showCameraSetup(method, detected={}){
+ const labels={wifi:'WLAN / IP-Adresse',bluetooth:'Bluetooth',qr:'QR-Code',serial:'Seriennummer / Gerätecode'};
+ let extra='';
+ if(method==='wifi') extra='<div class="notice">Verbinde dein Handy zuerst über die WLAN-Einstellungen mit demselben Netzwerk wie die Kamera. Webseiten dürfen WLAN-Netze aus Sicherheitsgründen nicht selbst durchsuchen oder dein Handy-WLAN umstellen.</div><div class="field"><label>LOKALE IP-ADRESSE (falls bekannt)</label><input id="camHost" maxlength="45" placeholder="z. B. 192.168.1.50"></div>';
+ if(method==='bluetooth') extra='<div class="notice">Bluetooth-Erkennung funktioniert nur in unterstützten Browsern und auf einer sicheren HTTPS-Seite. Das Finden eines Geräts bedeutet noch nicht, dass VEXORA sein Hersteller-Einrichtungsprotokoll kennt.</div><button class="btn primary" id="findBluetooth">Bluetooth-Gerät suchen</button><p class="small muted" id="bluetoothStatus">Noch kein Gerät ausgewählt.</p>';
+ if(method==='qr') extra='<div class="notice">Erlaube den Kamerazugriff zum Scannen. Falls dein Browser keinen QR-Scanner bereitstellt, kannst du den Code alternativ mit einer anderen Kamera-App lesen und die Seriennummer unten eintragen. Bitte keine WLAN-Passwörter hier einfügen.</div><video id="qrVideo" playsinline muted style="display:none;width:100%;max-height:220px;border-radius:10px;background:#000"></video><button class="btn" id="startQr">QR-Code scannen</button><p class="small muted" id="qrStatus">Kamerascanner noch nicht gestartet.</p><div class="field"><label>SERIENNUMMER / GERÄTE-ID AUS DEM QR-CODE</label><input id="camSerial" maxlength="80" placeholder="Nur Geräte-ID, keine Passwörter"></div>';
+ if(method==='serial') extra='<div class="field"><label>SERIENNUMMER / GERÄTE-ID</label><input id="camSerial" maxlength="80" placeholder="Nummer von Verpackung oder Kamera"></div><p class="small muted">Ein reiner Gerätecode kann ein Modell identifizieren, aber nicht automatisch beweisen, dass du Eigentümer bist. Dafür ist später eine Bestätigung direkt an der Kamera nötig.</p>';
+ const name=detected.name||'',model=detected.model||'',serial=detected.serial||'';
+ modal(labels[method]+' – Einrichtung','<p>Trage die Angaben ein. Felder, die du nicht kennst, kannst du leer lassen.</p><div class="field"><label>KAMERANAME</label><input id="camName" maxlength="40" placeholder="z. B. Hauseingang" value="'+escapeHTML(name)+'"></div><div class="field"><label>HERSTELLER / MODELL</label><input id="camModel" maxlength="80" placeholder="z. B. XIAOVV 2K Solar" value="'+escapeHTML(model)+'"></div><div class="field"><label>STANDORT</label><input id="camLocation" maxlength="60" placeholder="z. B. Haustür"></div>'+extra+'<div class="notice">Status nach dem Speichern: „Einrichtung offen“. Es wird noch kein Livebild geladen und keine Kamera als sicher verbunden markiert.</div>','<button class="btn" id="backSetup">Zurück</button><button class="btn primary" id="saveCam">Gerät speichern</button>');
+ let selectedBluetoothName='';
+ let qrStream=null, qrTimer=null;
+ const stopQr=()=>{if(qrTimer)clearInterval(qrTimer);if(qrStream)qrStream.getTracks().forEach(t=>t.stop());qrTimer=null;qrStream=null;};
+ $('#backSetup').onclick=()=>{stopQr();addCamera();};
+ $('#saveCam').onclick=()=>{
+  const camName=$('#camName').value.trim(), camModel=$('#camModel').value.trim(), camSerial=$('#camSerial')?.value.trim()||serial, camHost=$('#camHost')?.value.trim()||'';
+  if(!camName){toast('Bitte einen Kameranamen eingeben.');return;}
+  if(camSerial && !/^[A-Za-z0-9._:-]{4,80}$/.test(camSerial)){toast('Bitte nur die Seriennummer oder Geräte-ID eingeben – keine Passwörter.');return;}
+  state.cameras.push({id:crypto.randomUUID(),name:camName,model:camModel,location:$('#camLocation').value.trim(),host:camHost,serial:camSerial,setupMethod:method,bluetoothName:selectedBluetoothName,status:'pending'});
+  stopQr();save();closeModal();log('Kamera vorgemerkt',camName+' · '+labels[method]);toast('Kamera gespeichert. Verbindung und Gerätekompatibilität sind noch nicht bestätigt.');
+ };
+ if(method==='bluetooth'){
+  $('#findBluetooth').onclick=async()=>{
+   const status=$('#bluetoothStatus');
+   if(!navigator.bluetooth?.requestDevice){status.textContent='Bluetooth-Gerätesuche wird von diesem Browser/Gerät nicht unterstützt.';return;}
+   try{const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true});selectedBluetoothName=device.name||'Bluetooth-Gerät';status.textContent='Gerät gefunden: '+selectedBluetoothName+'. Herstellerkopplung noch nicht eingerichtet.';if(!$('#camName').value)$('#camName').value=selectedBluetoothName;}
+   catch(error){status.textContent=error.name==='NotFoundError'?'Kein Gerät ausgewählt.':'Bluetooth-Suche abgebrochen oder nicht verfügbar.';}
+  };
+ }
+ if(method==='qr'){
+  $('#startQr').onclick=async()=>{
+   const status=$('#qrStatus'), video=$('#qrVideo');
+   if(!('BarcodeDetector'in window)){status.textContent='QR-Scanner wird von diesem Browser nicht unterstützt. Nutze bitte die Seriennummer-Eingabe.';return;}
+   try{
+    const detector=new BarcodeDetector({formats:['qr_code']});
+    qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    video.srcObject=qrStream;video.style.display='block';await video.play();status.textContent='Halte den QR-Code vor die Kamera …';
+    qrTimer=setInterval(async()=>{
+     try{
+      const codes=await detector.detect(video);if(!codes.length)return;
+      const raw=String(codes[0].rawValue||'');let found='';
+      try{const u=new URL(raw);for(const key of ['serial','sn','deviceId','device_id','id']){const v=u.searchParams.get(key);if(v&&/^[A-Za-z0-9._:-]{4,80}$/.test(v)){found=v;break;}}}catch{}
+      if(!found&&/^[A-Za-z0-9._:-]{4,80}$/.test(raw))found=raw;
+      if(found){$('#camSerial').value=found;status.textContent='Gerätekennung erkannt. Der übrige QR-Inhalt wurde nicht übernommen.';}
+      else status.textContent='QR-Code gelesen, aber keine sichere Seriennummer erkannt. Bitte Nummer manuell eintragen.';
+      stopQr();
+     }catch{}
+    },450);
+   }catch(error){status.textContent='Kamerazugriff nicht möglich: '+(error.name||'Fehler')+'. Du kannst die Nummer manuell eingeben.';}
+  };
+ }
+}
 async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function randomToken(){const bytes=crypto.getRandomValues(new Uint8Array(32));return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function createToken(){if(state.tokenHash){toast('Es existiert bereits ein Code. Setze ihn zuerst zurück.');return}const token=randomToken();state.tokenHash=await hash(token);state.tokenCreated=stamp();save();modal('Dein einmaliger Sicherheitstoken','<p>Dieser Code wird nur jetzt angezeigt. Kopiere ihn und bewahre ihn sicher auf. VEXORA speichert nur den Prüfwert.</p><div class="token" id="newToken">'+token+'</div><div class="notice" style="margin-top:12px">Achtung: In dieser Version ist der Code noch nicht mit der Kamera gekoppelt. Er ist die Vorbereitung für die spätere Geräte-Authentifizierung.</div>','<button class="btn" id="copyToken">Code kopieren</button><button class="btn primary" id="ackToken">Sicher gespeichert</button>');$('#copyToken').onclick=async()=>{try{await navigator.clipboard.writeText(token);toast('Token kopiert.')}catch{toast('Kopieren nicht möglich – bitte manuell kopieren.')}};$('#ackToken').onclick=()=>{closeModal();log('Sicherheitstoken erstellt','Einmaliger Gerätecode lokal angelegt.');render()}}
