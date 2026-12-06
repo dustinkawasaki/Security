@@ -100,7 +100,7 @@
           <div class="field"><label>NOTIZ (OPTIONAL)</label><input id="securityDeviceNotes" maxlength="160" placeholder="z. B. vom Vermieter installiert"></div>
         </div>
         <div class="field"><label>HERSTELLER-APP ODER ZENTRALE (OPTIONAL)</label><input id="securityDeviceHub" maxlength="100" placeholder="Name der App oder Funkzentrale"></div>
-        <button class="btn primary" type="submit">Gerät zur Liste hinzufügen</button>
+        <div class="row"><button class="btn" type="button" id="addUnknownSmoke">Unbekannten Rauchmelder vormerken</button><button class="btn primary" type="submit">Gerät zur Liste hinzufügen</button></div>
       </form>
       <div class="sectionhead" style="margin-top:20px"><div><h3>Vorgemerkte Sicherheitsgeräte</h3><p class="muted small">Noch keine Hardwareverbindung hergestellt</p></div></div>
       <div id="securityPhysicalDeviceList" class="empty">Noch keine Sicherheitsgeräte eingetragen.</div>
@@ -115,6 +115,28 @@
     const form = $('#securityDeviceForm', card);
     const list = $('#securityPhysicalDeviceList', card);
     renderList(list);
+    $('#addUnknownSmoke', card).addEventListener('click', () => {
+      const item = {
+        id: crypto.randomUUID(),
+        name: 'Rauchmelder (Modell unbekannt)',
+        category: 'smoke_detector',
+        transport: 'unknown',
+        brand: '',
+        model: '',
+        hub: '',
+        location: '',
+        notes: 'Vom Vermieter installiert; Hersteller und Modell noch unbekannt.',
+        status: 'pending_compatibility',
+        createdAt: new Date().toISOString()
+      };
+      devices.unshift(item);
+      if (!persist()) {
+        devices.shift();
+        window.alert('Der Rauchmelder konnte nicht lokal gespeichert werden.');
+        return;
+      }
+      renderList(list);
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       const name = $('#securityDeviceName', card).value.trim();
