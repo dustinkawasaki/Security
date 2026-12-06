@@ -130,11 +130,86 @@
     );
     return decoder.decode(plaintext);
   }
+  async function deriveSessionKeys(peerPackage, expectedFingerprint, options = {}) {
+    const peer = await inspectPeer(peerPackage);
+    const expected = String(expectedFingerprint || '').toLowerCase().replace(/[^a-f0-9]/g, '');
+    if (expected.length !== 64 || expected !== peer.fingerprint) throw new Error('Peer fingerprint was not independently verified. Pairing refused.');
+    const own = await getIdentity();
+    if (peer.deviceId === own.id) throw new Error('Cannot pair a device with itself');
+    const sessionId = String(options.sessionId || '');
+    const initiatorDeviceId = String(options.initiatorDeviceId || '');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) throw new TypeError('A verified session UUID is required');
+    if (initiatorDeviceId !== own.id && initiatorDeviceId !== peer.deviceId) throw new TypeError('Invalid session initiator');
+    const peerPublic = await crypto.subtle.importKey('raw', fromBase64(peer.publicKey), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: peerPublic }, own.privateKey, 256);
+    const hkdfKey = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+    const ids = [own.id, peer.deviceId].sort();
+    const salt = await crypto.subtle.digest('SHA-256', encoder.encode('VEXORA-PAIR-v2|' + sessionId + '|' + ids.join('|')));
+    const deriveDirection = direction => crypto.subtle.deriveKey(
+      { name: 'HKDF', hash: 'SHA-256', salt, info: encoder.encode('VEXORA-E2EE-v2|' + direction) },
+      hkdfKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+    const aToB = await deriveDirection(ids[0] + '->' + ids[1]);
+    const bToA = await deriveDirection(ids[1] + '->' + ids[0]);
+    const isA = own.id === ids[0];
+    return {
+      version: 2, sessionId, localDeviceId: own.id, peerDeviceId: peer.deviceId,
+      sendKey: isA ? aToB : bToA, receiveKey: isA ? bToA : aToB,
+      sendSequence: 0n, receiveHighest: -1n, receiveWindow: 0n
+    };
+  }
+  function packetAad(session, sender, sequence) {
+    return encoder.encode('VEXORA-E2EE-PACKET-v2|' + session.sessionId + '|' + sender + '|' + sequence);
+  }
+  async function encryptPacket(session, value) {
+    if (!session || session.version !== 2 || !session.sendKey) throw new TypeError('Invalid VEXORA v2 session');
+    const sequence = session.sendSequence;
+    if (sequence > 18446744073709551615n) throw new Error('Session sequence exhausted; rotate session keys');
+    session.sendSequence = sequence + 1n;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const plaintext = encoder.encode(typeof value === 'string' ? value : JSON.stringify(value));
+    const ciphertext = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: packetAad(session, session.localDeviceId, sequence), tagLength: 128 },
+      session.sendKey, plaintext
+    );
+    return { version: 2, sessionId: session.sessionId, senderDeviceId: session.localDeviceId, sequence: sequence.toString(), iv: toBase64(iv), ciphertext: toBase64(ciphertext) };
+  }
+  function packetWasSeen(session, sequence) {
+    if (session.receiveHighest < 0n || sequence > session.receiveHighest) return false;
+    const distance = session.receiveHighest - sequence;
+    return distance >= 64n || (session.receiveWindow & (1n << distance)) !== 0n;
+  }
+  function markPacketSeen(session, sequence) {
+    if (session.receiveHighest < 0n || sequence > session.receiveHighest) {
+      const shift = session.receiveHighest < 0n ? 64n : sequence - session.receiveHighest;
+      session.receiveWindow = shift >= 64n ? 1n : ((session.receiveWindow << shift) | 1n) & ((1n << 64n) - 1n);
+      session.receiveHighest = sequence;
+    } else {
+      const distance = session.receiveHighest - sequence;
+      session.receiveWindow |= 1n << distance;
+    }
+  }
+  async function decryptPacket(session, packet) {
+    if (!session || session.version !== 2 || !session.receiveKey || !packet || packet.version !== 2 ||
+        packet.sessionId !== session.sessionId || packet.senderDeviceId !== session.peerDeviceId ||
+        !/^(0|[1-9][0-9]{0,19})$/.test(String(packet.sequence || ''))) throw new TypeError('Invalid VEXORA v2 packet');
+    const sequence = BigInt(packet.sequence);
+    if (sequence > 18446744073709551615n || packetWasSeen(session, sequence)) throw new Error('Replayed or expired packet rejected');
+    const iv = fromBase64(packet.iv);
+    if (iv.length !== 12) throw new TypeError('Invalid AES-GCM nonce');
+    const plaintext = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv, additionalData: packetAad(session, packet.senderDeviceId, sequence), tagLength: 128 },
+      session.receiveKey, fromBase64(packet.ciphertext)
+    );
+    if (packetWasSeen(session, sequence)) throw new Error('Replayed packet rejected');
+    markPacketSeen(session, sequence);
+    return decoder.decode(plaintext);
+  }
   async function deleteIdentity() {
     await dbRequest('readwrite', store => store.delete('identity'));
   }
 
   global.VexoraDeviceCrypto = Object.freeze({
-    getIdentity, getExistingIdentity, exportIdentity, inspectPeer, deriveSharedKey, encrypt, decrypt, deleteIdentity
+    getIdentity, getExistingIdentity, exportIdentity, inspectPeer, deriveSharedKey, encrypt, decrypt, deriveSessionKeys, encryptPacket, decryptPacket, deleteIdentity
   });
 })(window);
