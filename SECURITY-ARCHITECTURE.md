@@ -17,10 +17,15 @@ Status: design baseline only. This document does not claim that end-to-end encry
 - `VexoraDiscordEventBridge` sends a small allowlist of signed event notifications over HTTPS. It has no camera-control or media API.
 - The event bridge HMAC key authenticates event requests. It is not an E2EE media key and must never be reused as one.
 - The current browser app stores its event-bridge secret in browser local storage. This means anyone who can execute script in that browser origin or access that browser profile may be able to read it. Do not treat it as a camera private key.
-- `device-crypto.js` now creates a local non-exportable ECDH P-256 private key in IndexedDB and exposes a public identity package plus SHA-256 fingerprint. It derives an AES-256-GCM key through ECDH + HKDF only when the peer fingerprint is explicitly supplied and matches. The UI currently exposes local identity creation and public-key export only.
+- `device-crypto.js` creates a local non-exportable ECDH P-256 private key in IndexedDB and exposes a public identity package plus SHA-256 fingerprint. It derives an AES-256-GCM key through ECDH + HKDF only when the peer fingerprint is explicitly supplied and matches. This is still only a cryptographic building block.
 - The cryptographic foundation is not yet connected to a media transport. There is no complete pairing approval flow, persisted trusted-device registry, server-enforced revocation, replay protection, camera-side encryption, or camera integration. Do not describe the product as end-to-end encrypted yet.
 
-## Transport policy
+## Current Supabase integration status\n
+- Supabase Auth is integrated through the project's public publishable key. The browser session is held in `sessionStorage`; passwords are not stored by the app.
+- The authenticated device registry stores public identity packages and fingerprints only. Device registration begins as `pending`; the account owner can explicitly activate or revoke a device. RLS and SECURITY INVOKER functions enforce owner scoping.
+- The database schema includes tables for pairing requests, streams, encrypted chunks and event metadata. The web app does not yet send media or use those tables for a live stream.
+- The client does not contain a Supabase secret/service-role key. The publishable key is public by design.
+\n## Transport policy
 
 The app Content Security Policy must not allow plaintext HTTP or WS connections to private LAN address ranges. Camera control and any future media transport must use authenticated, encrypted channels. A local camera that only exposes unauthenticated HTTP/RTSP or plaintext streams is not compatible with the privacy goal until a trusted gateway can secure that link.
 
