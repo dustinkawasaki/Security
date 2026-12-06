@@ -200,7 +200,7 @@ async function loadDeviceIdentity(){
   status.className='notice';status.textContent='Geräteidentität konnte nicht geladen werden: '+String(error.message||error);
  }
 }
-$('#createDeviceIdentity').onclick=async()=>{const b=$('#createDeviceIdentity');b.disabled=true;try{await window.VexoraDeviceCrypto.getIdentity();await loadDeviceIdentity();
+$('#createDeviceIdentity').onclick=async()=>{const b=$('#createDeviceIdentity');b.disabled=true;try{await window.VexoraDeviceCrypto.getIdentity();await loadDeviceIdentity().then(()=>refreshSecurityAccount());
 async function refreshSecurityAccount(){
  const status=$('#supabaseAuthStatus'), signIn=$('#securitySignIn'), signUp=$('#securitySignUp'), signOut=$('#securitySignOut'), refresh=$('#securityRefreshDevices'), register=$('#securityRegisterDevice'), list=$('#securityDeviceList');
  try{
