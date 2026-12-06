@@ -113,73 +113,74 @@ async function loadDeviceIdentity(){
   status.className='notice';status.textContent='Geräteidentität konnte nicht geladen werden: '+String(error.message||error);
  }
 }
-$('#createDeviceIdentity').onclick=async()=>{const b=$('#createDeviceIdentity');b.disabled=true;try{await window.VexoraDeviceCrypto.getIdentity();await loadDeviceIdentity().then(()=>refreshSecurityAccount());
 async function refreshSecurityAccount(){
- const status=$('#supabaseAuthStatus'), signIn=$('#securitySignIn'), signUp=$('#securitySignUp'), signOut=$('#securitySignOut'), refresh=$('#securityRefreshDevices'), register=$('#securityRegisterDevice'), list=$('#securityDeviceList');
+ const status=$('#supabaseAuthStatus'),signIn=$('#securitySignIn'),signUp=$('#securitySignUp'),signOut=$('#securitySignOut'),refresh=$('#securityRefreshDevices'),register=$('#securityRegisterDevice'),list=$('#securityDeviceList');
  try{
   const user=await window.VexoraSupabaseSecurity.getUser();
   const signedIn=!!user;
   signIn.disabled=signedIn;signUp.disabled=signedIn;signOut.disabled=!signedIn;refresh.disabled=!signedIn;
-  register.disabled=!signedIn||!currentDeviceIdentity;
-  if(!signedIn){status.className='notice';status.textContent='Nicht angemeldet. Geräte sind in der Cloud nicht abrufbar.';list.className='empty';list.textContent='Nach der Anmeldung werden deine Geräte angezeigt.';return;}
-  status.className='notice good';status.textContent='Angemeldet als '+(user.email||'VEXORA-Konto')+'. Die Geräteverwaltung ist kontogeschützt.';
+  register.disabled=!signedIn;
+  if(!signedIn){status.className='notice';status.textContent='Nicht angemeldet. Melde dich an, um deine Geräte zu verwalten.';list.className='empty';list.textContent='Nach der Anmeldung kannst du dieses Gerät hinzufügen und weitere Geräte freigeben.';return;}
+  status.className='notice good';status.textContent='Angemeldet als '+(user.email||'VEXORA-Konto')+'. Deine Geräteliste ist geschützt.';
   const devices=await window.VexoraSupabaseSecurity.listDevices();
-  if(!devices.length){list.className='empty';list.textContent='Noch keine Geräte registriert. Erstelle zuerst eine lokale Geräteidentität und registriere diesen Browser.';return;}
-  list.className='';
+  if(!devices.length){list.className='empty';list.textContent='Noch keine Geräte hinzugefügt. Tippe auf „Dieses Gerät hinzufügen“, um diesen Browser zu registrieren.';return;}
+  list.className='device-list';
   list.innerHTML=devices.map(d=>{
-   const stateLabel=d.status==='active'?'Freigegeben':d.status==='revoked'?'Widerrufen':'Ausstehend';
+   const stateLabel=d.status==='active'?'Freigegeben':d.status==='revoked'?'Widerrufen':'Wartet auf Freigabe';
    const actions=d.status==='pending'?'<button class="btn primary" data-approve-device="'+escapeHTML(d.id)+'">Freigeben</button>':'';
    const revoke=d.status!=='revoked'?'<button class="btn danger" data-revoke-device="'+escapeHTML(d.id)+'">Widerrufen</button>':'';
-   return '<div class="setting"><div style="min-width:0"><strong>'+escapeHTML(d.label)+'</strong><p>'+escapeHTML(d.fingerprint)+'<br>Status: '+stateLabel+'</p></div><div class="row" style="flex:0 0 auto;gap:6px">'+actions+revoke+'</div></div>';
+   return '<div class="setting device-row"><div style="min-width:0"><strong>'+escapeHTML(d.label)+'</strong><p>Fingerprint: '+escapeHTML(d.fingerprint)+'<br>Status: '+stateLabel+'</p></div><div class="row device-actions" style="flex:0 0 auto;gap:6px">'+actions+revoke+'</div></div>';
   }).join('');
- }catch(error){status.className='notice';status.textContent='Supabase-Verbindung: '+String(error.message||error).slice(0,200);}
+ }catch(error){status.className='notice';status.textContent='Verbindung nicht möglich: '+String(error.message||error).slice(0,200);}
 }
 async function securityAuthAction(action){
- const email=$('#securityEmail').value.trim(), password=$('#securityPassword').value;
- if(!email||!password){toast('Bitte E-Mail und Passwort eintragen.');return;}
+ const email=$('#securityEmail').value.trim(),password=$('#securityPassword').value;
+ if(!email||!password){toast('Bitte E-Mail-Adresse und Passwort eintragen.');return;}
  if(password.length<8){toast('Das Passwort muss mindestens 8 Zeichen haben.');return;}
+ const button=action==='signup'?$('#securitySignUp'):$('#securitySignIn');
+ button.disabled=true;
  try{
   if(action==='signup'){
    const result=await window.VexoraSupabaseSecurity.signUp(email,password);
    if(result.access_token){toast('Konto erstellt und angemeldet.');}
-   else{$('#supabaseAuthStatus').textContent='Konto erstellt. Bitte prüfe dein E-Mail-Postfach und bestätige die Adresse, bevor du dich anmeldest.';toast('Bitte E-Mail-Adresse bestätigen.');}
-  }else{
-   await window.VexoraSupabaseSecurity.signIn(email,password);
-   toast('Anmeldung erfolgreich.');
-  }
+   else{$('#supabaseAuthStatus').textContent='Konto erstellt. Bitte bestätige zuerst deine E-Mail-Adresse. Danach kannst du dich anmelden.';toast('E-Mail-Bestätigung erforderlich.');}
+  }else{await window.VexoraSupabaseSecurity.signIn(email,password);toast('Anmeldung erfolgreich.');}
   $('#securityPassword').value='';
   await refreshSecurityAccount();
- }catch(error){$('#supabaseAuthStatus').textContent='Anmeldung fehlgeschlagen: '+String(error.message||error).slice(0,200);toast('Anmeldung fehlgeschlagen.');}
+ }catch(error){$('#supabaseAuthStatus').className='notice';$('#supabaseAuthStatus').textContent='Anmeldung fehlgeschlagen: '+String(error.message||error).slice(0,200);toast('Anmeldung fehlgeschlagen.');}
+ finally{button.disabled=false;await refreshSecurityAccount();}
 }
 $('#securitySignIn').onclick=()=>securityAuthAction('signin');
 $('#securitySignUp').onclick=()=>securityAuthAction('signup');
-$('#securitySignOut').onclick=async()=>{try{await window.VexoraSupabaseSecurity.signOut();await refreshSecurityAccount();toast('Abgemeldet.');}catch(error){toast('Abmeldung nicht vollständig: '+error.message);}};
+$('#securitySignOut').onclick=async()=>{try{await window.VexoraSupabaseSecurity.signOut();await refreshSecurityAccount();toast('Abgemeldet.');}catch(error){toast('Abmeldung nicht vollständig: '+String(error.message||error));}};
 $('#securityRefreshDevices').onclick=refreshSecurityAccount;
 $('#securityRegisterDevice').onclick=async()=>{
  const button=$('#securityRegisterDevice');button.disabled=true;
  try{
-  const pkg=await window.VexoraDeviceCrypto.exportIdentity();
-  await window.VexoraSupabaseSecurity.registerDevice('VEXORA Browser',pkg);
-  toast('Gerät registriert. Es wartet auf deine Freigabe.');
-  await refreshSecurityAccount();
- }catch(error){toast('Registrierung fehlgeschlagen: '+String(error.message||error).slice(0,160));}
- finally{button.disabled=false;await refreshSecurityAccount();}
+  currentDeviceIdentity=await window.VexoraDeviceCrypto.getIdentity();
+  await window.VexoraSupabaseSecurity.registerDevice('VEXORA · '+(navigator.userAgentData?.platform||'Dieses Gerät'),await window.VexoraDeviceCrypto.exportIdentity());
+  await loadDeviceIdentity();toast('Gerät hinzugefügt. Es wartet auf deine Freigabe.');
+ }catch(error){toast('Gerät konnte nicht hinzugefügt werden: '+String(error.message||error).slice(0,160));}
+ finally{await refreshSecurityAccount();}
 };
 $('#securityDeviceList').addEventListener('click',async e=>{
- const approve=e.target.closest('[data-approve-device]'), revoke=e.target.closest('[data-revoke-device]');
- const target=approve||revoke;if(!target)return;
+ const approve=e.target.closest('[data-approve-device]'),revoke=e.target.closest('[data-revoke-device]'),target=approve||revoke;if(!target)return;
  target.disabled=true;
  try{
   if(approve){const ok=await window.VexoraSupabaseSecurity.approveDevice(approve.dataset.approveDevice);toast(ok?'Gerät freigegeben.':'Gerät konnte nicht freigegeben werden.');}
-  else{if(!confirm('Dieses Gerät wirklich widerrufen? Es wird nicht automatisch wieder freigegeben.'))return;const ok=await window.VexoraSupabaseSecurity.revokeDevice(revoke.dataset.revokeDevice);toast(ok?'Gerätezugriff widerrufen.':'Gerät konnte nicht widerrufen werden.');}
+  else{if(!confirm('Dieses Gerät wirklich widerrufen?'))return;const ok=await window.VexoraSupabaseSecurity.revokeDevice(revoke.dataset.revokeDevice);toast(ok?'Gerätezugriff widerrufen.':'Gerät konnte nicht widerrufen werden.');}
   await refreshSecurityAccount();
  }catch(error){toast('Geräteaktion fehlgeschlagen: '+String(error.message||error).slice(0,160));}
  finally{target.disabled=false;}
 });
-refreshSecurityAccount();
-toast('Lokale Geräteidentität bereit.')}catch{toast('Geräteidentität konnte nicht erstellt werden.')}finally{b.disabled=false}};
-$('#copyDeviceIdentity').onclick=async()=>{try{const pkg=await window.VexoraDeviceCrypto.exportIdentity();await navigator.clipboard.writeText(JSON.stringify(pkg));toast('Öffentliche Geräteidentität kopiert.')}catch{toast('Kopieren nicht möglich.')}};
-loadDeviceIdentity();
+$('#createDeviceIdentity').onclick=async()=>{
+ const button=$('#createDeviceIdentity');button.disabled=true;
+ try{currentDeviceIdentity=await window.VexoraDeviceCrypto.getIdentity();await loadDeviceIdentity();await refreshSecurityAccount();toast('Lokale Geräteidentität bereit.');}
+ catch(error){toast('Geräteidentität konnte nicht erstellt werden: '+String(error.message||error));}
+ finally{button.disabled=false;}
+};
+$('#copyDeviceIdentity').onclick=async()=>{try{const pkg=await window.VexoraDeviceCrypto.exportIdentity();await navigator.clipboard.writeText(JSON.stringify(pkg));toast('Öffentliche Geräteidentität kopiert.');}catch{toast('Kopieren nicht möglich.');}};
+loadDeviceIdentity().then(refreshSecurityAccount);
 $('#createToken').onclick=createToken;$('#resetToken').onclick=resetToken;$('#clearEvents').onclick=()=>{state.events=[];save();render();toast('Protokoll geleert.')};$('#enableNotifications').onclick=async()=>{if(!('Notification'in window)){toast('Dieser Browser unterstützt keine Benachrichtigungen.');return}const p=await Notification.requestPermission();state.settings.notifications=p==='granted';save();render();toast(p==='granted'?'Benachrichtigungen aktiviert.':'Berechtigung nicht erteilt.')};
 [['saveEvents','saveEvents'],['alarmSound','alarmSound'],['notifyToggle','notifications'],['cameraEnabled','cameraEnabled'],['alarmEnabled','alarmEnabled'],['motionSensorEnabled','motionSensorEnabled'],['voiceAnnouncements','voiceAnnouncements']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{state.settings[key]=e.target.checked;save();if(key==='cameraEnabled')announceSetting(e.target.checked?'Kamera wird eingeschaltet.':'Kamera wird ausgeschaltet.');else if(key==='alarmSound'){announceSetting(e.target.checked?'Ton für Kamera wird aktiviert.':'Ton für Kamera wird deaktiviert.');if(e.target.checked&&activeAlarm)startAlarmTone();else stopAlarmTone();}else if(key==='alarmEnabled'){announceSetting(e.target.checked?'Alarmanlage aktiviert.':'Alarm deaktiviert.');if(!e.target.checked){deactivateAlarm();}else if(activeAlarm){showAlarm((activeAlarm.demo?'DEMO-ALARM · ':'')+activeAlarm.detail);}}else if(key==='motionSensorEnabled')announceSetting(e.target.checked?'Bewegungsmelder aktiviert.':'Bewegungsmelder deaktiviert.');else if(key==='voiceAnnouncements'&&e.target.checked)announceSetting('Sprachansagen aktiviert.')}));
 $('#discordBridgeUrl').value=state.settings.discordBridgeUrl||'https://vexora-discord.dustinleon11.workers.dev/api/security/event';
