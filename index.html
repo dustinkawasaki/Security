@@ -30,7 +30,7 @@
 <div class="sidebottom"><div class="secureline"><span class="dot"></span> LOKALER MODUS</div><p>Keine Cloud-Anbindung für Kamera- oder Ereignisdaten konfiguriert.</p></div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="eyebrow">PRIVATE ÜBERWACHUNGSZENTRALE</div><h1 id="pageTitle">Guten Tag.</h1></div><div class="topright"><div class="pill">⌁ &nbsp; Lokaler Modus</div><div class="avatar">V</div></div></header>
+<header class="top"><div><div class="eyebrow">PRIVATE ÜBERWACHUNGSZENTRALE</div><h1 id="pageTitle">Guten Tag.</h1></div><div class="topright"><button class="btn primary" id="installPwa" type="button">App installieren</button><div class="pill">⌁ &nbsp; Lokaler Modus</div><div class="avatar">V</div></div></header>
 <section class="view active" id="dashboard">
 <div class="grid">
 <div class="card statcard"><div class="stathead">KAMERAS <span class="status-icon">▣</span></div><div class="statnum" id="cameraCount">0 <span>Geräte</span></div></div>
@@ -87,11 +87,13 @@
 <div class="card narrow"><h2>Über Vexora Security</h2><p class="muted small" style="line-height:1.7">VEXORA SECURITY<br>Version 1.0 · Lokale Web-App<br><br>Keine externe Analyse. Keine eingebetteten Werbe- oder Tracking-Skripte. Keine Kameraübertragung in dieser Vorschau.</p><button class="btn" id="exportData">Lokale Daten exportieren</button></div>
 <div class="card full"><h2>Wichtiger Datenschutz-Hinweis</h2><p class="muted small" style="line-height:1.7">Die App-Oberfläche wird über den Webserver geladen, auf dem sie veröffentlicht ist. Kamera- und Ereignisdaten werden von dieser Vorschau nicht an diesen Webserver gesendet. Eine vollständig lokale Nutzung ist möglich, wenn die App-Dateien lokal bzw. im lokalen Netzwerk bereitgestellt werden. Für echte Push-Nachrichten bei geschlossener App wäre ein zusätzlicher Zustelldienst nötig; das wäre nicht mehr strikt lokal.</p></div>
 </div></section>
-<p class="footnote">VEXORA SECURITY · PRIVATE CONTROL CENTER · Diese Version ist eine lokale Bedienoberflächen-Vorschau, keine zertifizierte Alarmanlage.</p>
+<p class="footnote" id="pwaStatus">Installation über Browser-Menü möglich.</p><p class="footnote">VEXORA SECURITY · PRIVATE CONTROL CENTER · Diese Version ist eine lokale Bedienoberflächen-Vorschau, keine zertifizierte Alarmanlage.</p>
 </main></div>
 <div class="alarm-overlay" id="securityAlarm" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle"><div class="alarm-panel"><div style="font-size:42px">⚠</div><div style="font-size:11px;letter-spacing:3px;font-weight:900">VEXORA SECURITY · ALARM</div><h2 id="alarmTitle">BEWEGUNG ERKANNT</h2><p id="alarmDetails">Bewegung an einer Kamera erkannt.</p><div class="alarm-actions"><button id="ackAlarm">ALARM BESTÄTIGEN</button></div></div></div><div class="modalback hidden" id="modal"><div class="modal" id="modalContent"></div></div><div class="toast" id="toast"></div>
-<script src="./device-crypto.js"></script>\n<script src="./supabase-security.js"></script>
+<script src="./device-crypto.js"></script>
+<script src="./supabase-security.js"></script>
 <script src="./camera-engine.js"></script>
 <script src="./security-device-registry.js"></script>
 <script src="./app.js"></script>
+<script src="./pwa.js"></script>
 </body></html>
