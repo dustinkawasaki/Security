@@ -14,8 +14,8 @@ Status: design baseline only. This document does not claim that end-to-end encry
 ## Current implementation status
 
 - `camera-engine.js` is an adapter contract. It deliberately refuses to connect unless a verified adapter is registered. No vendor protocol is assumed.
-- `VexoraDiscordEventBridge` sends a small allowlist of event notifications over HTTPS using a short-lived Supabase access token. The Worker verifies the token against Supabase Auth before sending. It has no camera-control or media API.
-- No Discord bridge HMAC secret is stored in the browser. The Discord bot token and Supabase service-role key remain server-side Worker secrets.
+- `VexoraDiscordEventBridge` currently sends a small allowlist of signed event notifications over HTTPS. The Worker verifies an HMAC request signature and has no camera-control or media API.
+- The current browser app stores its event-bridge HMAC secret in browser local storage. This is a known weakness: a script executing in the app origin or someone with access to the browser profile may be able to use or extract it. It is not a camera private key and should be replaced by server-side user-token verification before production.
 - `device-crypto.js` creates a local non-exportable ECDH P-256 private key in IndexedDB and exposes a public identity package plus SHA-256 fingerprint. It derives an AES-256-GCM key through ECDH + HKDF only when the peer fingerprint is explicitly supplied and matches. This is still only a cryptographic building block.
 - The cryptographic foundation now also exposes directional v2 session keys and a 64-packet anti-replay window for encrypted packets. These primitives are not yet connected to a media transport. There is no complete pairing approval flow, server-enforced revocation in a live camera path, camera-side encryption, or camera integration. Do not describe the product as end-to-end encrypted yet.
 
