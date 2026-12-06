@@ -14,11 +14,10 @@ Status: design baseline only. This document does not claim that end-to-end encry
 ## Current implementation status
 
 - `camera-engine.js` is an adapter contract. It deliberately refuses to connect unless a verified adapter is registered. No vendor protocol is assumed.
-- `VexoraDiscordEventBridge` sends a small allowlist of signed event notifications over HTTPS. It has no camera-control or media API.
-- The event bridge HMAC key authenticates event requests. It is not an E2EE media key and must never be reused as one.
-- The current browser app stores its event-bridge secret in browser local storage. This means anyone who can execute script in that browser origin or access that browser profile may be able to read it. Do not treat it as a camera private key.
+- `VexoraDiscordEventBridge` sends a small allowlist of event notifications over HTTPS using a short-lived Supabase access token. The Worker verifies the token against Supabase Auth before sending. It has no camera-control or media API.
+- No Discord bridge HMAC secret is stored in the browser. The Discord bot token and Supabase service-role key remain server-side Worker secrets.
 - `device-crypto.js` creates a local non-exportable ECDH P-256 private key in IndexedDB and exposes a public identity package plus SHA-256 fingerprint. It derives an AES-256-GCM key through ECDH + HKDF only when the peer fingerprint is explicitly supplied and matches. This is still only a cryptographic building block.
-- The cryptographic foundation is not yet connected to a media transport. There is no complete pairing approval flow, persisted trusted-device registry, server-enforced revocation, replay protection, camera-side encryption, or camera integration. Do not describe the product as end-to-end encrypted yet.
+- The cryptographic foundation now also exposes directional v2 session keys and a 64-packet anti-replay window for encrypted packets. These primitives are not yet connected to a media transport. There is no complete pairing approval flow, server-enforced revocation in a live camera path, camera-side encryption, or camera integration. Do not describe the product as end-to-end encrypted yet.
 
 ## Current Supabase integration status\n
 - Supabase Auth is integrated through the project's public publishable key. The browser session is held in `sessionStorage`; passwords are not stored by the app.
@@ -60,7 +59,7 @@ The browser-side module uses Web Crypto:
 Important remaining work before production:
 - Build an explicit two-sided pairing ceremony and owner approval UX.
 - Persist and manage trusted peers safely; add revocation that is enforced by the actual camera/gateway transport.
-- Add directional send/receive keys, sequence numbers and replay protection for media packets.
+- Connect the directional v2 send/receive keys and replay-window packet API to a verified transport, with session negotiation and key rotation.
 - Integrate the cryptographic layer into a verified camera or trusted gateway media pipeline.
 - Review browser XSS, device compromise, backup/recovery, key rotation, and loss-of-device behavior.
 - Add automated interoperability and security tests on the actual supported browsers and camera hardware.
@@ -78,3 +77,10 @@ These are onboarding/registration paths, not proof of a working camera connectio
 - QR scanning extracts only a narrowly validated device identifier from supported QR formats. It does not retain the full QR payload, credentials, or arbitrary URLs. Browser support and camera permission are required.
 - A serial number is metadata, not an ownership proof or pairing secret.
 - Every newly added device remains pending/unconnected until its exact model, firmware, protocol, authentication, and encryption path are verified. No live stream is enabled by these UI paths.
+
+
+## Security hardening update – December 2026
+
+- Discord event requests now use the signed-in Supabase access token over HTTPS; the Worker must verify it with Supabase Auth before accepting the event. The browser must never hold the Discord bot token, service-role key, or a shared bridge HMAC secret.
+- Bridge events are stored with an owner-scoped event ID before Discord delivery. A unique database index rejects replayed event IDs.
+- Device crypto includes a v2 directional session-key derivation path and a replay-window packet API. It is still a primitive only: no production camera stream uses it until a real device/gateway transport, pairing ceremony, and revocation enforcement are implemented and tested.
