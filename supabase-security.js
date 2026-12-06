@@ -68,7 +68,7 @@
   async function getUser() {
     if (!session?.access_token) return null;
     try { return await request('/auth/v1/user', { method: 'GET' }); }
-    catch { saveSession(null); return null; }
+    catch (error) { if (error instanceof TypeError) throw new Error('Supabase ist momentan nicht erreichbar. Deine gespeicherte Sitzung bleibt erhalten; prüfe deine Internetverbindung und versuche es erneut.'); saveSession(null); return null; }
   }
   async function rpc(name, args) {
     if (!session?.access_token) throw new Error('Bitte zuerst anmelden.');
