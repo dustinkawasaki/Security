@@ -92,6 +92,7 @@
 <div class="alarm-overlay" id="securityAlarm" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle"><div class="alarm-panel"><div style="font-size:42px">⚠</div><div style="font-size:11px;letter-spacing:3px;font-weight:900">VEXORA SECURITY · ALARM</div><h2 id="alarmTitle">BEWEGUNG ERKANNT</h2><p id="alarmDetails">Bewegung an einer Kamera erkannt.</p><div class="alarm-actions"><button id="ackAlarm">ALARM BESTÄTIGEN</button></div></div></div><div class="modalback hidden" id="modal"><div class="modal" id="modalContent"></div></div><div class="toast" id="toast"></div>
 <script src="./device-crypto.js"></script>\n<script src="./supabase-security.js"></script>
 <script src="./camera-engine.js"></script>
+<script src="./security-device-registry.js"></script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
