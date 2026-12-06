@@ -7,6 +7,12 @@
   const STORAGE_KEY = 'vexora.security.devices.v1';
   const CATEGORIES = [
     ['smoke_detector', 'Rauchmelder'],
+    ['carbon_monoxide_detector', 'Kohlenmonoxidmelder (CO)'],
+    ['heat_detector', 'Hitzemelder'],
+    ['glass_break_sensor', 'Glasbruchmelder'],
+    ['vibration_sensor', 'Erschütterungsmelder'],
+    ['panic_button', 'Notruftaster'],
+    ['environmental_sensor', 'Raumklima-/Umgebungssensor'],
     ['alarm_panel', 'Alarmanlage / Zentrale'],
     ['door_contact', 'Türkontakt'],
     ['window_contact', 'Fensterkontakt'],
@@ -15,6 +21,7 @@
     ['siren', 'Sirene'],
     ['keypad', 'Bedienteil / Tastatur'],
     ['security_hub', 'Smart-Home-/Funkzentrale'],
+    ['repeater', 'Funk-Repeater / Reichweiten-Erweiterung'],
     ['other', 'Anderes Sicherheitsgerät']
   ];
   const TRANSPORTS = [
@@ -58,6 +65,8 @@
           <strong>${safe(device.name)}</strong>
           <p>${safe(categoryName(device.category))} · ${safe(device.brand || 'Hersteller offen')} · ${safe(device.model || 'Modell offen')}<br>
           Verbindung: ${safe(transportName(device.transport))}<br>
+          ${device.location ? `Standort: ${safe(device.location)}<br>` : ''}
+          ${device.notes ? `Notiz: ${safe(device.notes)}<br>` : ''}
           <span class="dangertext">Nicht verbunden – Kompatibilität noch nicht bestätigt</span></p>
         </div>
         <button class="btn danger" type="button" data-remove-device="${safe(device.id)}">Entfernen</button>
@@ -86,6 +95,10 @@
           <div class="field"><label>HERSTELLER</label><input id="securityDeviceBrand" maxlength="60" placeholder="z. B. Herstellername"></div>
         </div>
         <div class="field"><label>MODELL / MODELLNUMMER</label><input id="securityDeviceModel" maxlength="100" placeholder="Vom Typenschild oder aus der Hersteller-App"></div>
+        <div class="row">
+          <div class="field"><label>STANDORT / RAUM (OPTIONAL)</label><input id="securityDeviceLocation" maxlength="80" placeholder="z. B. Flur, Keller, Haustür"></div>
+          <div class="field"><label>NOTIZ (OPTIONAL)</label><input id="securityDeviceNotes" maxlength="160" placeholder="z. B. vom Vermieter installiert"></div>
+        </div>
         <div class="field"><label>HERSTELLER-APP ODER ZENTRALE (OPTIONAL)</label><input id="securityDeviceHub" maxlength="100" placeholder="Name der App oder Funkzentrale"></div>
         <button class="btn primary" type="submit">Gerät zur Liste hinzufügen</button>
       </form>
@@ -114,6 +127,8 @@
         brand: $('#securityDeviceBrand', card).value.trim(),
         model: $('#securityDeviceModel', card).value.trim(),
         hub: $('#securityDeviceHub', card).value.trim(),
+        location: $('#securityDeviceLocation', card).value.trim(),
+        notes: $('#securityDeviceNotes', card).value.trim(),
         status: 'pending_compatibility',
         createdAt: new Date().toISOString()
       };
