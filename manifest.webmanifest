@@ -1,0 +1,11 @@
+{
+  "name": "VEXORA SECURITY",
+  "short_name": "Vexora Security",
+  "description": "Lokale Kamera- und Alarmzentrale",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "lang": "de"
+}

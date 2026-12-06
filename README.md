@@ -1,32 +1,43 @@
-# Vexora Security — Vexora City
+# VEXORA SECURITY
 
-Vexora City is an early browser-based 3D open-world roleplay prototype.
+Private Kamera- und Alarmzentrale als lokale Web-App.
 
-## Play
-Open the published GitHub Pages website and press **Spiel starten**. The game is built as a static page in `index.html` and uses Three.js from jsDelivr.
+## Aktueller Stand
 
-## Current prototype features
-- Procedurally generated 3D city blocks, streets, buildings, trees, a central plaza and parked cars
-- Third-person player character
-- Keyboard and touch movement
-- Camera rotation by dragging with the mouse
-- Four original character paths: Aero Armor, Storm Guardian, Velocity and Civilian
-- Flight mode, speed boost and visual energy effects
-- Dispatch marker and simple exploration missions
-- Responsive HUD for desktop and mobile
+Diese Version ersetzt den bisherigen Vexora-City-Spielprototyp vollständig. Sie enthält eine responsive Oberfläche für:
+- Kamera-Liste und Geräteverwaltung
+- Ereignisprotokoll
+- lokale Test-Bewegungsmeldung mit Testton
+- Browser-Benachrichtigungsberechtigung
+- einmaligen 64-stelligen Sicherheitstoken (32 kryptografisch zufällige Bytes)
+- SHA-256-Prüfwert statt Speicherung des Token-Klartexts
+- Token-Widerruf mit Eingabe des bisherigen Tokens
+- lokale Datenspeicherung und JSON-Export
 
-## Controls
-- **WASD** or arrow keys: move
-- **Mouse drag**: rotate camera
-- **F**: toggle flight (Aero Armor / Storm Guardian)
-- **Shift**: boost
-- **E**: special visual ability
-- **R**: next mission
-- **1–4**: switch character
-- On mobile, use the on-screen movement and action buttons
+## Wichtige technische Grenze
 
-## Run locally
-No build step is required. Serve this folder with any static web server, then open it in a modern browser with internet access (Three.js is loaded from jsDelivr).
+Die App-Oberfläche ist noch **nicht** mit einer realen Kamera verbunden. Kameraeinträge sind zunächst Platzhalter. Livebild, Zwei-Wege-Audio, echte PIR-Bewegungsmeldungen und Alarmzustellung benötigen eine unterstützte lokale Schnittstelle der Kamera (z. B. dokumentierte lokale API, ONVIF/RTSP oder einen kompatiblen lokalen Gateway-Dienst). WLAN allein reicht nicht aus. Das konkrete XIAOVV-Modell muss darauf geprüft werden.
 
-## Roadmap
-This is a first playable foundation, not a finished AAA game. Realistic licensed character models, deeper roleplay systems, vehicle driving, NPC interactions, persistent accounts and online multiplayer are future development milestones. The superhero identities are original Vexora characters rather than copies of protected movie/game designs.
+Es werden keine Kamera- oder Ereignisdaten an einen Vexora-Cloud-Dienst gesendet, weil ein solcher Dienst in dieser Version nicht vorhanden ist. Die Website-Dateien selbst werden beim Aufruf von GitHub Pages geladen. Für vollständig lokale Bereitstellung müssen die Dateien im eigenen LAN bzw. auf dem eigenen Gerät gehostet werden.
+
+Push-Benachrichtigungen bei geschlossener App benötigen normalerweise einen Push-Dienst. Das ist nicht Bestandteil dieser strikt lokal gedachten ersten Version. Browser-Benachrichtigungen funktionieren nur, solange der Browser die App ausführen kann und eine Berechtigung erteilt wurde.
+
+## Sicherheitshinweise
+
+- Der Token wird einmalig erzeugt und nicht im Klartext gespeichert.
+- Der Hash ist ein lokaler Browser-Prüfwert, noch kein echter Kamera-Authentifizierungsmechanismus.
+- Token-Reset verlangt den bisherigen Token. Bei Verlust ist in dieser Vorschau keine sichere Wiederherstellung möglich.
+- LocalStorage ist nicht gegen ein kompromittiertes Gerät oder ein bösartiges Browserprofil geschützt.
+- Keine Passwörter, öffentlichen Kamera-Links oder Zugangsdaten in die Kamera-Notizfelder eintragen.
+
+## Start
+
+GitHub Pages kann die statische Oberfläche veröffentlichen. Alternativ die Dateien über einen lokalen Webserver mit HTTPS im Heimnetz bereitstellen. Für den Zugriff auf lokale Kameras muss der Browser die Verbindung erlauben; Mixed-Content- und CORS-Regeln können lokale HTTP-Kamera-APIs blockieren.
+
+## Dateien
+
+- `index.html` – App-Oberfläche und lokale Logik
+- `manifest.webmanifest` – PWA-Metadaten
+- `sw.js` – Offline-Cache der statischen App
+
+Keine externen JavaScript-Bibliotheken, Schriftarten, Tracking-Skripte oder Analyse-Dienste.
