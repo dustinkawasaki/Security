@@ -110,7 +110,8 @@ let currentDeviceIdentity=null;
 async function loadDeviceIdentity(){
  const status=$('#deviceIdentityStatus'),copy=$('#copyDeviceIdentity'),create=$('#createDeviceIdentity');
  try{
-  currentDeviceIdentity=await window.VexoraDeviceCrypto.getIdentity();
+  currentDeviceIdentity=await window.VexoraDeviceCrypto.getExistingIdentity();
+  if(!currentDeviceIdentity){status.className='notice';status.textContent='Noch keine Geräteidentität auf diesem Browser angelegt.';copy.disabled=true;return;}
   status.className='notice good';
   status.innerHTML='Geräteidentität auf diesem Browser vorhanden.<br><strong>Fingerprint (SHA-256):</strong><br><code style="overflow-wrap:anywhere">'+currentDeviceIdentity.fingerprint+'</code><br><span class="small">Privater Schlüssel: lokal gespeichert · nicht exportierbar</span>';
   copy.disabled=false;create.textContent='Identität aktualisieren';
@@ -118,7 +119,7 @@ async function loadDeviceIdentity(){
   status.className='notice';status.textContent='Geräteidentität konnte nicht geladen werden: '+String(error.message||error);
  }
 }
-$('#createDeviceIdentity').onclick=async()=>{const b=$('#createDeviceIdentity');b.disabled=true;try{await loadDeviceIdentity();toast('Lokale Geräteidentität bereit.')}catch{toast('Geräteidentität konnte nicht erstellt werden.')}finally{b.disabled=false}};
+$('#createDeviceIdentity').onclick=async()=>{const b=$('#createDeviceIdentity');b.disabled=true;try{await window.VexoraDeviceCrypto.getIdentity();await loadDeviceIdentity();toast('Lokale Geräteidentität bereit.')}catch{toast('Geräteidentität konnte nicht erstellt werden.')}finally{b.disabled=false}};
 $('#copyDeviceIdentity').onclick=async()=>{try{const pkg=await window.VexoraDeviceCrypto.exportIdentity();await navigator.clipboard.writeText(JSON.stringify(pkg));toast('Öffentliche Geräteidentität kopiert.')}catch{toast('Kopieren nicht möglich.')}};
 loadDeviceIdentity();
 $('#createToken').onclick=createToken;$('#resetToken').onclick=resetToken;$('#clearEvents').onclick=()=>{state.events=[];save();render();toast('Protokoll geleert.')};$('#enableNotifications').onclick=async()=>{if(!('Notification'in window)){toast('Dieser Browser unterstützt keine Benachrichtigungen.');return}const p=await Notification.requestPermission();state.settings.notifications=p==='granted';save();render();toast(p==='granted'?'Benachrichtigungen aktiviert.':'Berechtigung nicht erteilt.')};
