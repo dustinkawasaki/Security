@@ -187,32 +187,18 @@ $('#copyDeviceIdentity').onclick=async()=>{try{const pkg=await window.VexoraDevi
 loadDeviceIdentity().then(refreshSecurityAccount);
 $('#createToken').onclick=createToken;$('#resetToken').onclick=resetToken;$('#clearEvents').onclick=()=>{state.events=[];save();render();toast('Protokoll geleert.')};$('#enableNotifications').onclick=async()=>{if(!('Notification'in window)){toast('Dieser Browser unterstützt keine Benachrichtigungen.');return}const p=await Notification.requestPermission();state.settings.notifications=p==='granted';save();render();toast(p==='granted'?'Benachrichtigungen aktiviert.':'Berechtigung nicht erteilt.')};
 [['saveEvents','saveEvents'],['alarmSound','alarmSound'],['notifyToggle','notifications'],['cameraEnabled','cameraEnabled'],['alarmEnabled','alarmEnabled'],['motionSensorEnabled','motionSensorEnabled'],['voiceAnnouncements','voiceAnnouncements']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{state.settings[key]=e.target.checked;save();if(key==='cameraEnabled')announceSetting(e.target.checked?'Kamera wird eingeschaltet.':'Kamera wird ausgeschaltet.');else if(key==='alarmSound'){announceSetting(e.target.checked?'Ton für Kamera wird aktiviert.':'Ton für Kamera wird deaktiviert.');if(e.target.checked&&activeAlarm)startAlarmTone();else stopAlarmTone();}else if(key==='alarmEnabled'){announceSetting(e.target.checked?'Alarmanlage aktiviert.':'Alarm deaktiviert.');if(!e.target.checked){deactivateAlarm();}else if(activeAlarm){showAlarm((activeAlarm.demo?'DEMO-ALARM · ':'')+activeAlarm.detail);}}else if(key==='motionSensorEnabled')announceSetting(e.target.checked?'Bewegungsmelder aktiviert.':'Bewegungsmelder deaktiviert.');else if(key==='voiceAnnouncements'&&e.target.checked)announceSetting('Sprachansagen aktiviert.')}));
-// Discord relay: fixed trusted endpoint only. No shared secret is stored in the browser.
+// Discord delivery is fail-closed until the Worker has JWT verification deployed.
+// Never send a shared HMAC secret or a Supabase bearer token from this browser.
 const DISCORD_EVENT_URL='https://vexora-discord.dustinleon11.workers.dev/api/security/event';
-const discordUrl=$('#discordBridgeUrl');
-discordUrl.value=DISCORD_EVENT_URL;
-discordUrl.readOnly=true;
-function updateDiscordBridgeStatus(message){
- $('#discordBridgeStatus').textContent=message||'Geschützter Versand nutzt dein angemeldetes Supabase-Konto. Der Worker muss das JWT serverseitig prüfen; es wird kein Discord-Geheimschlüssel im Browser gespeichert.';
+$('#discordBridgeUrl').value=DISCORD_EVENT_URL;
+$('#discordBridgeUrl').readOnly=true;
+$('#saveDiscordBridge').onclick=()=>toast('Der Worker benötigt zuerst die sichere Konto-Prüfung. Die Verbindung bleibt bis dahin deaktiviert.');
+$('#testDiscordBridge').onclick=()=>toast('Discord-Versand vorübergehend gesperrt: Der aktuelle Worker verlangt noch einen gemeinsamen Browser-Schlüssel. Das wird erst nach der serverseitigen JWT-Umstellung wieder aktiviert.');
+async function sendDiscordSecurityEvent(){return false;}
+function updateDiscordBridgeStatus(){
+ $('#discordBridgeStatus').textContent='Vorübergehend deaktiviert: Der aktuelle Worker prüft noch einen gemeinsamen HMAC-Schlüssel. VEXORA sendet deshalb weder Geheimschlüssel noch Konto-Tokens aus dem Browser. Erst nach Umstellung des Workers auf serverseitige Supabase-JWT-Prüfung wird Discord wieder aktiviert.';
 }
 updateDiscordBridgeStatus();
-$('#saveDiscordBridge').onclick=()=>toast('Der Sicherheits-Endpunkt ist fest vorgegeben und kann nicht auf fremde Server umgeleitet werden.');
-async function sendDiscordSecurityEvent(eventType,cameraName='VEXORA Security',detail=''){
- const allowed=new Set(['motion','camera_offline','camera_online','battery_low','security_update','test_alarm']);
- if(!allowed.has(eventType))throw new Error('Nicht erlaubter Ereignistyp.');
- const token=await window.VexoraSupabaseSecurity.getAccessToken();
- if(!token)throw new Error('Bitte zuerst mit deinem VEXORA-Konto anmelden.');
- const body={eventType,cameraName:String(cameraName).slice(0,80),detail:String(detail).slice(0,180),eventId:crypto.randomUUID(),occurredAt:new Date().toISOString()};
- const response=await fetch(DISCORD_EVENT_URL,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
- if(!response.ok)throw new Error('Worker hat die Meldung abgelehnt (HTTP '+response.status+').');
- return true;
-}
-$('#testDiscordBridge').onclick=async()=>{
- const button=$('#testDiscordBridge');button.disabled=true;
- try{await sendDiscordSecurityEvent('test_alarm','VEXORA Security','Manueller Verbindungstest');toast('Testmeldung vom Worker angenommen.');}
- catch(error){console.warn('VEXORA Discord relay:',error.message);toast(String(error.message||'Test fehlgeschlagen.').slice(0,180));}
- finally{button.disabled=false;}
-};
 $('#runDiagnostics').onclick=async()=>{
  const output=$('#diagnosticsResults'),button=$('#runDiagnostics');
  button.disabled=true;output.className='notice';output.textContent='System wird geprüft …';
@@ -230,7 +216,7 @@ $('#runDiagnostics').onclick=async()=>{
  add('Supabase-Modul',!!window.VexoraSupabaseSecurity?.configured,window.VexoraSupabaseSecurity?.configured?'Kontomodul ist eingebunden.':'Supabase-Modul wurde nicht geladen.');
  let account='Anmeldestatus nicht geprüft.';
  try{const user=await window.VexoraSupabaseSecurity?.getUser();account=user?'Angemeldet: '+(user.email||'Konto vorhanden'):'Nicht angemeldet.';add('Supabase-Sitzung',true,account)}catch(error){add('Supabase-Verbindung',false,String(error.message||error).slice(0,140))}
- add('Discord-Meldungen',!!window.VexoraSupabaseSecurity?.getAccessToken,'JWT-geschützter Versand ist eingebunden. Die tatsächliche Annahme durch den Worker bitte mit „Test-DM senden“ prüfen.');
+ add('Discord-Meldungen',false,'Aus Sicherheitsgründen deaktiviert, bis der Worker Supabase-JWTs serverseitig prüft.');
  const failed=checks.filter(x=>!x.ok).length;
  output.className='notice '+(failed?'':'good');
  output.innerHTML='<strong>'+ (failed?failed+' Punkt(e) benötigen Aufmerksamkeit.':'Alle geprüften Browser-Grundlagen sind bereit.')+'</strong><div style="margin-top:10px;display:grid;gap:8px">'+checks.map(x=>'<div><strong style="color:'+(x.ok?'var(--green)':'var(--amber)')+'">'+(x.ok?'✓ ':'! ')+escapeHTML(x.name)+'</strong><div class="small muted">'+escapeHTML(x.detail)+'</div></div>').join('')+'</div>';
