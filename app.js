@@ -5,7 +5,7 @@ const ALARM_KEY='vexora.security.demoAlarm.v1';
 const initial={cameras:[],events:[],tokenHash:null,tokenCreated:false,settings:{saveEvents:true,alarmSound:true,notifications:false,cameraEnabled:true,alarmEnabled:true,motionSensorEnabled:true,voiceAnnouncements:true}};
 let cameraEngine=null;try{if(typeof window.VexoraCameraEngine==='function')cameraEngine=new window.VexoraCameraEngine();}catch(error){console.warn('VEXORA camera engine unavailable; camera-free demo remains available.',error)}
 let activeAlarm=null, alarmAudioContext=null, alarmOscillator=null, alarmGain=null, alarmToneTimer=null;
-let state;try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')};state.settings={...initial.settings,...(state.settings||{})};}catch{state=structuredClone(initial)}
+let state;try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')};state.settings={...initial.settings,...(state.settings||{})};delete state.settings.discordBridgeSecret;delete state.settings.discordBridgeUrl;localStorage.setItem(KEY,JSON.stringify(state));}catch{state=structuredClone(initial)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{toast('Speicher voll – Daten konnten nicht gesichert werden.')}};
 const stamp=()=>new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
@@ -187,13 +187,32 @@ $('#copyDeviceIdentity').onclick=async()=>{try{const pkg=await window.VexoraDevi
 loadDeviceIdentity().then(refreshSecurityAccount);
 $('#createToken').onclick=createToken;$('#resetToken').onclick=resetToken;$('#clearEvents').onclick=()=>{state.events=[];save();render();toast('Protokoll geleert.')};$('#enableNotifications').onclick=async()=>{if(!('Notification'in window)){toast('Dieser Browser unterstützt keine Benachrichtigungen.');return}const p=await Notification.requestPermission();state.settings.notifications=p==='granted';save();render();toast(p==='granted'?'Benachrichtigungen aktiviert.':'Berechtigung nicht erteilt.')};
 [['saveEvents','saveEvents'],['alarmSound','alarmSound'],['notifyToggle','notifications'],['cameraEnabled','cameraEnabled'],['alarmEnabled','alarmEnabled'],['motionSensorEnabled','motionSensorEnabled'],['voiceAnnouncements','voiceAnnouncements']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{state.settings[key]=e.target.checked;save();if(key==='cameraEnabled')announceSetting(e.target.checked?'Kamera wird eingeschaltet.':'Kamera wird ausgeschaltet.');else if(key==='alarmSound'){announceSetting(e.target.checked?'Ton für Kamera wird aktiviert.':'Ton für Kamera wird deaktiviert.');if(e.target.checked&&activeAlarm)startAlarmTone();else stopAlarmTone();}else if(key==='alarmEnabled'){announceSetting(e.target.checked?'Alarmanlage aktiviert.':'Alarm deaktiviert.');if(!e.target.checked){deactivateAlarm();}else if(activeAlarm){showAlarm((activeAlarm.demo?'DEMO-ALARM · ':'')+activeAlarm.detail);}}else if(key==='motionSensorEnabled')announceSetting(e.target.checked?'Bewegungsmelder aktiviert.':'Bewegungsmelder deaktiviert.');else if(key==='voiceAnnouncements'&&e.target.checked)announceSetting('Sprachansagen aktiviert.')}));
-$('#discordBridgeUrl').value=state.settings.discordBridgeUrl||'https://vexora-discord.dustinleon11.workers.dev/api/security/event';
-function updateDiscordBridgeStatus(){const ready=!!(state.settings.discordBridgeUrl&&state.settings.discordBridgeSecret);$('#discordBridgeStatus').textContent=ready?'Einweg-Meldeverbindung lokal konfiguriert. Worker-Schlüssel und Empfänger müssen serverseitig passend gesetzt sein.':'Noch nicht eingerichtet. Der Einmalschlüssel muss zusätzlich als Worker-Secret in Cloudflare hinterlegt werden.';}
+// Discord relay: fixed trusted endpoint only. No shared secret is stored in the browser.
+const DISCORD_EVENT_URL='https://vexora-discord.dustinleon11.workers.dev/api/security/event';
+const discordUrl=$('#discordBridgeUrl');
+discordUrl.value=DISCORD_EVENT_URL;
+discordUrl.readOnly=true;
+function updateDiscordBridgeStatus(message){
+ $('#discordBridgeStatus').textContent=message||'Geschützter Versand nutzt dein angemeldetes Supabase-Konto. Der Worker muss das JWT serverseitig prüfen; es wird kein Discord-Geheimschlüssel im Browser gespeichert.';
+}
 updateDiscordBridgeStatus();
-$('#saveDiscordBridge').onclick=()=>{const raw=$('#discordBridgeUrl').value.trim();let u;try{u=new URL(raw)}catch{toast('Bitte eine gültige Worker-URL eintragen.');return}if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/api/security/event'){toast('Erlaubt ist nur HTTPS mit dem Pfad /api/security/event.');return}state.settings.discordBridgeUrl=u.toString();save();updateDiscordBridgeStatus();toast('Discord-Endpunkt lokal gespeichert.')};
-$('#generateDiscordSecret').onclick=()=>{if(state.settings.discordBridgeSecret&&!confirm('Einen neuen Schlüssel erzeugen? Der bisherige Schlüssel funktioniert danach nicht mehr, sobald du den Worker ebenfalls umstellst.'))return;const secret=randomToken();state.settings.discordBridgeSecret=secret;save();modal('Discord-Einmalschlüssel','<p>Kopiere diesen 64-stelligen Schlüssel jetzt. Er wird in dieser Ansicht nur einmal angezeigt. Trage ihn als Cloudflare Worker-Secret <code>VEXORA_SECURITY_EVENT_SECRET</code> ein.</p><div class="token" id="discordSecretValue">'+secret+'</div><div class="notice">Der Bot kann mit diesem Schlüssel nur fest definierte Ereignismeldungen empfangen. Er erhält keinen Kamera-Zugriff.</div>','<button class="btn" id="copyDiscordSecret">Schlüssel kopieren</button><button class="btn primary" id="ackDiscordSecret">Fertig</button>');$('#copyDiscordSecret').onclick=async()=>{try{await navigator.clipboard.writeText(secret);toast('Schlüssel kopiert.')}catch{toast('Bitte den Schlüssel manuell kopieren.')}};$('#ackDiscordSecret').onclick=()=>{closeModal();updateDiscordBridgeStatus();}};
-async function sendDiscordSecurityEvent(eventType,cameraName='VEXORA Security',detail=''){if(!state.settings.discordBridgeUrl||!state.settings.discordBridgeSecret)return false;try{const bridge=new window.VexoraDiscordEventBridge({url:state.settings.discordBridgeUrl,secret:state.settings.discordBridgeSecret});await bridge.send({eventType,cameraName,detail});return true}catch(error){console.warn('VEXORA Discord bridge:',error.message);return false}}
-$('#testDiscordBridge').onclick=async()=>{if(!state.settings.discordBridgeUrl||!state.settings.discordBridgeSecret){toast('Bitte zuerst Worker-URL speichern und Einmalschlüssel erzeugen.');return}$('#testDiscordBridge').disabled=true;const ok=await sendDiscordSecurityEvent('test_alarm','VEXORA Security','Manueller Verbindungstest');$('#testDiscordBridge').disabled=false;toast(ok?'Testmeldung an VEXORA Bot gesendet.':'Test fehlgeschlagen. Worker-URL, Secret und Discord-Empfänger prüfen.')};
+$('#saveDiscordBridge').onclick=()=>toast('Der Sicherheits-Endpunkt ist fest vorgegeben und kann nicht auf fremde Server umgeleitet werden.');
+async function sendDiscordSecurityEvent(eventType,cameraName='VEXORA Security',detail=''){
+ const allowed=new Set(['motion','camera_offline','camera_online','battery_low','security_update','test_alarm']);
+ if(!allowed.has(eventType))throw new Error('Nicht erlaubter Ereignistyp.');
+ const token=await window.VexoraSupabaseSecurity.getAccessToken();
+ if(!token)throw new Error('Bitte zuerst mit deinem VEXORA-Konto anmelden.');
+ const body={eventType,cameraName:String(cameraName).slice(0,80),detail:String(detail).slice(0,180),eventId:crypto.randomUUID(),occurredAt:new Date().toISOString()};
+ const response=await fetch(DISCORD_EVENT_URL,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+ if(!response.ok)throw new Error('Worker hat die Meldung abgelehnt (HTTP '+response.status+').');
+ return true;
+}
+$('#testDiscordBridge').onclick=async()=>{
+ const button=$('#testDiscordBridge');button.disabled=true;
+ try{await sendDiscordSecurityEvent('test_alarm','VEXORA Security','Manueller Verbindungstest');toast('Testmeldung vom Worker angenommen.');}
+ catch(error){console.warn('VEXORA Discord relay:',error.message);toast(String(error.message||'Test fehlgeschlagen.').slice(0,180));}
+ finally{button.disabled=false;}
+};
 $('#runDiagnostics').onclick=async()=>{
  const output=$('#diagnosticsResults'),button=$('#runDiagnostics');
  button.disabled=true;output.className='notice';output.textContent='System wird geprüft …';
@@ -211,7 +230,7 @@ $('#runDiagnostics').onclick=async()=>{
  add('Supabase-Modul',!!window.VexoraSupabaseSecurity?.configured,window.VexoraSupabaseSecurity?.configured?'Kontomodul ist eingebunden.':'Supabase-Modul wurde nicht geladen.');
  let account='Anmeldestatus nicht geprüft.';
  try{const user=await window.VexoraSupabaseSecurity?.getUser();account=user?'Angemeldet: '+(user.email||'Konto vorhanden'):'Nicht angemeldet.';add('Supabase-Sitzung',true,account)}catch(error){add('Supabase-Verbindung',false,String(error.message||error).slice(0,140))}
- add('Discord-Meldungen',!!(state.settings.discordBridgeUrl&&state.settings.discordBridgeSecret),state.settings.discordBridgeUrl&&state.settings.discordBridgeSecret?'Lokal konfiguriert. Für den echten Verbindungstest bitte „Test-DM senden“ verwenden.':'Worker-URL oder Einmalschlüssel fehlt.');
+ add('Discord-Meldungen',!!window.VexoraSupabaseSecurity?.getAccessToken,'JWT-geschützter Versand ist eingebunden. Die tatsächliche Annahme durch den Worker bitte mit „Test-DM senden“ prüfen.');
  const failed=checks.filter(x=>!x.ok).length;
  output.className='notice '+(failed?'':'good');
  output.innerHTML='<strong>'+ (failed?failed+' Punkt(e) benötigen Aufmerksamkeit.':'Alle geprüften Browser-Grundlagen sind bereit.')+'</strong><div style="margin-top:10px;display:grid;gap:8px">'+checks.map(x=>'<div><strong style="color:'+(x.ok?'var(--green)':'var(--amber)')+'">'+(x.ok?'✓ ':'! ')+escapeHTML(x.name)+'</strong><div class="small muted">'+escapeHTML(x.detail)+'</div></div>').join('')+'</div>';
