@@ -7,6 +7,7 @@
 <meta name="description" content="VEXORA SECURITY – lokale Kamera- und Alarmzentrale.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.workers.dev https://chrnvowlgjqfwnbzycir.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="./medical.css">
 <title>VEXORA SECURITY</title>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2b;--panel2:#112338;--line:#203b54;--cyan:#62e6ff;--blue:#398bff;--muted:#91a7bb;--text:#edf7ff;--green:#57dfad;--red:#ff667b;--amber:#ffc66d}
@@ -25,6 +26,7 @@
 <button data-view="cameras"><span class="ico">▣</span><span class="navtext">Kameras</span></button>
 <button data-view="events"><span class="ico">◉</span><span class="navtext">Ereignisse</span></button>
 <button data-view="security"><span class="ico">◇</span><span class="navtext">Sicherheit</span></button>
+<button data-view="medical"><span class="ico">✚</span><span class="navtext">Medical</span></button>
 <button data-view="settings"><span class="ico">⚙</span><span class="navtext">Einstellungen</span></button>
 </nav>
 <div class="sidebottom"><div class="secureline"><span class="dot"></span> LOKALER MODUS</div><p>Keine Cloud-Anbindung für Kamera- oder Ereignisdaten konfiguriert.</p></div>
@@ -74,6 +76,53 @@
 <div class="card narrow"><h2>Verbindungsregeln</h2><div class="setting"><div><strong>Cloud-Übertragung</strong><p>In dieser App nicht eingerichtet.</p></div><span class="badge muted">AUS</span></div><div class="setting"><div><strong>Lokaler Modus</strong><p>Keine absichtlichen Kamera-Uploads.</p></div><span class="secureline"><span class="dot"></span></span></div><div class="setting"><div><strong>Browser-Benachrichtigungen</strong><p>Nur lokale Browser-Berechtigung.</p></div><button class="btn" id="enableNotifications">Aktivieren</button></div></div>
 <div class="card full"><h2>Was der Code macht – und was nicht</h2><p class="muted small" style="line-height:1.7">Der 64-stellige Code ist ein geheimer Besitznachweis für die spätere Geräte-Kopplung. In dieser Web-Vorschau wird er lokal erzeugt und sein Prüfwert gespeichert. Er kann noch keine XIAOVV-Kamera anmelden oder entsperren: Dafür muss die Kamera bzw. ein lokaler Vermittler das Kopplungsprotokoll unterstützen. Den Code niemals an andere Personen senden.</p></div>
 </div></section>
+<section class="view" id="medicalView" data-view="medical">
+<div class="medical-hero">
+ <div class="eyebrow">VEXORA MEDICAL · MEDIZINISCHER BEREICH</div>
+ <h2>Medizinische Übersicht</h2>
+ <p>Eigener Bereich für manuelle Messwert-Dokumentation, Sprachansagen und den medizinischen Notfallalarm. Noch sind keine medizinischen Sensoren verbunden.</p>
+ <div class="medical-status"><span class="dot"></span> DEMO / MANUELLE EINGABE · KEINE SENSORVERBINDUNG</div>
+</div>
+<div class="medical-grid">
+ <div class="medical-card full">
+  <h3>Messwerte eintragen</h3>
+  <p class="muted small">Trage Werte nur ein, wenn du sie tatsächlich von einem Messgerät abgelesen hast. Diese Eingaben bleiben vorerst nur in dieser geöffneten Sitzung und werden nicht gespeichert oder an Discord übertragen.</p>
+  <div class="medical-readings">
+   <div class="medical-field"><label for="pulse">PULS · SCHLÄGE/MIN</label><input id="pulse" type="number" min="0" max="300" step="1" inputmode="decimal" placeholder="z. B. 82"></div>
+   <div class="medical-field"><label for="spo2">SAUERSTOFFSÄTTIGUNG · %</label><input id="spo2" type="number" min="0" max="100" step="1" inputmode="decimal" placeholder="z. B. 98"></div>
+   <div class="medical-field"><label for="sys">BLUTDRUCK · SYSTOLISCH · mmHg</label><input id="sys" type="number" min="0" max="300" step="1" inputmode="decimal" placeholder="oberer Wert"></div>
+   <div class="medical-field"><label for="dia">BLUTDRUCK · DIASTOLISCH · mmHg</label><input id="dia" type="number" min="0" max="200" step="1" inputmode="decimal" placeholder="unterer Wert"></div>
+   <div class="medical-field"><label for="glucose">BLUTZUCKER · mg/dL</label><input id="glucose" type="number" min="0" max="1000" step="1" inputmode="decimal" placeholder="z. B. 95"></div>
+   <div class="medical-field"><label for="resp">ATEMFREQUENZ · /MIN</label><input id="resp" type="number" min="0" max="100" step="1" inputmode="decimal" placeholder="Atemzüge pro Minute"></div>
+   <div class="medical-field"><label for="temp">TEMPERATUR · °C</label><input id="temp" type="number" min="25" max="45" step="0.1" inputmode="decimal" placeholder="z. B. 36,8"></div>
+  </div>
+  <div class="medical-actions"><button class="btn primary" id="medicalUpdate" type="button">Messwerte übernehmen</button><button class="btn" id="medicalSpeak" type="button">Werte vorlesen</button><button class="btn ghost" id="medicalDemoFill" type="button">Beispielwerte einsetzen</button></div>
+  <div class="notice" id="medicalReadStatus" role="status" style="margin-top:12px">Noch keine Messwerte eingetragen.</div>
+  <div class="medical-reading-list" id="medicalReadingList"></div>
+ </div>
+ <div class="medical-card">
+  <h3>Medizinischer Notfallalarm</h3>
+  <p class="muted small">Der rote Notfallalarm wird durch Betätigen des Knopfes immer als kritischer medizinischer Alarm ausgelöst – unabhängig davon, welche Messwerte eingetragen sind.</p>
+  <div class="medical-actions"><button class="btn medical-emergency" id="medicalEmergency" type="button">⚠ KRITISCHEN NOTFALLALARM AUSLÖSEN</button></div>
+  <p class="medical-measure-note">Der Alarm erzeugt einen wiederholten Signalton und eine Sprachausgabe mit den eingetragenen Werten. Er alarmiert keine Rettungsleitstelle und ruft nicht selbst den Notruf an. Bei einem echten Notfall in Deutschland: 112 wählen und sofort eine erwachsene Vertrauensperson hinzuholen.</p>
+ </div>
+ <div class="medical-card">
+  <h3>Medizinische Assistenz – Vorbereitung</h3>
+  <p class="muted small">Der Bereich ist für medizinische Informationen, Erste-Hilfe-Wissen und Dokumentation vorbereitet. Eine KI-Chatfunktion ist hier noch nicht verbunden.</p>
+  <div class="notice" style="margin-top:12px">Messwert-Grenzen müssen altersgerecht und nach medizinischer Vorgabe eingerichtet werden. VEXORA Medical stellt aktuell keine Diagnose und ersetzt keine medizinische Fachperson.</div>
+ </div>
+ <div class="medical-card full">
+  <h3>Sensoren & Verbindung</h3>
+  <div class="medical-reading-list">
+   <div class="medical-reading"><strong>Pulsoximeter</strong><span>Nicht verbunden</span></div>
+   <div class="medical-reading"><strong>Blutdruckmessgerät</strong><span>Nicht verbunden</span></div>
+   <div class="medical-reading"><strong>Blutzuckermessgerät</strong><span>Nicht verbunden</span></div>
+   <div class="medical-reading"><strong>Atem-/Lungenmessung</strong><span>Nicht verbunden</span></div>
+  </div>
+  <p class="medical-measure-note">Echte Sensorwerte werden erst angezeigt, wenn das jeweilige Gerätemodell und sein Übertragungsprotokoll geprüft und angebunden wurden. Es werden keine Sensorwerte simuliert.</p>
+ </div>
+</div>
+</section>
 <section class="view" id="settings"><div class="grid">
 <div class="card wide"><h2>Systemsteuerung</h2>
 <div class="setting"><div><strong>Kamera deaktivieren</strong><p>Schaltet die Kamera-Ereignisverarbeitung in VEXORA aus.</p></div><input class="toggle" type="checkbox" id="cameraEnabled" checked></div>
@@ -104,11 +153,12 @@
 </div></section>
 <p class="footnote" id="pwaStatus">Installation über Browser-Menü möglich.</p><p class="footnote">VEXORA SECURITY · PRIVATE CONTROL CENTER · Diese Version ist eine lokale Bedienoberflächen-Vorschau, keine zertifizierte Alarmanlage.</p>
 </main></div>
-<div class="alarm-overlay" id="securityAlarm" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle"><div class="alarm-panel"><div style="font-size:42px">⚠</div><div style="font-size:11px;letter-spacing:3px;font-weight:900">VEXORA SECURITY · ALARMZENTRALE</div><h2 id="alarmTitle">ALARM AKTIV</h2><p id="alarmDetails">Ein Sicherheitsereignis wurde erkannt.</p><p style="font-size:10px;color:#ffc7d0">Der Alarm bleibt sichtbar und der Signalton wiederholt sich, bis du ihn manuell deaktivierst oder die Alarmanlage in den Einstellungen ausschaltest.</p><div class="alarm-actions"><button id="ackAlarm">ALARM DEAKTIVIEREN</button></div></div></div><div class="modalback hidden" id="modal"><div class="modal" id="modalContent"></div></div><div class="toast" id="toast"></div>
+<div class="alarm-overlay" id="securityAlarm" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle"><div class="alarm-panel"><div style="font-size:42px">⚠</div><div style="font-size:11px;letter-spacing:3px;font-weight:900">VEXORA SECURITY · ALARMZENTRALE</div><h2 id="alarmTitle">ALARM AKTIV</h2><p id="alarmDetails">Ein Sicherheitsereignis wurde erkannt.</p><p style="font-size:10px;color:#ffc7d0">Der Alarm bleibt sichtbar und der Signalton wiederholt sich, bis du ihn manuell deaktivierst oder die Alarmanlage in den Einstellungen ausschaltest.</p><div class="alarm-actions"><button id="ackAlarm">ALARM DEAKTIVIEREN</button></div></div></div><div class="medical-overlay" id="medicalAlarmOverlay" role="alertdialog" aria-modal="true" aria-hidden="true" aria-labelledby="medicalAlarmTitle"><div class="medical-alarm-panel"><div style="font-size:42px">⚠</div><div style="font-size:11px;letter-spacing:3px;font-weight:900">VEXORA MEDICAL</div><h2 id="medicalAlarmTitle">KRITISCHER MEDIZINISCHER ALARM</h2><p id="medicalAlarmSpoken">Medizinischer Notfallalarm aktiv.</p><p><strong>Bei einem echten Notfall bitte sofort 112 anrufen.</strong> Dieser App-Alarm kontaktiert keine Rettungsleitstelle.</p><div class="alarm-actions"><button id="medicalStopAlarm" type="button">ALARM DEAKTIVIEREN</button></div></div></div><div class="modalback hidden" id="modal"><div class="modal" id="modalContent"></div></div><div class="toast" id="toast"></div>
 <script src="./device-crypto.js"></script>
 <script src="./supabase-security.js"></script>
 <script src="./camera-engine.js"></script>
 <script src="./security-device-registry.js"></script>
 <script src="./app.js"></script>
+<script src="./medical.js"></script>
 <script src="./pwa.js"></script>
 </body></html>
