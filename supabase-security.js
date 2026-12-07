@@ -65,7 +65,11 @@
     try { if (session?.access_token) await request('/auth/v1/logout', { method: 'POST', body: '{}' }, false); }
     finally { saveSession(null); }
   }
-  async function getAccessToken() {\n    if (!session?.access_token) return null;\n    return session.access_token;\n  }\n  async function getUser() {
+  async function getAccessToken() {
+    if (!session?.access_token) return null;
+    return session.access_token;
+  }
+  async function getUser() {
     if (!session?.access_token) return null;
     try { return await request('/auth/v1/user', { method: 'GET' }); }
     catch (error) { if (error instanceof TypeError) throw new Error('Supabase ist momentan nicht erreichbar. Deine gespeicherte Sitzung bleibt erhalten; prüfe deine Internetverbindung und versuche es erneut.'); saveSession(null); return null; }
@@ -95,6 +99,6 @@
 
   window.VexoraSupabaseSecurity = Object.freeze({
     configured: true,
-    getUser, signUp, signIn, signOut, listDevices, registerDevice, approveDevice, revokeDevice
+    getAccessToken, getUser, signUp, signIn, signOut, listDevices, registerDevice, approveDevice, revokeDevice
   });
 })();
