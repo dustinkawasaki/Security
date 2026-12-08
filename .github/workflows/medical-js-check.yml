@@ -17,4 +17,4 @@ jobs:
         with:
           node-version: 22
       - name: Check medical.js syntax
-        run: node --check medical.js
+        run: node --check medical.js && node --check medical-devices.js
