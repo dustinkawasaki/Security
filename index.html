@@ -80,10 +80,18 @@
 <div class="medical-hero">
  <div class="eyebrow">VEXORA MEDICAL · MEDIZINISCHER BEREICH</div>
  <h2>Medizinische Übersicht</h2>
- <p>Eigener Bereich für manuelle Messwert-Dokumentation, Sprachansagen und den medizinischen Notfallalarm. Noch sind keine medizinischen Sensoren verbunden.</p>
- <div class="medical-status"><span class="dot"></span> DEMO / MANUELLE EINGABE · KEINE SENSORVERBINDUNG</div>
+ <p>Eigener Bereich für kompatible Bluetooth-Messgeräte, automatische Messwertübertragung, Sprachansagen und den medizinischen Notfallalarm.</p>
+ <div class="medical-status"><span class="dot"></span> BLUETOOTH-BEREIT · LIVE-WERTE NUR BEI VERBUNDENEM KOMPATIBLEM GERÄT</div>
 </div>
 <div class="medical-grid">
+ <div class="medical-card full">
+  <h3>Messgeräte verbinden</h3>
+  <p class="muted small">Suche nach Bluetooth-LE-Geräten. VEXORA erkennt unterstützte Standardprofile automatisch: Herzfrequenz, Pulsoximeter (SpO₂/Puls) und Temperatur. Andere Geräte können angezeigt werden, liefern aber erst dann Werte, wenn ihr Übertragungsprotokoll unterstützt wird.</p>
+  <div class="medical-actions"><button class="btn primary" id="medicalConnectDevice" type="button">＋ Bluetooth-Gerät verbinden</button><button class="btn" id="medicalDisconnectDevice" type="button">Gerät trennen</button></div>
+  <div class="notice" id="medicalDeviceStatus" role="status" style="margin-top:12px">Noch kein Messgerät verbunden.</div>
+  <div class="medical-reading-list" id="medicalDeviceList"><div class="empty">Noch kein Gerät verbunden.</div></div>
+  <p class="medical-measure-note">Wichtig: Ein Bluetooth-Gerät muss seine Daten über ein unterstütztes BLE-GATT-Standardprofil senden. Hersteller-Apps mit geschlossenen Protokollen werden nicht automatisch unterstützt. Die Verbindung funktioniert nur, solange diese Seite geöffnet ist; sie ist keine dauerhafte Hintergrundüberwachung.</p>
+ </div>
  <div class="medical-card full">
   <h3>Messwerte eintragen</h3>
   <p class="muted small">Trage Werte nur ein, wenn du sie tatsächlich von einem Messgerät abgelesen hast. Diese Eingaben bleiben vorerst nur in dieser geöffneten Sitzung und werden nicht gespeichert oder an Discord übertragen.</p>
@@ -128,14 +136,14 @@
   <p class="muted small">Der Platz für den medizinischen KI-Chat ist vorbereitet, aber noch nicht mit einem KI-Dienst verbunden. Es werden daher keine KI-Antworten vorgetäuscht. Eine spätere Verbindung muss über einen geschützten Server erfolgen; medizinische Daten werden nicht an VEXORA Bot oder Discord gesendet.</p>
  </div>
  <div class="medical-card full">
-  <h3>Sensoren & Verbindung</h3>
+  <h3>Unterstützte Bluetooth-Profile</h3>
   <div class="medical-reading-list">
-   <div class="medical-reading"><strong>Pulsoximeter</strong><span>Nicht verbunden</span></div>
-   <div class="medical-reading"><strong>Blutdruckmessgerät</strong><span>Nicht verbunden</span></div>
-   <div class="medical-reading"><strong>Blutzuckermessgerät</strong><span>Nicht verbunden</span></div>
-   <div class="medical-reading"><strong>Atem-/Lungenmessung</strong><span>Nicht verbunden</span></div>
+   <div class="medical-reading"><strong>Herzfrequenz (BLE Heart Rate)</strong><span>Unterstützt</span></div>
+   <div class="medical-reading"><strong>Pulsoximeter (BLE Pulse Oximeter)</strong><span>Unterstützt</span></div>
+   <div class="medical-reading"><strong>Temperatur (BLE Health Thermometer)</strong><span>Unterstützt</span></div>
+   <div class="medical-reading"><strong>Blutdruck (BLE Blood Pressure)</strong><span>Unterstützt</span></div>
   </div>
-  <p class="medical-measure-note">Echte Sensorwerte werden erst angezeigt, wenn das jeweilige Gerätemodell und sein Übertragungsprotokoll geprüft und angebunden wurden. Es werden keine Sensorwerte simuliert.</p>
+  <p class="medical-measure-note">Blutzucker, Atemfrequenz und herstellerspezifische Geräteprotokolle sind noch nicht angebunden. Ein Gerät mit eigenem Standard oder geschlossener Hersteller-App benötigt einen zusätzlichen Treiber.</p>
  </div>
 </div>
 </section>
@@ -175,6 +183,7 @@
 <script src="./camera-engine.js"></script>
 <script src="./security-device-registry.js"></script>
 <script src="./app.js"></script>
+<script src="./medical-devices.js"></script>
 <script src="./medical.js"></script>
 <script src="./pwa.js"></script>
 </body></html>

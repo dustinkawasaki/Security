@@ -23,3 +23,13 @@
 .medical-alarm-panel h2{font-size:clamp(23px,6vw,36px);margin:10px 0}
 .medical-alarm-panel p{font-size:12px;line-height:1.7;color:#ffe1e7}
 @media(max-width:680px){.medical-card{grid-column:1/-1}.medical-readings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.medical-alert-status{margin-top:10px;padding:12px;border:1px solid #31516b;border-radius:10px;background:#0b1c2b;color:#b9cede;font-size:11px;line-height:1.55}
+.medical-alert-status strong{display:block;letter-spacing:.8px;margin-bottom:5px}
+.medical-alert-status small{display:block;color:#9eb4c7;margin-top:7px}
+.medical-alert-status.warning{border-color:#9b7133;background:#302616;color:#ffe0a6}
+.medical-alert-status.critical{border-color:#b52f4a;background:#3a101d;color:#ffd2da;animation:medicalAlertPulse 1s infinite alternate}
+.medical-alert-status.normal{border-color:#31516b}
+@keyframes medicalAlertPulse{from{box-shadow:0 0 0 #ff334400}to{box-shadow:0 0 18px #ff334455}}
+#medicalClearAlarm{background:#1b3449;color:#fff;border:1px solid #7192aa;border-radius:10px;padding:13px 18px;font-weight:800}
+#medicalClearAlarm:disabled{opacity:.5}
