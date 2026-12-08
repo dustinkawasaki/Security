@@ -1,3 +1,28 @@
+/* VEXORA Medical – separate, local-only interface */
+.medical-hero{border:1px solid #5b3542;background:linear-gradient(120deg,#301925,#172236);border-radius:15px;padding:18px;margin-bottom:14px}
+.medical-hero h2{margin:0 0 7px;font-size:18px}.medical-hero p{margin:0;color:#e3bac5;font-size:11px;line-height:1.6}
+.medical-status{display:inline-flex;align-items:center;gap:7px;border:1px solid #735064;background:#321d2d;border-radius:20px;padding:7px 10px;font-size:10px;color:#ffdce6;margin-top:12px}
+.medical-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px}
+.medical-card{grid-column:span 6;background:linear-gradient(145deg,#102237,#0b1928);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.medical-card.full{grid-column:1/-1}.medical-card h3{margin:0 0 6px;font-size:13px}
+.medical-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.medical-field{display:grid;gap:6px}.medical-field label{font-size:10px;color:#a9bfd1;font-weight:700}
+.medical-field input{width:100%;min-width:0;background:#071522;border:1px solid #29455d;color:white;border-radius:9px;padding:11px}
+.medical-field small{font-size:9px;color:#819bb0}
+.medical-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.medical-actions .btn{flex:1;min-width:130px}
+.medical-emergency{background:linear-gradient(100deg,#a91432,#650e25)!important;border:1px solid #ff839b!important;color:white!important;font-size:13px!important;padding:14px!important}
+.medical-measure-note{font-size:10px;color:#a7bdcf;line-height:1.6;margin-top:12px}
+.medical-reading-list{display:grid;gap:8px;margin-top:12px}
+.medical-reading{display:flex;justify-content:space-between;gap:10px;padding:10px;border:1px solid #203b54;border-radius:9px;background:#091827;font-size:11px}
+.medical-reading strong{color:#eaf8ff}.medical-reading span{color:#8fa9bd;text-align:right}
+.medical-overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(95,4,22,.98);color:white;text-align:center}
+.medical-overlay.show{display:flex;animation:medicalFlash .8s infinite alternate}
+@keyframes medicalFlash{from{background:rgba(83,4,19,.98)}to{background:rgba(170,8,36,.99)}}
+.medical-alarm-panel{width:min(540px,100%);padding:25px 20px;border:2px solid #ff9aab;border-radius:18px;background:#280a13;box-shadow:0 20px 90px #000b}
+.medical-alarm-panel h2{font-size:clamp(23px,6vw,36px);margin:10px 0}
+.medical-alarm-panel p{font-size:12px;line-height:1.7;color:#ffe1e7}
+@media(max-width:680px){.medical-card{grid-column:1/-1}.medical-readings{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .medical-alert-status{margin-top:10px;padding:12px;border:1px solid #31516b;border-radius:10px;background:#0b1c2b;color:#b9cede;font-size:11px;line-height:1.55}
 .medical-alert-status strong{display:block;letter-spacing:.8px;margin-bottom:5px}
@@ -8,4 +33,3 @@
 @keyframes medicalAlertPulse{from{box-shadow:0 0 0 #ff334400}to{box-shadow:0 0 18px #ff334455}}
 #medicalClearAlarm{background:#1b3449;color:#fff;border:1px solid #7192aa;border-radius:10px;padding:13px 18px;font-weight:800}
 #medicalClearAlarm:disabled{opacity:.5}
-/* Existing styles preserved above in this file. */
