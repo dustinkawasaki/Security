@@ -1,0 +1,46 @@
+#!/usr/sbin/nft -f
+# VEXORA Security Gateway - nftables baseline TEMPLATE
+# DO NOT apply unchanged. Set the real interface names and management subnet first.
+# Default-deny input and forwarding. Outbound is allowed for updates/time sync.
+# This is ONE network-firewall layer, not ten separate firewalls.
+
+flush ruleset
+
+define MGMT_IF = "eth0"
+define CAMERA_IF = "eth1"
+define MGMT_NET = 192.168.10.0/24
+define VEXORA_API_PORT = 8443
+
+table inet vexora_filter {
+  chain input {
+    type filter hook input priority filter; policy drop;
+
+    iifname "lo" accept
+    ct state established,related accept
+    ct state invalid drop
+
+    # Basic diagnostics; restrict further if the deployment does not need them.
+    ip protocol icmp limit rate 5/second accept
+    ip6 nexthdr ipv6-icmp limit rate 5/second accept
+
+    # VEXORA local management API: only from the trusted management network.
+    iifname $MGMT_IF ip saddr $MGMT_NET tcp dport $VEXORA_API_PORT ct state new accept
+
+    # Camera-facing interface is intentionally not allowed to administer the gateway.
+    # Add a narrowly scoped camera-event rule only after its protocol is verified.
+  }
+
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+
+    ct state established,related accept
+    ct state invalid drop
+
+    # No camera-to-home-LAN forwarding by default.
+    # Add only explicit, verified camera/gateway flows after the exact model is known.
+  }
+
+  chain output {
+    type filter hook output priority filter; policy accept;
+  }
+}
