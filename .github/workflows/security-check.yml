@@ -1,0 +1,33 @@
+name: VEXORA Security firewall checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/security-firewall-isolation-2026-12-08
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Security JavaScript syntax
+        run: |
+          node --check app.js
+          node --check camera-engine.js
+          node --check device-crypto.js
+          node --check medical.js
+          node --check medical-devices.js
+          node --check pwa.js
+          node --check security-device-registry.js
+          node --check security-network-policy.js
+          node --check supabase-security.js
+          node --check sw.js
+      - name: Test Security network allowlist
+        run: node --test test/security-network-policy.test.js
