@@ -115,6 +115,66 @@ async function loadDeviceIdentity(){
   status.className='notice';status.textContent='Geräteidentität konnte nicht geladen werden: '+String(error.message||error);
  }
 }
+async function runDeviceKeyAudit(){
+ const output=$('#deviceKeyAudit'),reset=$('#resetDeviceKeys');
+ if(!output||!reset)return;
+ reset.disabled=true;output.className='notice';output.textContent='Schlüssel und Gerätefreigabe werden geprüft …';
+ const results=[];
+ let identity=null, fingerprint='';
+ try{
+  identity=await window.VexoraDeviceCrypto.getExistingIdentity();
+  if(!identity){results.push(['Handy-Schlüssel',false,'Auf diesem Browser ist noch kein privater Geräteschlüssel angelegt.']);}
+  else{
+   if(!identity.privateKey||identity.privateKey.extractable!==false||identity.privateKey.type!=='private')throw new Error('Privater Schlüssel ist nicht wie erwartet geschützt.');
+   const raw=Uint8Array.from(atob(identity.publicKey),c=>c.charCodeAt(0));
+   const digest=await crypto.subtle.digest('SHA-256',raw);
+   fingerprint=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+   if(fingerprint!==identity.fingerprint)throw new Error('Fingerprint passt nicht zum gespeicherten öffentlichen Schlüssel.');
+   results.push(['Handy-Schlüssel',true,'Privater Schlüssel vorhanden, nicht exportierbar; öffentlicher Fingerprint stimmt.']);
+  }
+ }catch(error){results.push(['Handy-Schlüssel',false,String(error.message||error)]);}
+ let user=null,devices=[];
+ try{user=await window.VexoraSupabaseSecurity.getUser();if(user)devices=await window.VexoraSupabaseSecurity.listDevices();}
+ catch(error){results.push(['Supabase-Prüfung',false,String(error.message||error).slice(0,160)]);}
+ let currentRecord=null;
+ if(user&&fingerprint){
+  currentRecord=devices.find(d=>String(d.fingerprint||'').replace(/[^a-f0-9]/gi,'').toLowerCase()===fingerprint);
+  results.push(['Supabase-Gerätefreigabe',!!currentRecord&&currentRecord.status==='active',!currentRecord?'Diese Identität ist nicht im Konto registriert.':currentRecord.status==='active'?'Gerät ist freigegeben.':'Gerät ist noch nicht freigegeben oder wurde widerrufen.']);
+ }else if(!user){results.push(['Supabase-Gerätefreigabe',false,'Nicht angemeldet; Server-Freigabe kann nicht geprüft werden.']);}
+ const otherTrusted=user&&currentRecord?devices.some(d=>d.id!==currentRecord.id&&d.status==='active'):false;
+ if(user&&currentRecord&&currentRecord.status==='active'&&otherTrusted){reset.disabled=false;reset.dataset.recordId=currentRecord.id;reset.dataset.fingerprint=fingerprint;}
+ else{delete reset.dataset.recordId;delete reset.dataset.fingerprint;}
+ const cameraReady=false,gatewayReady=false;
+ results.push(['Kamera-Schlüssel',cameraReady,'Noch nicht gekoppelt; Kamera-Protokoll und eigener Kameraschlüssel sind nicht bestätigt.']);
+ results.push(['Gateway-Schlüssel',gatewayReady,'Gateway ist noch nicht installiert bzw. registriert.']);
+ const passed=results.filter(x=>x[1]).length;
+ output.className='notice '+(passed===results.length?'good':'');
+ output.innerHTML='<strong>'+passed+' von '+results.length+' Prüfungen erfüllt</strong><div style="display:grid;gap:8px;margin-top:10px">'+results.map(x=>'<div><strong style="color:'+(x[1]?'var(--green)':'var(--amber)')+'">'+(x[1]?'✓ ':'! ')+escapeHTML(x[0])+'</strong><div class="small muted">'+escapeHTML(x[2])+'</div></div>').join('')+'</div>';
+}
+async function resetDeviceIdentitySafely(){
+ const button=$('#resetDeviceKeys');
+ const recordId=button.dataset.recordId;
+ if(!recordId){toast('Reset gesperrt: Keine bestätigte Gerätefreigabe oder kein zweites vertrauenswürdiges Gerät.');return;}
+ if(!confirm('Geräteschlüssel wirklich zurücksetzen? Der bisherige Schlüssel wird zuerst im Supabase-Geräteverzeichnis widerrufen. Danach muss dieses Gerät mit einem neuen Schlüssel erneut hinzugefügt und von einem anderen freigegebenen Gerät bestätigt werden.'))return;
+ button.disabled=true;
+ try{
+  const devices=await window.VexoraSupabaseSecurity.listDevices();
+  if(!devices.some(d=>d.id!==recordId&&d.status==='active'))throw new Error('Kein zweites aktives Vertrauensgerät vorhanden. Reset aus Sicherheitsgründen abgebrochen.');
+  const revoked=await window.VexoraSupabaseSecurity.revokeDevice(recordId);
+  if(revoked===false)throw new Error('Server hat den Widerruf nicht bestätigt.');
+  await window.VexoraDeviceCrypto.deleteIdentity();
+  const remaining=await window.VexoraDeviceCrypto.getExistingIdentity();
+  if(remaining)throw new Error('Lokaler Schlüssel konnte nicht vollständig entfernt werden.');
+  currentDeviceIdentity=null;
+  await loadDeviceIdentity();
+  await refreshSecurityAccount();
+  await runDeviceKeyAudit();
+  log('Geräteschlüssel widerrufen','Die bisherige Geräteidentität wurde serverseitig widerrufen und lokal entfernt. Eine neue Kopplung ist erforderlich.','security');
+  toast('Alter Schlüssel widerrufen. Dieses Gerät muss neu hinzugefügt werden.');
+ }catch(error){toast('Schlüssel-Reset abgebrochen: '+String(error.message||error).slice(0,180));await runDeviceKeyAudit();}
+}
+$('#verifyDeviceKeys').onclick=runDeviceKeyAudit;
+$('#resetDeviceKeys').onclick=resetDeviceIdentitySafely;
 async function refreshSecurityAccount(){
  const status=$('#supabaseAuthStatus'),signIn=$('#securitySignIn'),signUp=$('#securitySignUp'),signOut=$('#securitySignOut'),refresh=$('#securityRefreshDevices'),register=$('#securityRegisterDevice'),list=$('#securityDeviceList');
  try{
@@ -184,7 +244,7 @@ $('#createDeviceIdentity').onclick=async()=>{
  finally{button.disabled=false;}
 };
 $('#copyDeviceIdentity').onclick=async()=>{try{const pkg=await window.VexoraDeviceCrypto.exportIdentity();await navigator.clipboard.writeText(JSON.stringify(pkg));toast('Öffentliche Geräteidentität kopiert.');}catch{toast('Kopieren nicht möglich.');}};
-loadDeviceIdentity().then(refreshSecurityAccount);
+loadDeviceIdentity().then(async()=>{await refreshSecurityAccount();await runDeviceKeyAudit();});
 $('#createToken').onclick=createToken;$('#resetToken').onclick=resetToken;$('#clearEvents').onclick=()=>{state.events=[];save();render();toast('Protokoll geleert.')};$('#enableNotifications').onclick=async()=>{if(!('Notification'in window)){toast('Dieser Browser unterstützt keine Benachrichtigungen.');return}const p=await Notification.requestPermission();state.settings.notifications=p==='granted';save();render();toast(p==='granted'?'Benachrichtigungen aktiviert.':'Berechtigung nicht erteilt.')};
 [['saveEvents','saveEvents'],['alarmSound','alarmSound'],['notifyToggle','notifications'],['cameraEnabled','cameraEnabled'],['alarmEnabled','alarmEnabled'],['motionSensorEnabled','motionSensorEnabled'],['voiceAnnouncements','voiceAnnouncements']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{state.settings[key]=e.target.checked;save();if(key==='cameraEnabled')announceSetting(e.target.checked?'Kamera wird eingeschaltet.':'Kamera wird ausgeschaltet.');else if(key==='alarmSound'){announceSetting(e.target.checked?'Ton für Kamera wird aktiviert.':'Ton für Kamera wird deaktiviert.');if(e.target.checked&&activeAlarm)startAlarmTone();else stopAlarmTone();}else if(key==='alarmEnabled'){announceSetting(e.target.checked?'Alarmanlage aktiviert.':'Alarm deaktiviert.');if(!e.target.checked){deactivateAlarm();}else if(activeAlarm){showAlarm((activeAlarm.demo?'DEMO-ALARM · ':'')+activeAlarm.detail);}}else if(key==='motionSensorEnabled')announceSetting(e.target.checked?'Bewegungsmelder aktiviert.':'Bewegungsmelder deaktiviert.');else if(key==='voiceAnnouncements'&&e.target.checked)announceSetting('Sprachansagen aktiviert.')}));
 // VEXORA Security is intentionally isolated: no Discord/Bot network bridge exists.
