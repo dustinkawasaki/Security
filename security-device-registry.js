@@ -29,7 +29,7 @@
     ['wifi_lan', 'WLAN / LAN (lokales Netzwerk)'],
     ['onvif', 'ONVIF (über geprüften lokalen Gateway)'],
     ['rtsp', 'RTSP/RTP (über geprüften lokalen Gateway)'],
-    ['webrtc', 'WebRTC (verschlüsselter Medienkanal)'],
+    ['webrtc', 'WebRTC (Medienkanal; E2EE separat prüfen)'],
     ['https_api', 'Lokale HTTPS-API'],
     ['mqtt', 'MQTT (über lokalen Broker mit TLS)'],
     ['zigbee', 'Zigbee (über kompatible Zentrale)'],
