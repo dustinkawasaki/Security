@@ -126,6 +126,9 @@ async function runDeviceKeyAudit(){
   if(!identity){results.push(['Handy-Schlüssel',false,'Auf diesem Browser ist noch kein privater Geräteschlüssel angelegt.']);}
   else{
    if(!identity.privateKey||identity.privateKey.extractable!==false||identity.privateKey.type!=='private')throw new Error('Privater Schlüssel ist nicht wie erwartet geschützt.');
+   const probe=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+   const proof=await crypto.subtle.deriveBits({name:'ECDH',public:probe.publicKey},identity.privateKey,256);
+   if(proof.byteLength!==32)throw new Error('Privater Schlüssel konnte nicht erfolgreich verwendet werden.');
    const raw=Uint8Array.from(atob(identity.publicKey),c=>c.charCodeAt(0));
    const digest=await crypto.subtle.digest('SHA-256',raw);
    fingerprint=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
