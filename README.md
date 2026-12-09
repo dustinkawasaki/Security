@@ -66,3 +66,18 @@ Das separate Supabase-Projekt `VEXORA-Security` liegt in der EU-Region Frankfurt
 - Verschlüsselte Medien-Chunks sind als Datenbankschema vorbereitet, werden von der App aber noch nicht übertragen oder entschlüsselt.
 
 **Statusgrenze:** Die Supabase-Anmeldung und das öffentliche Geräteverzeichnis sind integriert. Das ist noch keine vollständige Geräte-zu-Geräte-Kopplung und keine Ende-zu-Ende-verschlüsselte Kameraübertragung. Dafür fehlen insbesondere die bestätigte Kamera-/Gateway-Schnittstelle, ein vollständiger Pairing-Ablauf, Richtungs-Schlüssel, Replay-Schutz und Hardwaretests.
+
+
+## Geräte- und Protokolladapter (Vorbereitung)
+
+Die Geräteliste kennt jetzt folgende mögliche Transportfamilien: ONVIF, RTSP/RTP, WebRTC, lokale HTTPS-APIs, MQTT über TLS, Zigbee, Z-Wave, Matter, Bluetooth, Hersteller-Gateways und vorhandene Meldekontakte. Diese Einträge sind zunächst ein Kompatibilitätskatalog und keine aktivierten Treiber.
+
+- ONVIF ist ein standardisiertes Geräte-/Dienstmodell für kompatible IP-Sicherheitsgeräte; die konkreten Profile und Funktionen müssen am Modell geprüft werden.
+- RTSP/RTP ist ein möglicher Medien-Zulieferweg. Browser können RTSP nicht nativ zuverlässig wiedergeben; dafür ist ein lokaler Gateway nötig, der den Stream nur nach erfolgreicher Authentifizierung in einen unterstützten, verschlüsselten Transport überführt.
+- WebRTC ist als Zieltransport für Livebild und Audio vorgesehen. TLS allein ist keine Ende-zu-Ende-Verschlüsselung; die Schlüssel müssen zwischen den autorisierten Endpunkten ausgehandelt und geschützt werden.
+- MQTT über TLS ist für Status- und Ereignisnachrichten vorgesehen, nicht als Ersatz für die eigenständige Alarmfunktion eines Rauchmelders.
+- Zigbee, Z-Wave und Matter benötigen jeweils kompatible Funkhardware bzw. einen passenden Controller/Gateway.
+
+Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarmanlagen automatisch verbinden kann. Unbekannte oder nicht authentifizierte Protokolle bleiben deaktiviert. Für das XIAOVV-R1-EU-Modell sind ONVIF, RTSP, lokale Ereignisse und eine lokale Steuer-API weiterhin unbestätigt; erst das konkrete Gerät und seine Firmware können das klären.
+
+**Sicherheitsregel:** Ein Rauchmelder muss eigenständig und unabhängig von VEXORA alarmieren können. VEXORA darf Ereignisse ergänzen und anzeigen, aber keinen zertifizierten Melder ersetzen oder dessen Alarmfunktion abschalten.
