@@ -42,17 +42,9 @@ Ein Treiber muss die konkrete lokale API des Modells implementieren und darf nur
 - manifest.webmanifest: PWA-Metadaten
 - sw.js: Offline-Cache
 
-## VEXORA Bot – einseitige Discord-Meldungen
-Discord-Ereignismeldungen sind in der Web-App vorübergehend deaktiviert. Der aktuelle Worker verlangt noch einen gemeinsamen HMAC-Schlüssel. Dieser wird aus Sicherheitsgründen nicht mehr im Browser gespeichert oder gesendet. Die Funktion darf erst nach einer serverseitigen Supabase-JWT-Prüfung im Worker wieder aktiviert werden. Erlaubte Ereignisse: `motion`, `camera_offline`, `camera_online`, `battery_low`, `security_update`, `test_alarm`. Es gibt keine API für Bilder, Audio, Livebild oder Kamerasteuerung.
+## VEXORA Bot bleibt getrennt
 
-1. In VEXORA Security unter Einstellungen die Worker-URL `https://vexora-discord.dustinleon11.workers.dev/api/security/event` eintragen.
-2. Einmaligen 64-stelligen Schlüssel erzeugen und sicher kopieren.
-3. Den Schlüssel als Cloudflare Worker-Secret `VEXORA_SECURITY_EVENT_SECRET` setzen.
-4. Im Worker die feste Empfänger-ID `VEXORA_SECURITY_ALERT_USER_ID` setzen und sicherstellen, dass `DISCORD_BOT_TOKEN` eingerichtet ist.
-5. In der App den Test senden.
-
-Es wird kein gemeinsamer HMAC-Schlüssel und kein Supabase-Bearer-Token aus dem Browser gesendet. Der Worker muss vor Reaktivierung ein Supabase-Bearer-Token serverseitig prüfen, den Besitzer begrenzen, Ereignistypen allowlisten, Eingaben begrenzen und Wiederholungen anhand der Ereignis-ID ablehnen. Die Meldung enthält nur Ereignistyp, Kameraname und kurzen Text. Keine URLs, Bilder, Audio-Daten, Kamera-Zugangsdaten oder Steuerbefehle. Die Discord-Verbindung ist ein zusätzlicher externer Meldungskanal; die Kamera-Steuerung bleibt davon getrennt.
-
+VEXORA Security kommuniziert nicht mit VEXORA Bot, Discord oder dem Bot-Worker. Es gibt keine Bot-Webhook-URL, keinen gemeinsamen HMAC-Schlüssel und keine Kamera- oder Alarmweiterleitung an Discord. Sicherheitsereignisse bleiben innerhalb der Security-App und ihres eigenen Supabase-Projekts.
 
 ## Supabase Security-Projekt (aktueller Ausbau)
 
