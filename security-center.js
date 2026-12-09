@@ -26,11 +26,11 @@ function render(){
  const security=document.querySelector('#security .grid');
  if(security&&!document.getElementById('vexoraSecurityCenterCard')){
   const card=document.createElement('section');card.className='card full';card.id='vexoraSecurityCenterCard';
-  card.innerHTML='<div class="sectionhead"><div><div class="eyebrow">TRIPLE-KEY · GATEWAY-ARCHITEKTUR</div><h2>VEXORA Security Center</h2><p class="muted small">Handy, Kamera und separates Sicherheitsgateway erhalten jeweils eigene Geräteidentitäten.</p></div><span class="badge muted">VORBEREITET</span></div><div class="notice">Die zehn Schutzbereiche sind als Architektur vorbereitet. In dieser Browser-Version ist noch keine echte Firewall oder Netzwerküberwachung aktiv. Dafür wird das lokale Gateway benötigt.</div><div class="security-layer-list">'+layers.map((x,i)=>'<div class="security-layer"><strong>'+String(i+1).padStart(2,'0')+' · '+esc(x[0])+'</strong><span>'+esc(x[1])+'</span></div>').join('')+'</div><div class="sectionhead" style="margin-top:18px"><div><h3>Erkannte Sicherheitsereignisse</h3><p class="muted small">Regelbasierte Meldungen, keine KI-Analyse.</p></div></div><div id="securityIncidentList"></div>';
+  card.innerHTML='<div class="sectionhead"><div><div class="eyebrow">TRIPLE-KEY · GATEWAY-ARCHITEKTUR</div><h2>VEXORA Security Center</h2><p class="muted small">Handy, Kamera und separates Sicherheitsgateway erhalten jeweils eigene Geräteidentitäten.</p></div><span class="badge muted">VORBEREITET</span></div><div class="notice">Die zehn Schutzbereiche sind als Architektur vorbereitet. In dieser Browser-Version ist noch keine echte Firewall oder Netzwerküberwachung aktiv. Dafür wird das lokale Gateway benötigt.</div><div class="row" style="margin:10px 0"><button class="btn" type="button" id="enableSecurityNotifications">Inhaber-Benachrichtigungen aktivieren</button></div><div class="security-layer-list">'+layers.map((x,i)=>'<div class="security-layer"><strong>'+String(i+1).padStart(2,'0')+' · '+esc(x[0])+'</strong><span>'+esc(x[1])+'</span></div>').join('')+'</div><div class="sectionhead" style="margin-top:18px"><div><h3>Erkannte Sicherheitsereignisse</h3><p class="muted small">Regelbasierte Meldungen, keine KI-Analyse.</p></div></div><div id="securityIncidentList"></div>';
   security.prepend(card);
  }
  const list=document.getElementById('securityIncidentList');
- if(list)list.innerHTML=state.events.length?state.events.slice(0,12).map(e=>'<div class="security-alert"><strong>⚠ '+esc(e.title)+'</strong><p>'+esc(e.detail)+'<br>'+esc(e.time)+'</p>'+(e.cameraId&&!state.revoked.includes(e.cameraId)?'<button class="btn danger" data-revoke-camera="'+esc(e.cameraId)+'">Kamera-Schlüssel in VEXORA sperren</button>':'')+(e.cameraId&&state.revoked.includes(e.cameraId)?'<span class="small">VEXORA-Sperrvermerk aktiv · Hardware-Widerruf ausstehend</span>':'')+'</div>').join(''):'<div class="empty">Noch keine Sicherheitsereignisse.</div>';
+ if(list)list.innerHTML=state.events.length?state.events.slice(0,12).map(e=>'<div class="security-alert"><strong>⚠ '+esc(e.title)+'</strong><p>'+esc(e.detail)+'<br>'+esc(e.time)+'</p>'+(e.cameraId&&!state.revoked.includes(e.cameraId)?'<button class="btn danger" data-revoke-camera="'+esc(e.cameraId)+'">VEXORA-Sperrvermerk setzen</button>':'')+(e.cameraId&&state.revoked.includes(e.cameraId)?'<span class="small">VEXORA-Sperrvermerk aktiv · Hardware-Widerruf ausstehend</span>':'')+'</div>').join(''):'<div class="empty">Noch keine Sicherheitsereignisse.</div>';
  const feed=document.getElementById('aiSecurityFeed');
  if(feed)feed.innerHTML=state.events.length?state.events.slice(0,10).map(e=>'<div class="event"><div class="eventicon">⚠</div><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail)+'</p></div><span class="eventtime">'+esc(e.time)+'</span></div>').join(''):'<div class="empty">Noch keine Sicherheitsmeldungen.</div>';
 }
@@ -52,7 +52,14 @@ window.VexoraSecurityCenter=Object.freeze({
  getStatus:()=>({aiEngine:'development',networkDetection:'gateway-required',gateway:'not-connected',events:state.events.length,revokedCameraIds:[...state.revoked]}),
  reportGatewayEvent:report
 });
-document.addEventListener('click',event=>{
+document.addEventListener('click',async event=>{
+ const notifyButton=event.target.closest('#enableSecurityNotifications');
+ if(notifyButton){
+  if(!('Notification'in window)){notifyButton.textContent='Browser-Benachrichtigungen nicht unterstützt';return;}
+  try{const permission=await Notification.requestPermission();notifyButton.textContent=permission==='granted'?'Benachrichtigungen aktiviert':'Benachrichtigungen nicht freigegeben';}
+  catch{notifyButton.textContent='Benachrichtigungen nicht verfügbar';}
+  return;
+ }
  const button=event.target.closest('[data-revoke-camera]');if(!button)return;
  const cameraId=button.dataset.revokeCamera;
  if(!cameraId)return;
