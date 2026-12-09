@@ -9,13 +9,13 @@ Status: design baseline only. This document does not claim that end-to-end encry
 3. Private keys remain on the device that owns them. There is no developer, operator, Discord, or server master key.
 4. Camera media is encrypted at the camera or a trusted local gateway before it leaves that trusted boundary. Only authorized clients decrypt it.
 5. Servers may relay ciphertext and limited connection metadata, but must never receive plaintext audio/video or keys.
-6. VEXORA Bot is a separate, one-way notification destination. It receives only allowlisted event labels and minimal text metadata. It must not receive camera media, stream URLs, camera credentials, pairing secrets, or camera-control commands.
+6. VEXORA Security is fully independent from VEXORA Bot. No Discord webhook, Worker endpoint, shared secret, event relay, or control channel is part of this application.
 
 ## Current implementation status
 
 - `camera-engine.js` is an adapter contract. It deliberately refuses to connect unless a verified adapter is registered. No vendor protocol is assumed.
-- `VexoraDiscordEventBridge` currently sends a small allowlist of signed event notifications over HTTPS. The Worker verifies an HMAC request signature and has no camera-control or media API.
-- The current browser app stores its event-bridge HMAC secret in browser local storage. This is a known weakness: a script executing in the app origin or someone with access to the browser profile may be able to use or extract it. It is not a camera private key and should be replaced by server-side user-token verification before production.
+- The Discord event bridge and its UI have been removed. VEXORA Security does not call VEXORA Bot and has no Bot Worker URL or Discord event credentials.
+- The Content Security Policy permits connections only to this origin and the configured Supabase project; Bot Worker origins are not allowed.
 - `device-crypto.js` creates a local non-exportable ECDH P-256 private key in IndexedDB and exposes a public identity package plus SHA-256 fingerprint. It derives an AES-256-GCM key through ECDH + HKDF only when the peer fingerprint is explicitly supplied and matches. This is still only a cryptographic building block.
 - The cryptographic foundation now also exposes directional v2 session keys and a 64-packet anti-replay window for encrypted packets. These primitives are not yet connected to a media transport. There is no complete pairing approval flow, server-enforced revocation in a live camera path, camera-side encryption, or camera integration. Do not describe the product as end-to-end encrypted yet.
 

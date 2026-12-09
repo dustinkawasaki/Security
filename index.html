@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
 <meta name="description" content="VEXORA SECURITY – lokale Kamera- und Alarmzentrale.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.workers.dev https://chrnvowlgjqfwnbzycir.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://chrnvowlgjqfwnbzycir.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="./medical.css">
 <title>VEXORA SECURITY</title>
@@ -80,10 +80,18 @@
 <div class="medical-hero">
  <div class="eyebrow">VEXORA MEDICAL · MEDIZINISCHER BEREICH</div>
  <h2>Medizinische Übersicht</h2>
- <p>Eigener Bereich für manuelle Messwert-Dokumentation, Sprachansagen und den medizinischen Notfallalarm. Noch sind keine medizinischen Sensoren verbunden.</p>
- <div class="medical-status"><span class="dot"></span> DEMO / MANUELLE EINGABE · KEINE SENSORVERBINDUNG</div>
+ <p>Eigener Bereich für kompatible Bluetooth-Messgeräte, automatische Messwertübertragung, Sprachansagen und den medizinischen Notfallalarm.</p>
+ <div class="medical-status"><span class="dot"></span> BLUETOOTH-BEREIT · LIVE-WERTE NUR BEI VERBUNDENEM KOMPATIBLEM GERÄT</div>
 </div>
 <div class="medical-grid">
+ <div class="medical-card full">
+  <h3>Messgeräte verbinden</h3>
+  <p class="muted small">Suche nach Bluetooth-LE-Geräten. VEXORA erkennt unterstützte Standardprofile automatisch: Herzfrequenz, Pulsoximeter (SpO₂/Puls) und Temperatur. Andere Geräte können angezeigt werden, liefern aber erst dann Werte, wenn ihr Übertragungsprotokoll unterstützt wird.</p>
+  <div class="medical-actions"><button class="btn primary" id="medicalConnectDevice" type="button">＋ Bluetooth-Gerät verbinden</button><button class="btn" id="medicalDisconnectDevice" type="button">Gerät trennen</button></div>
+  <div class="notice" id="medicalDeviceStatus" role="status" style="margin-top:12px">Noch kein Messgerät verbunden.</div>
+  <div class="medical-reading-list" id="medicalDeviceList"><div class="empty">Noch kein Gerät verbunden.</div></div>
+  <p class="medical-measure-note">Wichtig: Ein Bluetooth-Gerät muss seine Daten über ein unterstütztes BLE-GATT-Standardprofil senden. Hersteller-Apps mit geschlossenen Protokollen werden nicht automatisch unterstützt. Die Verbindung funktioniert nur, solange diese Seite geöffnet ist; sie ist keine dauerhafte Hintergrundüberwachung.</p>
+ </div>
  <div class="medical-card full">
   <h3>Messwerte eintragen</h3>
   <p class="muted small">Trage Werte nur ein, wenn du sie tatsächlich von einem Messgerät abgelesen hast. Diese Eingaben bleiben vorerst nur in dieser geöffneten Sitzung und werden nicht gespeichert oder an Discord übertragen.</p>
@@ -128,14 +136,14 @@
   <p class="muted small">Der Platz für den medizinischen KI-Chat ist vorbereitet, aber noch nicht mit einem KI-Dienst verbunden. Es werden daher keine KI-Antworten vorgetäuscht. Eine spätere Verbindung muss über einen geschützten Server erfolgen; medizinische Daten werden nicht an VEXORA Bot oder Discord gesendet.</p>
  </div>
  <div class="medical-card full">
-  <h3>Sensoren & Verbindung</h3>
+  <h3>Unterstützte Bluetooth-Profile</h3>
   <div class="medical-reading-list">
-   <div class="medical-reading"><strong>Pulsoximeter</strong><span>Nicht verbunden</span></div>
-   <div class="medical-reading"><strong>Blutdruckmessgerät</strong><span>Nicht verbunden</span></div>
-   <div class="medical-reading"><strong>Blutzuckermessgerät</strong><span>Nicht verbunden</span></div>
-   <div class="medical-reading"><strong>Atem-/Lungenmessung</strong><span>Nicht verbunden</span></div>
+   <div class="medical-reading"><strong>Herzfrequenz (BLE Heart Rate)</strong><span>Unterstützt</span></div>
+   <div class="medical-reading"><strong>Pulsoximeter (BLE Pulse Oximeter)</strong><span>Unterstützt</span></div>
+   <div class="medical-reading"><strong>Temperatur (BLE Health Thermometer)</strong><span>Unterstützt</span></div>
+   <div class="medical-reading"><strong>Blutdruck (BLE Blood Pressure)</strong><span>Unterstützt</span></div>
   </div>
-  <p class="medical-measure-note">Echte Sensorwerte werden erst angezeigt, wenn das jeweilige Gerätemodell und sein Übertragungsprotokoll geprüft und angebunden wurden. Es werden keine Sensorwerte simuliert.</p>
+  <p class="medical-measure-note">Blutzucker, Atemfrequenz und herstellerspezifische Geräteprotokolle sind noch nicht angebunden. Ein Gerät mit eigenem Standard oder geschlossener Hersteller-App benötigt einen zusätzlichen Treiber.</p>
  </div>
 </div>
 </section>
@@ -156,14 +164,6 @@
 <div class="row" style="margin:12px 0"><button class="btn primary" id="runDiagnostics" type="button">System jetzt prüfen</button></div>
 <div id="diagnosticsResults" class="notice" role="status">Noch nicht geprüft. Die Prüfung verändert keine Geräte- oder Kontoeinstellungen.</div>
 </div>
-<div class="card full">
-<h2>Discord-Sicherheitsmeldungen</h2>
-<p class="muted small" style="line-height:1.7">Einweg-Verbindung: VEXORA Security sendet ausschließlich fest definierte Ereignisse an VEXORA Bot. Der Bot erhält weder Kamerabilder noch Ton und kann keine Kamera steuern.</p>
-<div class="field"><label>VEXORA BOT WORKER-ENDPUNKT</label><input id="discordBridgeUrl" maxlength="240" autocomplete="off" readonly value="https://vexora-discord.dustinleon11.workers.dev/api/security/event" placeholder="https://vexora-discord.dustinleon11.workers.dev/api/security/event"></div>
-<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" id="saveDiscordBridge">Verbindung speichern</button><button class="btn" id="testDiscordBridge">Test-DM senden</button></div>
-<div class="notice" id="discordBridgeStatus">Noch nicht eingerichtet. Anmeldung über dein VEXORA-Konto erforderlich.</div>
-<p class="muted small" style="line-height:1.7;margin-top:12px">Der bisherige Worker erwartet noch einen gemeinsamen HMAC-Schlüssel. VEXORA speichert oder sendet diesen Schlüssel nicht mehr. Deshalb bleibt Discord bis zur serverseitigen JWT-Umstellung deaktiviert. Keine Kameraaufnahmen, Audiodaten oder Steuerbefehle werden übertragen.</p>
-</div>
 <div class="card narrow"><h2>Über Vexora Security</h2><p class="muted small" style="line-height:1.7">VEXORA SECURITY<br>Version 1.0 · Lokale Web-App<br><br>Keine externe Analyse. Keine eingebetteten Werbe- oder Tracking-Skripte. Keine Kameraübertragung in dieser Vorschau.</p><button class="btn" id="exportData">Lokale Daten exportieren</button></div>
 <div class="card full"><h2>Wichtiger Datenschutz-Hinweis</h2><p class="muted small" style="line-height:1.7">Die App-Oberfläche wird über den Webserver geladen, auf dem sie veröffentlicht ist. Kamera- und Ereignisdaten werden von dieser Vorschau nicht an diesen Webserver gesendet. Eine vollständig lokale Nutzung ist möglich, wenn die App-Dateien lokal bzw. im lokalen Netzwerk bereitgestellt werden. Für echte Push-Nachrichten bei geschlossener App wäre ein zusätzlicher Zustelldienst nötig; das wäre nicht mehr strikt lokal.</p></div>
 </div></section>
@@ -171,10 +171,12 @@
 </main></div>
 <div class="alarm-overlay" id="securityAlarm" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle"><div class="alarm-panel"><div style="font-size:42px">⚠</div><div style="font-size:11px;letter-spacing:3px;font-weight:900">VEXORA SECURITY · ALARMZENTRALE</div><h2 id="alarmTitle">ALARM AKTIV</h2><p id="alarmDetails">Ein Sicherheitsereignis wurde erkannt.</p><p style="font-size:10px;color:#ffc7d0">Der Alarm bleibt sichtbar und der Signalton wiederholt sich, bis du ihn manuell deaktivierst oder die Alarmanlage in den Einstellungen ausschaltest.</p><div class="alarm-actions"><button id="ackAlarm">ALARM DEAKTIVIEREN</button></div></div></div><div class="medical-overlay" id="medicalAlarmOverlay" role="alertdialog" aria-modal="true" aria-hidden="true" aria-labelledby="medicalAlarmTitle"><div class="medical-alarm-panel"><div style="font-size:42px">⚠</div><div style="font-size:11px;letter-spacing:3px;font-weight:900">VEXORA MEDICAL</div><h2 id="medicalAlarmTitle">KRITISCHER MEDIZINISCHER ALARM</h2><p id="medicalAlarmSpoken">Medizinischer Notfallalarm aktiv.</p><p><strong>Bei einem echten Notfall bitte sofort 112 anrufen.</strong> Dieser App-Alarm kontaktiert keine Rettungsleitstelle.</p><div class="alarm-actions"><button id="medicalStopAlarm" type="button">ALARM DEAKTIVIEREN</button></div></div></div><div class="modalback hidden" id="modal"><div class="modal" id="modalContent"></div></div><div class="toast" id="toast"></div>
 <script src="./device-crypto.js"></script>
+<script src="./security-network-policy.js"></script>
 <script src="./supabase-security.js"></script>
 <script src="./camera-engine.js"></script>
 <script src="./security-device-registry.js"></script>
 <script src="./app.js"></script>
+<script src="./medical-devices.js"></script>
 <script src="./medical.js"></script>
 <script src="./pwa.js"></script>
 </body></html>
