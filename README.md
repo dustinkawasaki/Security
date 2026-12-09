@@ -27,6 +27,22 @@ Die offizielle XIAOVV-FAQ beschreibt für solarbetriebene Kameras einen Low-Powe
 
 Ein rein lokaler Alarm auf einem Android-Handy setzt voraus, dass die Kamera ein lokales Ereignis an einen laufenden Empfänger senden kann. Die Produktangaben belegen diesen LAN-Ereigniskanal nicht. Eine Webseite oder ein Service Worker kann keine dauerhaft laufende Kamera-LAN-Verbindung garantieren. Für geschlossene App-Situationen ist eine native Android-Komponente oder ein lokaler Hub nötig; ein Remote-Push-Dienst wäre nicht rein lokal.
 
+
+## WLAN- und Basisstations-Assistent
+
+Die Kameraseite enthält einen Einrichtungsassistenten für die zwei möglichen XIAOVV-Aufbauarten:
+
+- **Über Basisstation/Gateway:** Station mit Strom versorgen und – sofern das Set diese Anschlüsse hat – per LAN-Kabel mit dem Router verbinden. Danach Station und Kamera ausschließlich über die offizielle XIAOVV-App gemäß Geräteanleitung koppeln.
+- **Direktes WLAN:** Die XIAOVV-Hilfe beschreibt 2,4-GHz-WLAN; 5-GHz-, Gast- und kombinierte 2,4/5-GHz-Netze werden für den dort beschriebenen Ablauf als nicht unterstützt genannt. Die Einrichtung erfolgt in der offiziellen Hersteller-App (QR-, AP- oder Bluetooth-Ablauf je nach Kameraansage).
+
+Der Assistent speichert nur lokale Checklisten-Statuswerte. Er fragt niemals nach dem WLAN-Passwort, ändert keine Router-Einstellungen und behauptet nicht, die Kamera sei mit VEXORA verbunden. Der Browser kann WLAN-Frequenzen nicht zuverlässig auslesen oder das Telefon selbst in ein anderes WLAN umschalten.
+
+**Wichtige Grenze:** Die XIAOVV-Netzwerkeinrichtung und die Integration in VEXORA sind zwei getrennte Schritte. Für das Modell XIAOVV R1-EU ist weiterhin kein verifiziertes lokales RTSP-/ONVIF- oder Ereignisprotokoll nachgewiesen. Daher werden Livebild, Mikrofon, Gegensprechen und echte PIR-Ereignisse nicht als verfügbar angezeigt, bis ein passender lokaler Treiber nachgewiesen und getestet ist.
+
+Herstellerhinweise:
+- https://www.xiaovv.net/en/support-faq/network-settings/network-configuration-issue
+- https://faq.xiaovv.com/guidepro/xiaovv/faq.html?l=en&q=faq_b04
+
 ## Echte Kamera-Funktionen
 Ein Treiber muss die konkrete lokale API des Modells implementieren und darf nur bestätigte Fähigkeiten freigeben. Bis dahin sind Hardware-Steuerungen in der Oberfläche absichtlich gesperrt.
 
