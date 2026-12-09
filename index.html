@@ -25,6 +25,9 @@
 .camera-control.test{border-color:rgba(255,190,70,.55);color:#ffd27a}
 .camera-test-banner{position:absolute;z-index:8;top:50px;left:12px;right:12px;padding:12px;border:1px solid #ffbd55;border-radius:12px;background:rgba(90,35,0,.92);color:#fff;text-align:center;font-weight:800;letter-spacing:.04em;animation:camera-test-pulse 1s ease-in-out 3}
 @keyframes camera-test-pulse{50%{opacity:.55}}
+
+/* VEXORA Security Center */
+.security-layer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.security-layer{border:1px solid #24445c;border-radius:9px;padding:10px;background:#0a1a29}.security-layer strong{display:block;font-size:10px}.security-layer span{display:block;color:#91a7bb;font-size:9px;margin-top:4px}.security-alert{border:1px solid #8a3949;background:#301923;border-radius:11px;padding:12px;margin:9px 0}.security-alert strong{color:#ffb5c0}.security-alert p{font-size:10px;color:#d9b8bf;line-height:1.5}.security-alert button{margin-top:7px}@media(max-width:580px){.security-layer-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -39,6 +42,7 @@
 <button data-view="security"><span class="ico">◇</span><span class="navtext">Sicherheit</span></button>
 <button data-view="medical"><span class="ico">✚</span><span class="navtext">Medical</span></button>
 <button data-view="settings"><span class="ico">⚙</span><span class="navtext">Einstellungen</span></button>
+<button data-view="ai"><span class="ico">✦</span><span class="navtext">KI</span></button>
 </nav>
 <div class="sidebottom"><div class="secureline"><span class="dot"></span> LOKALER MODUS</div><p>Keine Cloud-Anbindung für Kamera- oder Ereignisdaten konfiguriert.</p></div>
 </aside>
@@ -87,6 +91,13 @@
 <div class="card narrow"><h2>Verbindungsregeln</h2><div class="setting"><div><strong>Cloud-Übertragung</strong><p>In dieser App nicht eingerichtet.</p></div><span class="badge muted">AUS</span></div><div class="setting"><div><strong>Lokaler Modus</strong><p>Keine absichtlichen Kamera-Uploads.</p></div><span class="secureline"><span class="dot"></span></span></div><div class="setting"><div><strong>Browser-Benachrichtigungen</strong><p>Nur lokale Browser-Berechtigung.</p></div><button class="btn" id="enableNotifications">Aktivieren</button></div></div>
 <div class="card full"><h2>Was der Code macht – und was nicht</h2><p class="muted small" style="line-height:1.7">Der 64-stellige Code ist ein geheimer Besitznachweis für die spätere Geräte-Kopplung. In dieser Web-Vorschau wird er lokal erzeugt und sein Prüfwert gespeichert. Er kann noch keine XIAOVV-Kamera anmelden oder entsperren: Dafür muss die Kamera bzw. ein lokaler Vermittler das Kopplungsprotokoll unterstützen. Den Code niemals an andere Personen senden.</p></div>
 </div></section>
+<section class="view" id="ai">
+<div class="card full">
+ <div class="sectionhead"><div><div class="eyebrow">VEXORA SECURITY INTELLIGENCE</div><h2>KI-Sicherheitsassistent</h2><p class="muted small">Die KI-Engine ist noch in Entwicklung und noch nicht angebunden.</p></div><span class="badge muted">IN ENTWICKLUNG</span></div>
+ <div class="notice good">Grundlegende Fehler- und Sicherheitsmeldungen sind verfügbar. Ereignisse werden derzeit regelbasiert angezeigt; es findet noch keine KI-Analyse statt.</div>
+ <div id="aiSecurityFeed" class="empty" style="margin-top:14px">Noch keine Sicherheitsmeldungen.</div>
+</div>
+</section>
 <section class="view" id="medical">
 <div class="medical-hero">
  <div class="eyebrow">VEXORA MEDICAL · MEDIZINISCHER BEREICH</div>
@@ -188,6 +199,7 @@
 <script src="./camera-network-setup.js"></script>
 <script src="./security-device-registry.js"></script>
 <script src="./app.js"></script>
+<script src="./security-center.js"></script>
 <script src="./medical-devices.js"></script>
 <script src="./medical.js"></script>
 <script src="./pwa.js"></script>
