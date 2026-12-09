@@ -26,11 +26,16 @@
   ];
   const TRANSPORTS = [
     ['unknown', 'Noch unbekannt'],
-    ['wifi_lan', 'WLAN / LAN'],
+    ['wifi_lan', 'WLAN / LAN (lokales Netzwerk)'],
+    ['onvif', 'ONVIF (über geprüften lokalen Gateway)'],
+    ['rtsp', 'RTSP/RTP (über geprüften lokalen Gateway)'],
+    ['webrtc', 'WebRTC (verschlüsselter Medienkanal)'],
+    ['https_api', 'Lokale HTTPS-API'],
+    ['mqtt', 'MQTT (über lokalen Broker mit TLS)'],
     ['zigbee', 'Zigbee (über kompatible Zentrale)'],
     ['zwave', 'Z-Wave (über kompatible Zentrale)'],
     ['matter', 'Matter (über kompatiblen Controller)'],
-    ['bluetooth', 'Bluetooth'],
+    ['bluetooth', 'Bluetooth (nur mit bekanntem Geräteprotokoll)'],
     ['vendor_hub', 'Hersteller-App / Hersteller-Zentrale'],
     ['wired_contact', 'Vorhandener Meldekontakt (nur durch Fachkraft prüfen)'],
     ['rf_bridge', 'Funkbrücke / Gateway']
@@ -84,7 +89,7 @@
         <p class="muted small">Einheitliche Geräteliste für Rauchmelder, Alarmanlagen und weitere Sensoren</p></div>
         <span class="secureline"><span class="dot"></span> GERÄTEKATALOG</span>
       </div>
-      <div class="notice">Hier kannst du Geräte vormerken. Eine echte Verbindung wird erst aktiviert, wenn Hersteller, Modell und unterstützte Schnittstelle geprüft wurden. VEXORA schaltet keine Alarmanlage automatisch scharf oder unscharf und löst keine Sirene ohne bestätigten, sicheren Treiber aus.</div>
+      <div class="notice">Hier kannst du Geräte vormerken. ONVIF, RTSP, WebRTC, HTTPS-API, MQTT, Zigbee, Z-Wave und Matter sind als Integrationswege katalogisiert – die Auswahl allein stellt noch keine Verbindung her. Eine echte Verbindung wird erst nach Prüfung von Hersteller, Modell, Firmware, Authentifizierung und Verschlüsselung aktiviert. VEXORA schaltet keine Alarmanlage automatisch scharf oder unscharf und löst keine Sirene ohne bestätigten, sicheren Treiber aus.</div>
       <form id="securityDeviceForm">
         <div class="row">
           <div class="field"><label>GERÄTETYP</label><select id="securityDeviceCategory" required>${CATEGORIES.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</select></div>
