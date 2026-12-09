@@ -25,11 +25,16 @@
     } catch { throw new Error('Die Sitzung konnte nicht sicher im Sitzungsspeicher abgelegt werden.'); }
   }
   async function request(path, options = {}, retry = true) {
+    const method = String(options.method || "GET").toUpperCase();
+    if (!window.VexoraSecurityNetworkPolicy?.isAllowedRequest(path, method, CONFIG.url)) {
+      throw new Error("Die Security-Anfrage wurde durch die lokale API-Freigabe blockiert.");
+    }
+    const target = new URL(path, CONFIG.url);
     const headers = new Headers(options.headers || {});
     headers.set('apikey', CONFIG.publishableKey);
     headers.set('Content-Type', 'application/json');
     if (session?.access_token) headers.set('Authorization', 'Bearer ' + session.access_token);
-    const response = await fetch(CONFIG.url + path, {
+    const response = await fetch(target.toString(), {
       ...options, headers, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'
     });
     if (response.status === 401 && retry && session?.refresh_token && !path.includes('/auth/v1/token')) {
