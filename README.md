@@ -89,3 +89,16 @@ Die Geräteliste kennt jetzt folgende mögliche Transportfamilien: ONVIF, RTSP/R
 Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarmanlagen automatisch verbinden kann. Unbekannte oder nicht authentifizierte Protokolle bleiben deaktiviert. Für das XIAOVV-R1-EU-Modell sind ONVIF, RTSP, lokale Ereignisse und eine lokale Steuer-API weiterhin unbestätigt; erst das konkrete Gerät und seine Firmware können das klären.
 
 **Sicherheitsregel:** Ein Rauchmelder muss eigenständig und unabhängig von VEXORA alarmieren können. VEXORA darf Ereignisse ergänzen und anzeigen, aber keinen zertifizierten Melder ersetzen oder dessen Alarmfunktion abschalten.
+
+
+## VEXORA Security Center – Sicherheitsmeldungen und KI-Platzhalter
+
+- Die Navigation enthält jetzt einen eigenen **KI**-Bereich. Solange keine KI-Engine angebunden ist, zeigt er ausdrücklich: „KI ist noch in Entwicklung“; grundlegende, regelbasierte Fehler- und Sicherheitsmeldungen bleiben verfügbar.
+- Der Security-Center-Bereich zeigt zehn geplante Schutzbereiche, einen lokalen Ereignisfeed und eine Möglichkeit, Browser-Benachrichtigungen für den Inhaber freizugeben.
+- Das Modul stellt eine Ereignisschnittstelle `window.VexoraSecurityCenter.reportAuthenticationFailure(...)` bzw. `reportGatewayEvent(...)` für einen späteren authentifizierten Gateway-Empfänger bereit.
+- Bei gemeldeten Authentifizierungsfehlern erscheint eine Sicherheitsmeldung. Bei erteilter Browser-Berechtigung wird zusätzlich eine lokale Browser-Benachrichtigung ausgelöst.
+- Der Inhaber kann einen Kamera-Bezeichner lokal auf eine VEXORA-Sperrliste setzen. Das widerruft in dieser Version **noch keinen echten Kamera-Hardwareschlüssel** und trennt keine bestehende Netzwerkverbindung. Ein tatsächlicher Schlüsselwechsel und eine Netzwerksperre benötigen das lokale Gateway und ein bestätigtes Kamera-Protokoll.
+- Die zehn angezeigten Schutzbereiche sind ein Architekturplan, keine zehn bereits aktiven Firewalls. Es gibt noch keine echte Netzwerk-Intrusion-Detection im Browser.
+- Ein separater Gateway-Computer ist für dieses Projekt die empfohlene Architektur, weil er die Kamera-Verbindung lokal kontrollieren und Firewall-Regeln erzwingen kann. Die V380-PRO-Kamera muss dafür zuerst auf ein dokumentiertes, kompatibles lokales Protokoll geprüft werden.
+
+**Status:** UI und lokaler Ereignis-/Sperrvermerk sind eingebaut. Keine KI-Engine, kein echter Gateway-Dienst, keine aktive Firewall, kein echter Hardware-Schlüsselwiderruf und keine verifizierte Kamera-Angriffserkennung sind derzeit vorhanden.
