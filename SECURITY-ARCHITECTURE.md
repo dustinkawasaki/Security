@@ -84,3 +84,19 @@ These are onboarding/registration paths, not proof of a working camera connectio
 - Discord event requests now use the signed-in Supabase access token over HTTPS; the Worker must verify it with Supabase Auth before accepting the event. The browser must never hold the Discord bot token, service-role key, or a shared bridge HMAC secret.
 - Bridge events are stored with an owner-scoped event ID before Discord delivery. A unique database index rejects replayed event IDs.
 - Device crypto includes a v2 directional session-key derivation path and a replay-window packet API. It is still a primitive only: no production camera stream uses it until a real device/gateway transport, pairing ceremony, and revocation enforcement are implemented and tested.
+
+
+## Protocol adapter catalogue – preparation only
+
+The device registry lists ONVIF, RTSP/RTP, WebRTC, local HTTPS APIs, MQTT over TLS, Zigbee, Z-Wave, Matter, Bluetooth, vendor hubs, and supervised wired-contact integrations as possible transport families. A catalogue entry is not an implemented driver and must never be shown as connected.
+
+- ONVIF: discover and use only documented services/profile features after exact model/firmware verification.
+- RTSP/RTP: treat as an input to a trusted local gateway; do not expose raw RTSP credentials or plaintext streams to the browser. Browser playback requires a separate supported media transport.
+- WebRTC: candidate encrypted media transport, but E2EE requires endpoint key agreement and media encryption that excludes the relay/server from plaintext access.
+- MQTT over TLS: suitable for authenticated status/event messaging; TLS protects a connection but does not, by itself, establish application-level E2EE between owner devices.
+- Zigbee, Z-Wave, and Matter: require compatible radio/controller hardware and a local gateway/controller integration.
+- Local HTTPS API: only allow exact, documented endpoints with device authentication and certificate validation.
+
+Do not enable a driver based on a protocol label alone. Verify the actual firmware, authentication method, encryption, event semantics, and failure behavior. Keep alarm-critical behavior local to certified hardware. VEXORA is supplementary monitoring and must not replace a certified smoke alarm or alarm panel's independent safety behavior.
+
+For XIAOVV R1-EU, no local API, ONVIF profile, RTSP endpoint, or LAN event channel is confirmed by the product information currently in the repository. No vendor-specific adapter is therefore enabled yet.
