@@ -1,21 +1,28 @@
-# VEXORA Security – isolated network boundary
+# VEXORA Security – drei getrennte Schutzebenen
 
-VEXORA Security is an independent application. It does not call VEXORA Bot, Discord, or the Bot Worker.
+VEXORA Security ist eine eigenständige Anwendung. Sie kommuniziert nicht mit VEXORA Bot, Discord oder dessen Cloudflare Worker.
 
-## Browser-side boundary
+## Ebene 1 – Browser-CSP
+- Skripte und Inhalte dürfen nur aus der eigenen App stammen.
+- Netzwerkverbindungen sind auf den eigenen Ursprung und das Security-Supabase-Projekt begrenzt.
+- Der VEXORA-Bot-Worker und andere `workers.dev`-Hosts sind nicht freigegeben.
+- Objekte, fremde Frames und fremde Formularziele sind blockiert.
 
-- The Content Security Policy allows script execution only from this application origin.
-- `connect-src` is limited to this origin and the configured Supabase project.
-- Bot Worker domains (`workers.dev`) are not allowed by the policy.
-- Forms may submit only to this origin; objects and embedded third-party content are blocked.
-- The former Discord event UI, event sender, and Bot Worker endpoint have been removed.
+## Ebene 2 – Security-API-Allowlist
+- Die App erlaubt nur die tatsächlich benötigten Supabase-Auth-Routen, das eigene Geräteverzeichnis und drei festgelegte Geräte-RPCs.
+- Für jede Route sind HTTP-Methode und erforderliche Query-Parameter festgelegt.
+- Andere Tabellen, RPC-Namen und fremde Ursprünge werden bereits vor dem Fetch-Aufruf abgewiesen.
+- Diese Browserprüfung ist zusätzliche Abwehr gegen Programmierfehler, aber keine vertrauenswürdige Sicherheitsgrenze gegen manipulierte Browser oder XSS.
 
-## Important hosting limitation
+## Ebene 3 – Supabase Auth und Row Level Security
+- Supabase Auth stellt die angemeldete Identität bereit.
+- RLS ist auf allen Security-Tabellen aktiviert.
+- Geräte- und Ereigniszeilen sind an `auth.uid()` gebunden; aktive Geräte werden für geschützte Schreibvorgänge zusätzlich geprüft.
+- Der Security-Datenbank-Advisor meldet aktuell keine Security-Lints.
+- Es befindet sich kein Service-Role-Key in der Website.
 
-This repository is a static GitHub Pages application. A browser Content Security Policy is a browser-enforced outbound allowlist; it is not a server-side firewall and cannot filter inbound traffic at GitHub's edge. A real perimeter WAF, volumetric DDoS protection, and server-side request throttling must be configured at the hosting/provider layer. No such provider firewall is claimed as configured by this repository change.
+## Hosting-Grenze
+Die App wird als statische GitHub-Pages-Website ausgeliefert. Deshalb ist die CSP keine serverseitige WAF. Eine echte Provider-WAF und volumetrischer DDoS-Schutz lassen sich nicht für die Standard-`github.io`-Adresse als drei unabhängige Firewalls behaupten. Dafür wäre eine eigene Domain mit vorgeschaltetem Provider-Schutz erforderlich.
 
-Supabase remains a separate backend dependency. Its Auth, Row Level Security, and database policies must remain enabled and independently reviewed. Do not place service-role keys or other server secrets in this static application.
-
-## Separation guarantee
-
-No Security-to-Bot webhook, HMAC secret, Discord recipient setting, event route, or camera-control route is part of this application. Future integrations require a new explicit security review and separate authorization.
+## Trennung
+Es gibt keine Security-to-Bot-Route, keine Bot-URL in der CSP, keinen Discord-Bot-Token und keinen gemeinsamen Ereignis-Bridge-Schlüssel.
