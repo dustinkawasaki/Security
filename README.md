@@ -125,5 +125,5 @@ Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarman
 - `vexora_ai_memory` speichert ausdrücklich beigebrachte Notizen benutzerbezogen in Supabase. RLS beschränkt jeden Datensatz auf den angemeldeten Benutzer. Neue Notizen starten als `draft`; sie werden nicht automatisch als verifiziertes oder gemeinsames Wissen freigegeben.
 - Die lokale Regel-Engine bleibt als Fallback erhalten. Bei fehlender Anmeldung oder nicht verfügbarer Cloud-KI funktionieren nur die bisher eingebauten lokalen Antworten.
 - Cloudflare-Worker-Traces sind aktiviert; Anwendungslogik schreibt keine Prompts in Logs.
-- Das aktuelle Workers-AI-Modell ist `@cf/meta/llama-3.1-8b-instruct`. Das ist ein erster generativer Baustein und keine Gleichwertigkeit mit ChatGPT. Für eine eigenständige, leistungsfähige VEXORA-AI-App sind später weitere Modell-, Retrieval-, Bewertungs-, Tool- und Gedächtnisbausteine nötig.
+- Das aktuelle Workers-AI-Modell ist `@cf/zai-org/glm-4.7-flash`. Das ist ein erster generativer Baustein und keine Gleichwertigkeit mit ChatGPT. Für eine eigenständige, leistungsfähige VEXORA-AI-App sind später weitere Modell-, Retrieval-, Bewertungs-, Tool- und Gedächtnisbausteine nötig.
 - Der Worker kann noch keine Geräte steuern. Kamera- und Sensorintegration bleiben lokal und abhängig von einem verifizierten Gateway/Protokoll.
