@@ -68,15 +68,28 @@
   feed.innerHTML=events.slice(0,10).map(e=>{const a=analyzeEvent(e);return '<div class="event"><div class="eventicon">'+(a.level==='high'?'⚠':'⌁')+'</div><div><strong>'+esc(e.title)+' · '+esc(a.category)+'</strong><p>'+esc(a.explanation)+'<br><span class="muted small">Empfehlung: '+esc(a.action)+'</span></p></div><span class="eventtime">'+esc(e.time||'')+'</span></div>';}).join('');
  }
  function init(){
-  const button=document.getElementById('aiAsk'),input=document.getElementById('aiQuestion'),output=document.getElementById('aiAnswer');
-  if(button&&input&&output){
-   const run=()=>{output.textContent=answer(input.value);input.value='';};
-   button.addEventListener('click',run);
-   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run();}});
-   document.querySelectorAll('[data-ai-command]').forEach(el=>el.addEventListener('click',()=>{input.value=el.dataset.aiCommand;run();}));
-  }
- }
- function answer(question,events=getEvents()){
+  const button=document.getElementById('aiAsk'),input=document.getElementById('aiQuestion'),chat=document.getElementById('aiChat');
+  if(!button||!input||!chat||button.dataset.bound==='true')return;
+  button.dataset.bound='true';
+  const addMessage=(role,text)=>{
+   const bubble=document.createElement('div');bubble.className='ai-message '+role;
+   const name=document.createElement('div');name.className='ai-message-name';name.textContent=role==='user'?'DU':'VEXORA';
+   const body=document.createElement('div');body.textContent=String(text);
+   bubble.append(name,body);chat.appendChild(bubble);chat.scrollTop=chat.scrollHeight;
+  };
+  const resize=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';};
+  const run=()=>{
+   const question=input.value.trim();if(!question)return;
+   addMessage('user',question);input.value='';resize();button.disabled=true;
+   try{const reply=answer(question);addMessage('assistant',reply||'Ich konnte gerade keine Antwort erzeugen. Bitte versuche es noch einmal.');}
+   catch(error){console.error('VEXORA AI request failed:',error);addMessage('assistant','Beim Verarbeiten ist ein Fehler aufgetreten. Bitte lade die Seite neu und versuche es erneut.');}
+   finally{button.disabled=false;input.focus();}
+  };
+  button.addEventListener('click',run);
+  input.addEventListener('input',resize);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run();}});
+  document.querySelectorAll('[data-ai-command]').forEach(el=>el.addEventListener('click',()=>{input.value=el.dataset.aiCommand;run();}));
+ } function answer(question,events=getEvents()){
   if(window.VexoraAIIntegrator?.process)return window.VexoraAIIntegrator.process(question,events,answerCore);
   return answerCore(question,events);
  }
