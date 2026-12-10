@@ -14,7 +14,7 @@
   el.textContent=notes.length?notes.map(n=>n.term+' — '+n.meaning+' (von dir notiert; nicht unabhängig geprüft)').join('\n'):'Noch keine eigenen Lernbegriffe gespeichert.';
  }
  function learn(text){
-  const m=text.match(/^(?:merke dir|lern(?:e)?|speichere(?: dir)?)\s*:?\s*(.{2,100}?)\s*(?:=| bedeutet | heißt | heisst )\s*(.{2,240})$/i);
+  const m=text.match(/^(?:merke dir|lern(?:e)?|speichere(?: dir)?|korrektur)\s*:?\s*(.{2,100}?)\s*(?:=| bedeutet | heißt | heisst )\s*(.{2,240})$/i);
   if(!m)return null;
   const term=clean(m[1]).replace(/[.!?]+$/,'');
   const meaning=clean(m[2]).replace(/[.!?]+$/,'');
@@ -40,7 +40,7 @@
   if(/^(?:zeige|liste) (?:mein )?(?:lernwissen|gelerntes|lernbegriffe)$/.test(n)){
    render();return notes.length?'Dein gespeichertes Lernwissen:\n'+notes.map(x=>'• '+x.term+': '+x.meaning+' (ungeprüfte Nutzernotiz)').join('\n'):'Du hast noch keine Lernbegriffe gespeichert.';
   }
-  if(/^(?:loesche|lösche) (?:mein )?(?:lernwissen|alle lernbegriffe)$/.test(n)){
+  if(/^(?:loesche|lösche|losche) (?:mein )?(?:lernwissen|alle lernbegriffe)$/.test(n)){
    notes=[];save();render();return 'Dein gespeichertes Lernwissen wurde aus diesem Browser gelöscht.';
   }
   const learned=learn(text);if(learned)return learned;
