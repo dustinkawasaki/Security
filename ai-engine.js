@@ -77,12 +77,23 @@
    const body=document.createElement('div');body.textContent=String(text);
    bubble.append(name,body);chat.appendChild(bubble);chat.scrollTop=chat.scrollHeight;
   };
+  const history=[];
   const resize=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';};
-  const run=()=>{
+  const run=async()=>{
    const question=input.value.trim();if(!question)return;
    addMessage('user',question);input.value='';resize();button.disabled=true;
-   try{const reply=answer(question);addMessage('assistant',reply||'Ich konnte gerade keine Antwort erzeugen. Bitte versuche es noch einmal.');}
-   catch(error){console.error('VEXORA AI request failed:',error);addMessage('assistant','Beim Verarbeiten ist ein Fehler aufgetreten. Bitte lade die Seite neu und versuche es erneut.');}
+   history.push({role:'user',content:question});
+   try{
+    let reply=null;
+    if(window.VexoraAICloud?.isConfigured?.()){
+     try{reply=await window.VexoraAICloud.ask(question,history.slice(0,-1));}
+     catch(error){reply=answer(question)+'\n\nCloud-KI gerade nicht erreichbar: '+String(error.message||error);}
+    }
+    if(!reply)reply=answer(question);
+    addMessage('assistant',reply||'Ich konnte gerade keine Antwort erzeugen. Bitte versuche es noch einmal.');
+    history.push({role:'assistant',content:reply||''});
+    if(history.length>16)history.splice(0,history.length-16);
+   }catch(error){console.error('VEXORA AI request failed:',error);addMessage('assistant','Beim Verarbeiten ist ein Fehler aufgetreten. Bitte lade die Seite neu und versuche es erneut.');}
    finally{button.disabled=false;input.focus();}
   };
   button.addEventListener('click',run);
