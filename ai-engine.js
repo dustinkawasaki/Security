@@ -85,9 +85,16 @@
    history.push({role:'user',content:question});
    try{
     let reply=null;
-    if(window.VexoraAICloud?.isConfigured?.()){
+    const explicitLearning=/^(?:merke dir|lern(?:e)?|speichere(?: dir)?|korrektur|was bedeutet|was heißt|was heisst|zeige mein lernwissen|liste mein lernwissen|lösche mein lernwissen)/i.test(question.trim());
+    const gate=window.VexoraTransactionSecurity;
+    const verdict=gate?.inspect?.(question);
+    if(explicitLearning || !verdict?.allowed){
+     reply=answer(question);
+    }else if(window.VexoraAICloud?.isConfigured?.()){
      try{reply=await window.VexoraAICloud.ask(question,history.slice(0,-1));}
      catch(error){reply=answer(question)+'\n\nCloud-KI gerade nicht erreichbar: '+String(error.message||error);}
+    }else{
+     reply=answer(question);
     }
     if(!reply)reply=answer(question);
     addMessage('assistant',reply||'Ich konnte gerade keine Antwort erzeugen. Bitte versuche es noch einmal.');
