@@ -93,8 +93,10 @@
 </div></section>
 <section class="view" id="ai">
 <div class="card full">
- <div class="sectionhead"><div><div class="eyebrow">VEXORA SECURITY INTELLIGENCE</div><h2>KI-Sicherheitsassistent</h2><p class="muted small">Die KI-Engine ist noch in Entwicklung und noch nicht angebunden.</p></div><span class="badge muted">IN ENTWICKLUNG</span></div>
- <div class="notice good">Grundlegende Fehler- und Sicherheitsmeldungen sind verfügbar. Ereignisse werden derzeit regelbasiert angezeigt; es findet noch keine KI-Analyse statt.</div>
+ <div class="sectionhead"><div><div class="eyebrow">VEXORA SECURITY INTELLIGENCE</div><h2>KI-Sicherheitsassistent</h2><p class="muted small">Lokale VEXORA-Analyse-Engine · Entwicklungsstufe 1</p></div><span class="badge muted">LOKAL · BETA</span></div>
+ <div class="notice good">Die erste Engine-Stufe analysiert Sicherheitsereignisse lokal anhand transparenter Regeln. Sie sendet keine Ereignisse an einen externen KI-Dienst und ist noch kein trainiertes Sprachmodell.</div>
+ <div class="card" style="margin-top:14px"><h3>VEXORA fragen</h3><p class="muted small">Stelle eine Frage zu den Sicherheitsmeldungen dieses Geräts.</p><textarea id="aiQuestion" rows="3" maxlength="500" placeholder="z. B. Was ist zuletzt passiert?"></textarea><div class="row" style="margin-top:10px"><button class="btn primary" id="aiAsk" type="button">Lokal analysieren</button></div><div id="aiAnswer" class="notice" role="status" style="margin-top:12px">Die lokale Engine wartet auf eine Frage.</div></div>
+ <div class="sectionhead" style="margin-top:18px"><h3>Analysierte Sicherheitsmeldungen</h3></div>
  <div id="aiSecurityFeed" class="empty" style="margin-top:14px">Noch keine Sicherheitsmeldungen.</div>
 </div>
 </section>
@@ -200,6 +202,7 @@
 <script src="./camera-network-setup.js"></script>
 <script src="./security-device-registry.js"></script>
 <script src="./app.js"></script>
+<script src="./ai-engine.js"></script>
 <script src="./security-center.js"></script>
 <script src="./medical-devices.js"></script>
 <script src="./medical.js"></script>
