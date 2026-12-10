@@ -117,13 +117,22 @@ Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarman
 **Status:** AI-Integrator und Transaction-Security-Prüfung sind in die Script-Reihenfolge eingebunden. Die Laufzeitfunktion muss noch im Browser getestet werden; echte Hardwaresteuerung bleibt deaktiviert.
 
 
-## VEXORA AI Engine – Cloud-Grundlage (10.12.2026)
 
-- Die eigenständige KI-API läuft als Cloudflare Worker `vexora-ai-engine` mit Workers AI. Die App ruft `POST /v1/chat` auf und authentifiziert jede Anfrage über eine gültige Supabase-Auth-Sitzung.
-- Die KI erhält nur die ausdrücklich gesendete Nachricht, bis zu acht Nachrichten aus dem aktuellen Tab, bis zu 20 private KI-Notizen und ausgewählte Security-Ereignismetadaten. Die API nimmt keine Kamera-Videodaten an und speichert keine Chatverläufe.
-- Vor der ersten Cloud-Anfrage fragt die App nach einer gesonderten Zustimmung. Diese Zustimmung kann im Browser widerrufen werden, indem die Cloud-KI-Zustimmung zurückgesetzt wird.
-- `vexora_ai_memory` speichert ausdrücklich beigebrachte Notizen benutzerbezogen in Supabase. RLS beschränkt jeden Datensatz auf den angemeldeten Benutzer. Neue Notizen starten als `draft`; sie werden nicht automatisch als verifiziertes oder gemeinsames Wissen freigegeben.
-- Die lokale Regel-Engine bleibt als Fallback erhalten. Bei fehlender Anmeldung oder nicht verfügbarer Cloud-KI funktionieren nur die bisher eingebauten lokalen Antworten.
-- Cloudflare-Worker-Traces sind aktiviert; Anwendungslogik schreibt keine Prompts in Logs.
-- Das aktuelle Workers-AI-Modell ist `@cf/zai-org/glm-4.7-flash`. Das ist ein erster generativer Baustein und keine Gleichwertigkeit mit ChatGPT. Für eine eigenständige, leistungsfähige VEXORA-AI-App sind später weitere Modell-, Retrieval-, Bewertungs-, Tool- und Gedächtnisbausteine nötig.
-- Der Worker kann noch keine Geräte steuern. Kamera- und Sensorintegration bleiben lokal und abhängig von einem verifizierten Gateway/Protokoll.
+## VEXORA AI – eigene Engine und Hosting-Architektur
+
+**Grundsatz:** Das Sprachmodell soll auf einem von VEXORA kontrollierten eigenen oder gemieteten Server laufen. Cloudflare soll nicht das KI-Modell ausführen und keine Workers-AI-Inferenz bereitstellen. Cloudflare ist ausschließlich als Schutzschicht (DNS/Proxy, TLS, WAF und DDoS-Schutz) vorgesehen. Supabase bleibt für Authentifizierung und benutzerbezogene private Notizen zuständig.
+
+### Aktueller Stand
+- Der zuvor bereitgestellte Cloudflare-Workers-AI-Worker `vexora-ai-engine` wurde entfernt.
+- Die Security-Weboberfläche ruft diesen Worker nicht mehr auf.
+- Die lokale, regelbasierte KI bleibt als Chat-Fallback aktiv.
+- Die Supabase-Tabelle `vexora_ai_memory` und ihre benutzerbezogenen RLS-Regeln bleiben erhalten.
+- Ein eigener Modellserver ist noch nicht eingerichtet. Die KI gibt deshalb derzeit keine freien generativen Antworten wie ChatGPT.
+- Noch kein öffentlicher KI-Endpunkt, keine GPU-Instanz und kein Cloudflare-Proxy zum Modellserver sind konfiguriert.
+
+### Zielarchitektur
+Browser/App → Cloudflare Proxy/WAF → eigener VEXORA-API-Server → selbst gehostetes Sprachmodell.
+Supabase wird separat für Anmeldung und private Erinnerungen verwendet. Service-Role-Schlüssel und Modell-Geheimnisse dürfen nie im Browsercode liegen.
+
+### Noch notwendige Entscheidung
+Für die konkrete Modellbereitstellung muss festgelegt werden, ob ein eigener PC/Server oder ein gemieteter GPU-Server genutzt wird. Erst danach können Modellruntime, API, TLS-Origin, Firewall, Rate-Limits, Backups und Monitoring korrekt eingerichtet werden. Keine Modell- oder Hosting-Kosten ohne Freigabe auslösen.
