@@ -10,6 +10,7 @@
     "/rest/v1/rpc/security_register_device": ["POST"],
     "/rest/v1/rpc/security_approve_device": ["POST"],
     "/rest/v1/rpc/security_revoke_device": ["POST"],
+    "/rest/v1/vexora_ai_memory": ["GET", "POST", "DELETE"],
   });
 
   function isAllowedRequest(path, method, baseUrl) {
@@ -23,6 +24,16 @@
       if (target.pathname === "/auth/v1/token") {
         return target.searchParams.size === 1 &&
           ["password", "refresh_token"].includes(target.searchParams.get("grant_type"));
+      }
+      if (target.pathname === "/rest/v1/vexora_ai_memory") {
+        if (verb === "GET") return target.searchParams.size === 3 &&
+          target.searchParams.get("select") === "id,memory_type,content,source,review_status,created_at" &&
+          target.searchParams.get("order") === "created_at.desc" &&
+          target.searchParams.get("limit") === "20";
+        if (verb === "POST") return target.searchParams.size === 0;
+        if (verb === "DELETE") return target.searchParams.size === 1 &&
+          /^eq\\.[0-9a-f-]{36}$/i.test(target.searchParams.get("id") || "");
+        return false;
       }
       if (target.pathname === "/rest/v1/security_devices") {
         return target.searchParams.size === 2 &&
