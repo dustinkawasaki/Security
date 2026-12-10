@@ -32,7 +32,8 @@ function render(){
  const list=document.getElementById('securityIncidentList');
  if(list)list.innerHTML=state.events.length?state.events.slice(0,12).map(e=>'<div class="security-alert"><strong>⚠ '+esc(e.title)+'</strong><p>'+esc(e.detail)+'<br>'+esc(e.time)+'</p>'+(e.cameraId&&!state.revoked.includes(e.cameraId)?'<button class="btn danger" data-revoke-camera="'+esc(e.cameraId)+'">VEXORA-Sperrvermerk setzen</button>':'')+(e.cameraId&&state.revoked.includes(e.cameraId)?'<span class="small">VEXORA-Sperrvermerk aktiv · Hardware-Widerruf ausstehend</span>':'')+'</div>').join(''):'<div class="empty">Noch keine Sicherheitsereignisse.</div>';
  const feed=document.getElementById('aiSecurityFeed');
- if(feed)feed.innerHTML=state.events.length?state.events.slice(0,10).map(e=>'<div class="event"><div class="eventicon">⚠</div><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail)+'</p></div><span class="eventtime">'+esc(e.time)+'</span></div>').join(''):'<div class="empty">Noch keine Sicherheitsmeldungen.</div>';
+ if(window.VexoraAIEngine?.renderFeed)window.VexoraAIEngine.renderFeed(state.events);
+ else if(feed)feed.innerHTML=state.events.length?state.events.slice(0,10).map(e=>'<div class="event"><div class="eventicon">⚠</div><div><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail)+'</p></div><span class="eventtime">'+esc(e.time)+'</span></div>').join(''):'<div class="empty">Noch keine Sicherheitsmeldungen.</div>';
 }
 function notifyOwner(title,body){
  try{if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body,tag:'vexora-security-incident'})}catch{}
@@ -49,7 +50,8 @@ function report(event){
 }
 window.VexoraSecurityCenter=Object.freeze({
  reportAuthenticationFailure:report,
- getStatus:()=>({aiEngine:'development',networkDetection:'gateway-required',gateway:'not-connected',events:state.events.length,revokedCameraIds:[...state.revoked]}),
+ getEvents:()=>state.events.map(e=>({...e})),
+ getStatus:()=>({aiEngine:window.VexoraAIEngine?'local-rules-stage-1':'development',networkDetection:'gateway-required',gateway:'not-connected',events:state.events.length,revokedCameraIds:[...state.revoked]}),
  reportGatewayEvent:report
 });
 document.addEventListener('click',async event=>{
