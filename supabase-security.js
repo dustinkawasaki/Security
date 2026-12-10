@@ -104,7 +104,7 @@
   function getAccessToken() { return session?.access_token || null; }
   async function listAIMemory() {
     if (!session?.access_token) return [];
-    const rows = await request('/rest/v1/vexora_ai_memory?select=id,memory_type,content,source,review_status,created_at&order=created_at.desc&limit=20', { method: 'GET' });
+    const rows = await request('/rest/v1/vexora_ai_memory?select=id,memory_type,content,source,review_status,created_at&order=created_at.desc&limit=100', { method: 'GET' });
     return Array.isArray(rows) ? rows : [];
   }
   async function saveAIMemory(content, memoryType = 'note') {
