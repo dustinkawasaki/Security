@@ -1,6 +1,6 @@
 # VEXORA Security Gateway – Firewall baseline
 
-This folder contains a **defensive nftables policy template**, not an installed or running firewall.
+This folder contains a **defensive nftables policy template and guarded setup helper**, not an installed or running firewall.
 
 ## Recommended architecture
 
@@ -52,3 +52,10 @@ These are complementary controls, **not ten firewalls**. Some require the future
 - Camera and gateway device identities: not yet enrolled.
 - V380 camera driver: not yet verified.
 - Automated network intrusion detection: not active until a gateway agent is deployed.
+
+
+## Guarded local activation helper
+
+`setup-firewall.sh` refuses to run unless you explicitly provide the real management interface, camera interface, and management subnet. It requires local-console confirmation, checks that the interfaces exist, backs up the current nftables rules, validates the candidate rules with `nft -c`, and replaces only the VEXORA table. It does not flush the entire host firewall.
+
+This helper is still not run by GitHub or by the web app. It must be reviewed and run on the dedicated gateway itself, with an adult/network administrator present. Do not run it on the home router or a computer you need for remote access.
