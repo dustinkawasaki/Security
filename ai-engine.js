@@ -23,7 +23,7 @@
  function helpAnswer(){
   return 'Diese Befehle verstehe ich bereits:\n• „Hilfe“ oder „Was kannst du?“\n• „Zeige den Sicherheitsstatus“\n• „Zeige Sicherheitsmeldungen“\n• „Gibt es Warnungen?“\n• „Was ist zuletzt passiert?“\n• „Wie viele Meldungen gibt es?“\n• „Was ist mit dem Gateway?“\n• „Was kannst du schon?“\n\nIch kann derzeit noch keine echte Kamera oder Firewall schalten.';
  }
- function answer(question,events=getEvents()){
+ function answerCore(question,events=getEvents()){
   const q=normalize(question);
   if(!q)return 'Schreib bitte einen Befehl oder eine Frage. '+DEV_NOTE;
   let reply='';
@@ -75,6 +75,10 @@
    input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run();}});
    document.querySelectorAll('[data-ai-command]').forEach(el=>el.addEventListener('click',()=>{input.value=el.dataset.aiCommand;run();}));
   }
+ }
+ function answer(question,events=getEvents()){
+  if(window.VexoraAIIntegrator?.process)return window.VexoraAIIntegrator.process(question,events,answerCore);
+  return answerCore(question,events);
  }
  window.VexoraAIEngine=Object.freeze({analyzeEvent,answer,renderFeed,getStatus:statusAnswer,help:helpAnswer});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
