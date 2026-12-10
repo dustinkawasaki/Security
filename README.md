@@ -120,7 +120,7 @@ Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarman
 
 ## VEXORA AI – eigene Engine und Hosting-Architektur
 
-**Grundsatz:** Das Sprachmodell soll auf einem von VEXORA kontrollierten eigenen oder gemieteten Server laufen. Cloudflare soll nicht das KI-Modell ausführen und keine Workers-AI-Inferenz bereitstellen. Cloudflare ist ausschließlich als Schutzschicht (DNS/Proxy, TLS, WAF und DDoS-Schutz) vorgesehen. Supabase bleibt für Authentifizierung und benutzerbezogene private Notizen zuständig.
+**Grundsatz:** Das Sprachmodell soll auf dem eigenen PC des Betreibers laufen. Es soll weder auf Cloudflare noch auf einem gemieteten KI-Server ausgeführt werden. Cloudflare ist – falls später für den sicheren Fernzugriff benötigt – ausschließlich als Schutzschicht (DNS/Proxy, TLS, WAF und DDoS-Schutz) vorgesehen. Supabase bleibt vorerst für Authentifizierung und benutzerbezogene private Notizen zuständig; die lokale KI-Engine benötigt Supabase nicht für ihre Antwortlogik.
 
 ### Aktueller Stand
 - Der zuvor bereitgestellte Cloudflare-Workers-AI-Worker `vexora-ai-engine` wurde entfernt.
@@ -135,4 +135,4 @@ Browser/App → Cloudflare Proxy/WAF → eigener VEXORA-API-Server → selbst ge
 Supabase wird separat für Anmeldung und private Erinnerungen verwendet. Service-Role-Schlüssel und Modell-Geheimnisse dürfen nie im Browsercode liegen.
 
 ### Noch notwendige Entscheidung
-Für die konkrete Modellbereitstellung muss festgelegt werden, ob ein eigener PC/Server oder ein gemieteter GPU-Server genutzt wird. Erst danach können Modellruntime, API, TLS-Origin, Firewall, Rate-Limits, Backups und Monitoring korrekt eingerichtet werden. Keine Modell- oder Hosting-Kosten ohne Freigabe auslösen.
+Festgelegt ist: Das Modell soll auf dem eigenen PC laufen. Als Nächstes müssen Betriebssystem, verfügbare Hardware (insbesondere RAM und GPU-Speicher) und das passende lokale Modell geprüft werden. Erst danach können Modellruntime und lokale API eingerichtet werden. Es werden keine Mietserver- oder Hosting-Kosten ausgelöst.
