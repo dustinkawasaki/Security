@@ -86,7 +86,7 @@ Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarman
 
 ## VEXORA Security Center – Sicherheitsmeldungen und KI-Platzhalter
 
-- Die Navigation enthält einen eigenen **KI**-Bereich. `ai-engine.js` enthält jetzt Entwicklungsstufe 1: eine lokale, transparente Regel-Engine zur Einordnung von Sicherheitsereignissen und zur Beantwortung einfacher Fragen zum Ereignisprotokoll. Sie ist kein trainiertes Sprachmodell und sendet keine Ereignisdaten an einen externen KI-Dienst.
+- Die Navigation enthält einen eigenen **KI**-Bereich. `ai-engine.js` enthält jetzt Entwicklungsstufe 2: eine lokale, transparente Regel-Engine mit grundlegender deutscher Befehls- und Frageerkennung (Hilfe, Sicherheitsstatus, Warnungen, Meldungsanzahl, letzte Meldung, Gateway-/Kamerastatus und Funktionsübersicht). Unbekannte Befehle erhalten eine verständliche Rückmeldung mit Entwicklungshinweis. Sie ist kein trainiertes Sprachmodell und sendet keine Ereignisdaten an einen externen KI-Dienst.
 - Der Security-Center-Bereich zeigt zehn geplante Schutzbereiche, einen lokalen Ereignisfeed und eine Möglichkeit, Browser-Benachrichtigungen für den Inhaber freizugeben.
 - Das Modul stellt eine Ereignisschnittstelle `window.VexoraSecurityCenter.reportAuthenticationFailure(...)` bzw. `reportGatewayEvent(...)` für einen späteren authentifizierten Gateway-Empfänger bereit.
 - Bei gemeldeten Authentifizierungsfehlern erscheint eine Sicherheitsmeldung. Bei erteilter Browser-Berechtigung wird zusätzlich eine lokale Browser-Benachrichtigung ausgelöst.
