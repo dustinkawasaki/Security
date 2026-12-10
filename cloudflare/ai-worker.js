@@ -1,6 +1,6 @@
 const ALLOWED_ORIGIN = "https://dustinkawasaki.github.io";
 const MAX_BODY_BYTES = 24000;
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/zai-org/glm-4.7-flash";
 
 function json(data, status = 200, origin = ALLOWED_ORIGIN) {
   return new Response(JSON.stringify(data), { status, headers: {
@@ -64,7 +64,7 @@ export default {
     ].join("\n\n");
     try {
       const result = await env.AI.run(MODEL, { messages: [{ role: "system", content: system }, ...history, { role: "user", content: question }], max_tokens: 700, temperature: 0.35 });
-      const answer = cleanText(result?.response || result?.result?.response || "", 6000);
+      const answer = cleanText(result?.choices?.[0]?.message?.content || result?.response || result?.result?.response || "", 6000);
       if (!answer) return json({ error: "Das KI-Modell hat gerade keine lesbare Antwort geliefert." }, 502, corsOrigin);
       return json({ answer, model: MODEL, stored: false, videoAccepted: false }, 200, corsOrigin);
     } catch {
