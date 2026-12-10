@@ -18,7 +18,8 @@
   if(!token)throw new Error('Bitte melde dich zuerst mit deinem VEXORA-Konto an, um die Cloud-KI zu verwenden.');
   let memories=[];
   try{memories=await auth.listAIMemory()}catch{}
-  const events=window.VexoraSecurityCenter?.getEvents?.()||[];
+  const wantsSecurityContext=/status|sicherheits|alarm|kamera|gateway|warnung|ereignis|meldung|netzwerk|angriff/i.test(question);
+  const events=wantsSecurityContext?(window.VexoraSecurityCenter?.getEvents?.()||[]):[];
   const response=await fetch(ENDPOINT,{
    method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+token},
    body:JSON.stringify({question,history:history.slice(-8),memories:memories.slice(0,20),events:events.slice(0,12)}),
