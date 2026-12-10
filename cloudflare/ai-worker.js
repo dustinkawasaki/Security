@@ -67,7 +67,7 @@ export default {
       events.length ? "Ausgewählte Security-Ereignisse:\n" + events.map(x => "- " + [x.title, x.detail, x.time, x.type].filter(Boolean).join(" | ")).join("\n") : "Keine Security-Ereignisse mitgesendet."
     ].join("\n\n");
     try {
-      const result = await env.AI.run(MODEL, { messages: [{ role: "system", content: system }, ...history, { role: "user", content: question }], max_tokens: 700, temperature: 0.35 });
+      const result = await env.AI.run(MODEL, { messages: [{ role: "system", content: system }, ...history, { role: "user", content: question }], max_completion_tokens: 700, temperature: 0.35 });
       const answer = cleanText(result?.choices?.[0]?.message?.content || result?.response || result?.result?.response || "", 6000);
       if (!answer) return json({ error: "Das KI-Modell hat gerade keine lesbare Antwort geliefert." }, 502, corsOrigin);
       return json({ answer, model: MODEL, stored: false, videoAccepted: false }, 200, corsOrigin);
