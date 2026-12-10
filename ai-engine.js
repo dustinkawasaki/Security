@@ -1,38 +1,67 @@
-/* VEXORA Security – local analysis engine, stage 1.
-   Transparent deterministic rules; not a trained or generative AI model.
-   All analysis stays in this browser. No event text is transmitted. */
+/* VEXORA Security – local command assistant, development stage 2.
+   Deterministic German command matching. No generative model and no network calls. */
 (() => {
  'use strict';
  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const DEV_NOTE='Hinweis: VEXORA KI befindet sich noch in Entwicklung. Die Antwort basiert auf den aktuell eingebauten Funktionen.';
+ function normalize(value){return String(value||'').toLocaleLowerCase('de-DE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,;:]/g,' ').replace(/\s+/g,' ').trim();}
  function analyzeEvent(event) {
-  const text = (String(event?.title||'')+' '+String(event?.detail||'')).toLowerCase();
-  let category='Allgemeines Ereignis', level='info', explanation='Keine bekannte Sicherheitsregel hat dieses Ereignis genauer zugeordnet.', action='Ereignis im Protokoll prüfen.';
-  if(/auth|anmeld|login|fingerprint|token|schlüssel|key|zugriff/.test(text)){category='Authentifizierung';level='warning';explanation='Das Ereignis betrifft Identität, Anmeldung oder Schlüsselprüfung.';action='Gerätefreigabe und Kontoaktivität kontrollieren.';}
-  if(/fehlgeschlag|abgelehnt|ungültig|unbekannt|verdächtig|replay|wiederhol/.test(text)){category='Möglicher Zugriffsversuch';level='high';explanation='Das Ereignis enthält Hinweise auf eine fehlgeschlagene oder unerwartete Zugriffsprüfung.';action='Quelle prüfen; unbekannte Geräte nicht freigeben.';}
+  const text=(String(event?.title||'')+' '+String(event?.detail||'')).toLowerCase();
+  let category='Allgemeines Ereignis',level='info',explanation='Keine bekannte Sicherheitsregel hat dieses Ereignis genauer zugeordnet.',action='Ereignis im Protokoll prüfen.';
+  if(/auth|anmeld|login|fingerprint|token|schlussel|key|zugriff/.test(text)){category='Authentifizierung';level='warning';explanation='Das Ereignis betrifft Identität, Anmeldung oder Schlüsselprüfung.';action='Gerätefreigabe und Kontoaktivität kontrollieren.';}
+  if(/fehlgeschlag|abgelehnt|ungultig|unbekannt|verdachtig|replay|wiederhol/.test(text)){category='Möglicher Zugriffsversuch';level='high';explanation='Das Ereignis enthält Hinweise auf eine fehlgeschlagene oder unerwartete Zugriffsprüfung.';action='Quelle prüfen; unbekannte Geräte nicht freigeben.';}
   if(/gateway|firewall|netzwerk|kamera/.test(text)){category='Gateway / Kamera';if(level==='info')level='warning';explanation='Das Ereignis betrifft die lokale Netzwerkintegration oder ein Kameragerät.';action='Gateway-Verbindung und Geräteprotokoll prüfen.';}
   return {category,level,explanation,action,source:'Lokale VEXORA-Regeln'};
  }
- function answer(question, events=[]) {
-  const q=String(question||'').trim().toLowerCase();
-  if(!q)return 'Bitte gib eine Frage ein.';
-  if(!events.length)return 'Es liegen noch keine Sicherheitsereignisse vor. Die Engine kann deshalb noch keine Ereignisse zusammenfassen.';
-  const analyzed=events.map(e=>({event:e,analysis:analyzeEvent(e)}));
-  if(/zuletzt|letzte|neueste|passiert|ereignis|meldung/.test(q)){
-   const latest=analyzed[0];
-   return 'Neueste Meldung: '+(latest.event.title||'Ereignis')+'. Einordnung: '+latest.analysis.category+'. '+latest.analysis.explanation+' Empfehlung: '+latest.analysis.action;
-  }
-  if(/kritisch|hoch|gefährlich|alarm|verdächtig|angriff/.test(q)){
-   const high=analyzed.filter(x=>x.analysis.level==='high'||x.analysis.level==='warning');
-   if(!high.length)return 'In den gespeicherten Meldungen wurde nach den derzeit eingebauten Regeln kein Ereignis mit Warnstufe gefunden. Das ist keine Garantie, dass kein Angriff stattfindet.';
-   return high.length+' Meldung(en) benötigen eine Prüfung. Neueste: '+high[0].event.title+'. '+high[0].analysis.explanation+' Empfehlung: '+high[0].analysis.action;
-  }
-  if(/zusammenfass|übersicht|status/.test(q)){
-   const counts={high:0,warning:0,info:0};analyzed.forEach(x=>counts[x.analysis.level]++);
-   return 'Lokale Übersicht: '+events.length+' Ereignis(se), davon '+counts.high+' hohe Einstufung(en), '+counts.warning+' Warnung(en) und '+counts.info+' Information(en). Die Einstufung basiert auf festen Regeln, nicht auf einem trainierten Modell.';
-  }
-  return 'Ich kann aktuell Ereignisse zusammenfassen und Hinweise zu Anmeldung, Schlüsseln, Gateway und Kamera geben. Probiere: „Was ist zuletzt passiert?“ oder „Gibt es Warnungen?“';
+ function getEvents(){try{return window.VexoraSecurityCenter?.getEvents?.()||[]}catch{return[]}}
+ function getStatus(){try{return window.VexoraSecurityCenter?.getStatus?.()||{gateway:'not-connected',networkDetection:'gateway-required'}}catch{return{gateway:'not-connected',networkDetection:'gateway-required'}}}
+ function statusAnswer(events){
+  const s=getStatus(),counts={high:0,warning:0,info:0};events.forEach(e=>counts[analyzeEvent(e).level]++);
+  const gateway=s.gateway==='connected'?'verbunden':'noch nicht verbunden';
+  return 'VEXORA-Status: '+events.length+' gespeicherte Sicherheitsmeldung(en). Davon '+counts.high+' hohe Einstufung(en), '+counts.warning+' Warnung(en) und '+counts.info+' Information(en). Gateway: '+gateway+'. Netzwerküberwachung: '+(s.networkDetection==='active'?'aktiv':'noch nicht aktiv, Gateway erforderlich')+'.';
  }
- function renderFeed(events=[]) {
+ function helpAnswer(){
+  return 'Diese Befehle verstehe ich bereits:\n• „Hilfe“ oder „Was kannst du?“\n• „Zeige den Sicherheitsstatus“\n• „Zeige Sicherheitsmeldungen“\n• „Gibt es Warnungen?“\n• „Was ist zuletzt passiert?“\n• „Wie viele Meldungen gibt es?“\n• „Was ist mit dem Gateway?“\n• „Was kannst du schon?“\n\nIch kann derzeit noch keine echte Kamera oder Firewall schalten.';
+ }
+ function answer(question,events=getEvents()){
+  const q=normalize(question);
+  if(!q)return 'Schreib bitte einen Befehl oder eine Frage. '+DEV_NOTE;
+  let reply='';
+  if(/^(hallo|hi|hey|guten morgen|guten tag|guten abend)$/.test(q))reply='Hallo! Ich bin der VEXORA-Sicherheitsassistent. Du kannst „Hilfe“ schreiben, um meine Befehle zu sehen.';
+  else if(/hilfe|was kannst du|welche befehle|befehle anzeigen|kommandos/.test(q))reply=helpAnswer();
+  else if(/was kannst du schon|funktionen|deine funktionen|faehigkeiten/.test(q))reply='Ich kann bereits einfache deutsche Befehle erkennen, den lokalen Sicherheitsstatus zusammenfassen, gespeicherte Meldungen zählen, Warnungen einordnen und die letzte Meldung erklären. Ich kann noch keine Geräte oder Netzwerke direkt steuern.';
+  else if(/status|systemstatus|system ubersicht|sicherheitsubersicht/.test(q))reply=statusAnswer(events);
+  else if(/gateway|wlan|firewall|netzwerk/.test(q)){
+   const s=getStatus();
+   if(/aktivieren|einschalten|starten|anschalten/.test(q))reply='Das Gateway bzw. die Firewall kann ich aus diesem Browser noch nicht aktivieren. Der Gateway-Setup-Helfer ist vorbereitet, muss aber auf einem passend eingerichteten Linux-Gateway geprüft und vor Ort ausgeführt werden.';
+   else reply='Gateway-Status: '+(s.gateway==='connected'?'verbunden':'noch nicht verbunden')+'. Die Netzwerküberwachung ist '+(s.networkDetection==='active'?'aktiv':'noch nicht aktiv; dafür wird das Gateway benötigt')+'.';
+  }
+  else if(/kamera|kameras/.test(q)){
+   if(/einschalten|ausschalten|aktivieren|deaktivieren|bild|live|stream/.test(q))reply='Die direkte Kamerasteuerung und Livebild-Anbindung sind noch nicht verfügbar. Dafür muss zuerst das genaue Kameramodell und ein unterstütztes lokales Protokoll bestätigt werden.';
+   else reply='Die Kamera-Anbindung ist noch nicht fertig gekoppelt. Ich kann aktuell noch keine Livebilder oder Kamerazustände abrufen.';
+  }
+  else if(/alarm|sirene/.test(q)){
+   reply='Ich kann den Alarmstatus derzeit nicht von einer echten Kamera oder Sirene abfragen und keinen Hardware-Alarm auslösen. Die Alarmsteuerung benötigt noch eine bestätigte Geräteverbindung.';
+  }
+  else if(/wie viele|anzahl|zaehl|zähl|meldungen|ereignisse|protokoll/.test(q)){
+   const counts={high:0,warning:0,info:0};events.forEach(e=>counts[analyzeEvent(e).level]++);
+   reply='Im lokalen Protokoll stehen '+events.length+' Meldung(en): '+counts.high+' hohe Einstufung(en), '+counts.warning+' Warnung(en) und '+counts.info+' Information(en)+'.';
+   reply=reply.replace(' Information(en)+.',' Information(en).');
+  }
+  else if(/zuletzt|letzte meldung|neueste meldung|was ist passiert|was geschah/.test(q)){
+   if(!events.length)reply='Es gibt noch keine gespeicherten Sicherheitsmeldungen.';
+   else{const e=events[0],a=analyzeEvent(e);reply='Die neueste Meldung lautet „'+(e.title||'Ereignis')+'“. Einordnung: '+a.category+'. '+a.explanation+' Empfehlung: '+a.action;}
+  }
+  else if(/warnung|kritisch|gefahr|angriff|verdachtig|auffallig/.test(q)){
+   const found=events.map(e=>({e,a:analyzeEvent(e)})).filter(x=>x.a.level==='high'||x.a.level==='warning');
+   if(!found.length)reply='In den gespeicherten Meldungen habe ich nach meinen aktuellen Regeln keine Warnung gefunden. Das ist keine Garantie, dass das Netzwerk frei von Angriffen ist.';
+   else reply='Ich habe '+found.length+' Meldung(en) mit Warnstufe gefunden. Die jüngste lautet „'+(found[0].e.title||'Ereignis')+'“. '+found[0].a.explanation+' Empfehlung: '+found[0].a.action;
+  }
+  else if(/zusammenfass|bericht/.test(q))reply=statusAnswer(events)+' '+(events.length?'Die Meldungen werden unten einzeln angezeigt.':'Bisher ist das lokale Protokoll leer.');
+  else reply='Das habe ich noch nicht verstanden. Versuch es zum Beispiel mit „Zeige den Sicherheitsstatus“, „Gibt es Warnungen?“ oder „Hilfe“. Ich lerne weitere Befehle schrittweise.';
+  return reply+'\n\n'+DEV_NOTE;
+ }
+ function renderFeed(events=getEvents()){
   const feed=document.getElementById('aiSecurityFeed');if(!feed)return;
   if(!events.length){feed.className='empty';feed.textContent='Noch keine Sicherheitsmeldungen.';return;}
   feed.className='';
@@ -40,8 +69,13 @@
  }
  function init(){
   const button=document.getElementById('aiAsk'),input=document.getElementById('aiQuestion'),output=document.getElementById('aiAnswer');
-  if(button&&input&&output)button.addEventListener('click',()=>{const events=Array.isArray(window.VexoraSecurityCenter?.getEvents?.())?window.VexoraSecurityCenter.getEvents():[];output.textContent=answer(input.value,events);});
+  if(button&&input&&output){
+   const run=()=>{output.textContent=answer(input.value);input.value='';};
+   button.addEventListener('click',run);
+   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run();}});
+   document.querySelectorAll('[data-ai-command]').forEach(el=>el.addEventListener('click',()=>{input.value=el.dataset.aiCommand;run();}));
+  }
  }
- window.VexoraAIEngine=Object.freeze({analyzeEvent,answer,renderFeed});
+ window.VexoraAIEngine=Object.freeze({analyzeEvent,answer,renderFeed,getStatus:statusAnswer,help:helpAnswer});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
