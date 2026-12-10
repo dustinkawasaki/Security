@@ -3,16 +3,9 @@
 Private Kamera- und Alarmzentrale mit lokaler Camera-Engine-Adapterarchitektur.
 
 ## Zielgerät
-Vom Nutzer bestätigtes Amazon-Produktdatenblatt:
-- Marke: XIAOVV
-- Modellname: XIAOVV-R1-EU
-- WLAN: 802.11 b/g/n
-- Auflösung: 2K; Bildsensor laut Produkttext 1/2,7 Zoll
-- Solarpanel und integrierter 9000-mAh-Akku
-- PIR-Bewegungserkennung, beworbene Reichweite bis zu 10 m
-- Zwei-Wege-Audio, Nachtsicht, wetterfestes Gehäuse
+Gerätehinweis (Stand 10.12.2026): Auf der Kameraverpackung ist die V380-PRO-App-Umgebung zu erkennen. Das genaue Kameramodell, der Chipsatz und die Firmware sind noch nicht verifiziert. Ältere Produktdaten zu XIAOVV-R1-EU dürfen deshalb nicht als bestätigte Beschreibung der aktuell gelieferten Kamera behandelt werden.
 
-Das Datenblatt bestätigt die beworbenen Funktionen, aber nicht die lokale Steuer-API, RTSP/ONVIF-Unterstützung, Ports, Verschlüsselung oder ein LAN-Ereignisprotokoll. Kein herstellerspezifischer Treiber wird ohne diese Angaben behauptet.
+Die Verpackungs-/App-Marke bestätigt weder eine lokale Steuer-API noch RTSP/ONVIF, Ports, Verschlüsselung, Gegensprechen oder ein LAN-Ereignisprotokoll. Kein herstellerspezifischer Treiber wird ohne Modell- und Protokollnachweis aktiviert.
 
 ## Enthalten
 - Responsive Security-Dashboard, Kamera-Verwaltung und lokales Ereignisprotokoll
@@ -93,7 +86,7 @@ Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarman
 
 ## VEXORA Security Center – Sicherheitsmeldungen und KI-Platzhalter
 
-- Die Navigation enthält jetzt einen eigenen **KI**-Bereich. Solange keine KI-Engine angebunden ist, zeigt er ausdrücklich: „KI ist noch in Entwicklung“; grundlegende, regelbasierte Fehler- und Sicherheitsmeldungen bleiben verfügbar.
+- Die Navigation enthält einen eigenen **KI**-Bereich. `ai-engine.js` enthält jetzt Entwicklungsstufe 1: eine lokale, transparente Regel-Engine zur Einordnung von Sicherheitsereignissen und zur Beantwortung einfacher Fragen zum Ereignisprotokoll. Sie ist kein trainiertes Sprachmodell und sendet keine Ereignisdaten an einen externen KI-Dienst.
 - Der Security-Center-Bereich zeigt zehn geplante Schutzbereiche, einen lokalen Ereignisfeed und eine Möglichkeit, Browser-Benachrichtigungen für den Inhaber freizugeben.
 - Das Modul stellt eine Ereignisschnittstelle `window.VexoraSecurityCenter.reportAuthenticationFailure(...)` bzw. `reportGatewayEvent(...)` für einen späteren authentifizierten Gateway-Empfänger bereit.
 - Bei gemeldeten Authentifizierungsfehlern erscheint eine Sicherheitsmeldung. Bei erteilter Browser-Berechtigung wird zusätzlich eine lokale Browser-Benachrichtigung ausgelöst.
@@ -101,4 +94,12 @@ Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarman
 - Die zehn angezeigten Schutzbereiche sind ein Architekturplan, keine zehn bereits aktiven Firewalls. Es gibt noch keine echte Netzwerk-Intrusion-Detection im Browser.
 - Ein separater Gateway-Computer ist für dieses Projekt die empfohlene Architektur, weil er die Kamera-Verbindung lokal kontrollieren und Firewall-Regeln erzwingen kann. Die V380-PRO-Kamera muss dafür zuerst auf ein dokumentiertes, kompatibles lokales Protokoll geprüft werden.
 
-**Status:** UI und lokaler Ereignis-/Sperrvermerk sind eingebaut. Keine KI-Engine, kein echter Gateway-Dienst, keine aktive Firewall, kein echter Hardware-Schlüsselwiderruf und keine verifizierte Kamera-Angriffserkennung sind derzeit vorhanden.
+**Status:** UI, lokaler Ereignis-/Sperrvermerk und KI-Regel-Engine (Stufe 1) sind eingebaut. Der Gateway-Firewall-Entwurf und ein interaktiver Setup-Helfer liegen im Ordner `gateway/`; sie sind noch nicht auf echter Gateway-Hardware installiert oder aktiviert. Kein laufender Gateway-Dienst, kein echter Hardware-Schlüsselwiderruf und keine verifizierte Kamera-Angriffserkennung sind derzeit vorhanden.
+
+
+## Wiederherstellung des Einrichtungs-Tokens
+
+- Wenn noch kein Token erstellt wurde, kann der erste Einrichtungsprozess ohne Eingabe eines alten 64-stelligen Tokens gestartet werden.
+- Ein verwaister lokaler Prüfwert ohne Erstellungsmarkierung wird als unvollständige Einrichtung behandelt und nicht als bereits bestätigter Token.
+- Wenn ein zuvor erstellter Token verloren wurde, verlangt die Wiederherstellung eine erneute Passwortprüfung für dasselbe bereits angemeldete Supabase-Eigentümerkonto. Die Prüfung speichert keine neue Sitzung. Erst nach erfolgreicher Prüfung wird der alte lokale Prüfwert verworfen.
+- Der Token bleibt ein lokaler Einrichtungs-/Kopplungsplatzhalter und ist noch kein vollständiges Kamera-Pairing-Protokoll.
