@@ -79,23 +79,12 @@
   };
   const history=[];
   const resize=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px';};
-  const run=async()=>{
+  const run=()=>{
    const question=input.value.trim();if(!question)return;
    addMessage('user',question);input.value='';resize();button.disabled=true;
    history.push({role:'user',content:question});
    try{
-    let reply=null;
-    const explicitLearning=/^(?:merke dir|lern(?:e)?|speichere(?: dir)?|korrektur|was bedeutet|was heißt|was heisst|zeige mein lernwissen|liste mein lernwissen|lösche mein lernwissen)/i.test(question.trim());
-    const gate=window.VexoraTransactionSecurity;
-    const verdict=gate?.inspect?.(question);
-    if(explicitLearning || !verdict?.allowed){
-     reply=answer(question);
-    }else if(window.VexoraAICloud?.isConfigured?.()){
-     try{reply=await window.VexoraAICloud.ask(question,history.slice(0,-1));}
-     catch(error){reply=answer(question)+'\n\nCloud-KI gerade nicht erreichbar: '+String(error.message||error);}
-    }else{
-     reply=answer(question);
-    }
+    const reply=answer(question);
     if(!reply)reply=answer(question);
     addMessage('assistant',reply||'Ich konnte gerade keine Antwort erzeugen. Bitte versuche es noch einmal.');
     history.push({role:'assistant',content:reply||''});
@@ -104,10 +93,6 @@
    finally{button.disabled=false;input.focus();}
   };
   button.addEventListener('click',run);
-  document.getElementById('aiCloudConsentReset')?.addEventListener('click',()=>{
-   try{window.VexoraAICloud?.clearConsent?.();addMessage('assistant','Die Zustimmung zur Cloud-KI wurde in diesem Browser widerrufen. Beim nächsten Cloud-Aufruf frage ich erneut.');}
-   catch{addMessage('assistant','Die Zustimmung konnte gerade nicht zurückgesetzt werden.');}
-  });
   input.addEventListener('input',resize);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run();}});
   document.querySelectorAll('[data-ai-command]').forEach(el=>el.addEventListener('click',()=>{input.value=el.dataset.aiCommand;run();}));
