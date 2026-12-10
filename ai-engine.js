@@ -58,7 +58,7 @@
    else reply='Ich habe '+found.length+' Meldung(en) mit Warnstufe gefunden. Die jüngste lautet „'+(found[0].e.title||'Ereignis')+'“. '+found[0].a.explanation+' Empfehlung: '+found[0].a.action;
   }
   else if(/zusammenfass|bericht/.test(q))reply=statusAnswer(events)+' '+(events.length?'Die Meldungen werden unten einzeln angezeigt.':'Bisher ist das lokale Protokoll leer.');
-  else reply='Das habe ich noch nicht verstanden. Versuch es zum Beispiel mit „Zeige den Sicherheitsstatus“, „Gibt es Warnungen?“ oder „Hilfe“. Du kannst mir auch ausdrücklich einen Begriff beibringen: „Merke dir: RTSP = Videostream-Protokoll“. Ich behandle das zunächst als deine Notiz, nicht automatisch als bestätigte Tatsache.';
+  else reply='Das habe ich noch nicht verstanden. Versuch es zum Beispiel mit „Zeige den Sicherheitsstatus“, „Gibt es Warnungen?“ oder „Hilfe“. Du kannst mir auch ausdrücklich einen Begriff beibringen: „Merke dir: RTSP = Videostream-Protokoll“. Ich behandle das zunächst als deine Notiz, nicht automatisch als bestätigte Tatsache. Bei unbekannten Geräten oder Hardwarefragen wende dich bitte an den VEXORA-Support auf Discord; der Support-Link muss noch hinterlegt werden.';
   return reply+'\n\n'+DEV_NOTE;
  }
  function renderFeed(events=getEvents()){
@@ -97,6 +97,10 @@
    finally{button.disabled=false;input.focus();}
   };
   button.addEventListener('click',run);
+  document.getElementById('aiCloudConsentReset')?.addEventListener('click',()=>{
+   try{window.VexoraAICloud?.clearConsent?.();addMessage('assistant','Die Zustimmung zur Cloud-KI wurde in diesem Browser widerrufen. Beim nächsten Cloud-Aufruf frage ich erneut.');}
+   catch{addMessage('assistant','Die Zustimmung konnte gerade nicht zurückgesetzt werden.');}
+  });
   input.addEventListener('input',resize);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run();}});
   document.querySelectorAll('[data-ai-command]').forEach(el=>el.addEventListener('click',()=>{input.value=el.dataset.aiCommand;run();}));
