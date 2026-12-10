@@ -24,6 +24,9 @@
   const item={term,meaning,updatedAt:new Date().toISOString()};
   if(old>=0)notes[old]=item;else notes.unshift(item);
   notes=notes.slice(0,100);save();render();
+  // Explicit learning is also saved as a private draft in Supabase when signed in.
+  // Drafts are not promoted to shared/verified knowledge automatically.
+  try { window.VexoraSupabaseSecurity?.saveAIMemory?.(term+' = '+meaning,'note').catch(()=>{}); } catch {}
   return 'Ich habe mir notiert: „'+term+'“ bedeutet für unseren Chat: „'+meaning+'“. Wichtig: Das ist eine von dir gelieferte Erklärung und noch nicht unabhängig auf Richtigkeit geprüft. Wenn du möchtest, können wir sie gemeinsam überprüfen.';
  }
  function lookup(text){
