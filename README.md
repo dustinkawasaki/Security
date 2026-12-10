@@ -5,12 +5,13 @@ Private Kamera- und Alarmzentrale mit lokaler Camera-Engine-Adapterarchitektur.
 ## Zielgerät
 Gerätehinweis (Stand 10.12.2026): Auf der Kameraverpackung ist die V380-PRO-App-Umgebung zu erkennen. Das genaue Kameramodell, der Chipsatz und die Firmware sind noch nicht verifiziert. Ältere Produktdaten zu XIAOVV-R1-EU dürfen deshalb nicht als bestätigte Beschreibung der aktuell gelieferten Kamera behandelt werden.
 
-Die Verpackungs-/App-Marke bestätigt weder eine lokale Steuer-API noch RTSP/ONVIF, Ports, Verschlüsselung, Gegensprechen oder ein LAN-Ereignisprotokoll. Kein herstellerspezifischer Treiber wird ohne Modell- und Protokollnachweis aktiviert.
+Die Verpackungs-/App-Marke bestätigt weder eine lokale Steuer-API noch RTSP/ONVIF, Ports, Verschlüsselung, Gegensprechen oder ein LAN-Ereignisprotokoll. VEXORA löst daher derzeit keinen Kamera-Piepton aus und ändert nicht die Sprachausgabe der Kamera. Kein herstellerspezifischer Treiber wird ohne Modell- und Protokollnachweis aktiviert.
 
 ## Enthalten
 - Responsive Security-Dashboard, Kamera-Verwaltung und lokales Ereignisprotokoll
 - Vollbild-Alarmansicht mit rotem Warnbildschirm und Bestätigung bei App-Aktivität
-- Testalarm (klar als Demo gekennzeichnet; kein echter PIR-Trigger)
+- Deutsche Alarmzentrale mit den Modi „Stiller Alarm“ und „Akustischer Alarm“, Überwachungsmodi Zuhause/Abwesend/Nacht/Deaktiviert sowie manueller Alarm
+- Bewegungsreaktion konfigurierbar: nur Benachrichtigung oder VEXORA-App-Alarm (nur bei scharfgeschaltetem System und eingehendem, verifiziertem Ereignis)
 - 64-stelliger kryptografisch zufälliger Einrichtungs-Code, SHA-256-Prüfwert und Token-Widerruf
 - Service-Worker für statische Offline-App-Dateien
 - camera-engine.js: Adapter-Vertrag für Livebild, Mikrofon, Gegensprechen, PIR, Kamera-Piepton und Privatsphäre-Modus
@@ -35,6 +36,12 @@ Der Assistent speichert nur lokale Checklisten-Statuswerte. Er fragt niemals nac
 Herstellerhinweise:
 - https://www.xiaovv.net/en/support-faq/network-settings/network-configuration-issue
 - https://faq.xiaovv.com/guidepro/xiaovv/faq.html?l=en&q=faq_b04
+
+## Alarmmodi und deutsche Sprachausgabe
+
+Die VEXORA-App bietet „Stiller Alarm“ (Alarmansicht/Benachrichtigung ohne lokalen Sirenenton) und „Akustischer Alarm“ (Warnton und optionale deutsche Sprachausgabe über den Lautsprecher des Handys/Computers). Die Überwachungsmodi sind standardmäßig deaktiviert und können auf Zuhause, Abwesend oder Nacht gestellt werden. Bewegung kann als reine Meldung oder als VEXORA-App-Alarm behandelt werden, sobald ein verifizierter Kamera-Adapter ein Ereignis liefert. Ein manueller Alarm ist ebenfalls vorhanden.
+
+VEXORA verständigt keine Polizei oder Rettungsleitstelle. Es gibt keine automatische Leitstellenaufschaltung. Die Sprache der Kamera selbst und deren Sirene können erst über eine bestätigte Hersteller-Schnittstelle geändert bzw. gesteuert werden. Die App-Sprachausgabe ist nicht die Kamera-Sprachausgabe.
 
 ## Echte Kamera-Funktionen
 Ein Treiber muss die konkrete lokale API des Modells implementieren und darf nur bestätigte Fähigkeiten freigeben. Bis dahin sind Hardware-Steuerungen in der Oberfläche absichtlich gesperrt.
