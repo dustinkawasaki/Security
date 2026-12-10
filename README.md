@@ -103,3 +103,15 @@ Es gibt weiterhin keinen generischen Treiber, der beliebige Kameras oder Alarman
 - Ein verwaister lokaler Prüfwert ohne Erstellungsmarkierung wird als unvollständige Einrichtung behandelt und nicht als bereits bestätigter Token.
 - Wenn ein zuvor erstellter Token verloren wurde, verlangt die Wiederherstellung eine erneute Passwortprüfung für dasselbe bereits angemeldete Supabase-Eigentümerkonto. Die Prüfung speichert keine neue Sitzung. Erst nach erfolgreicher Prüfung wird der alte lokale Prüfwert verworfen.
 - Der Token bleibt ein lokaler Einrichtungs-/Kopplungsplatzhalter und ist noch kein vollständiges Kamera-Pairing-Protokoll.
+
+
+## AI-Integrator und Transaction Security
+
+- Jede Texteingabe an die lokale KI läuft jetzt über die Reihenfolge **Benutzeranfrage → Transaction Security → AI-Integrator → AI Engine → Antwort**.
+- Transaction Security prüft Anfragen vor der KI-Regel-Engine. Versuche, Schutzregeln zu umgehen oder private Schlüssel/Passwörter offenzulegen, werden blockiert.
+- Geräteaktionen (z. B. Kamera, Sirene, Gateway oder Firewall schalten) werden blockiert, solange keine bestätigte und authentifizierte Gateway-Steuerverbindung vorhanden ist.
+- Freigegebene Anfragen sind aktuell ausschließlich lesende Status-/Informationsanfragen. Der Integrator führt keine Hardwareaktionen aus.
+- Das Audit speichert nur Zeitpunkt, Kategorie und Entscheidung im Arbeitsspeicher, nicht den vollständigen Prompt. Es ist kein manipulationssicheres oder dauerhaftes Sicherheitsprotokoll.
+- Die Module sind lokale Schutzlogik im Browser und ersetzen keine serverseitige Autorisierung, echte Netzwerk-Firewall oder Geräteauthentifizierung.
+
+**Status:** AI-Integrator und Transaction-Security-Prüfung sind in die Script-Reihenfolge eingebunden. Die Laufzeitfunktion muss noch im Browser getestet werden; echte Hardwaresteuerung bleibt deaktiviert.
