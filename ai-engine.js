@@ -58,7 +58,7 @@
    else reply='Ich habe '+found.length+' Meldung(en) mit Warnstufe gefunden. Die jüngste lautet „'+(found[0].e.title||'Ereignis')+'“. '+found[0].a.explanation+' Empfehlung: '+found[0].a.action;
   }
   else if(/zusammenfass|bericht/.test(q))reply=statusAnswer(events)+' '+(events.length?'Die Meldungen werden unten einzeln angezeigt.':'Bisher ist das lokale Protokoll leer.');
-  else reply='Das habe ich noch nicht verstanden. Versuch es zum Beispiel mit „Zeige den Sicherheitsstatus“, „Gibt es Warnungen?“ oder „Hilfe“. Ich lerne weitere Befehle schrittweise.';
+  else reply='Das habe ich noch nicht verstanden. Versuch es zum Beispiel mit „Zeige den Sicherheitsstatus“, „Gibt es Warnungen?“ oder „Hilfe“. Du kannst mir auch ausdrücklich einen Begriff beibringen: „Merke dir: RTSP = Videostream-Protokoll“. Ich behandle das zunächst als deine Notiz, nicht automatisch als bestätigte Tatsache.';
   return reply+'\n\n'+DEV_NOTE;
  }
  function renderFeed(events=getEvents()){
