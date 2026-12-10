@@ -29,7 +29,7 @@
         if (verb === "GET") return target.searchParams.size === 3 &&
           target.searchParams.get("select") === "id,memory_type,content,source,review_status,created_at" &&
           target.searchParams.get("order") === "created_at.desc" &&
-          target.searchParams.get("limit") === "20";
+          target.searchParams.get("limit") === "100";
         if (verb === "POST") return target.searchParams.size === 0;
         if (verb === "DELETE") return target.searchParams.size === 1 &&
           /^eq\.[0-9a-f-]{36}$/i.test(target.searchParams.get("id") || "");
