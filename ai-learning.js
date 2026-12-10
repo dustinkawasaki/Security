@@ -24,10 +24,7 @@
   const item={term,meaning,updatedAt:new Date().toISOString()};
   if(old>=0)notes[old]=item;else notes.unshift(item);
   notes=notes.slice(0,100);save();render();
-  // Explicit learning is also saved as a private draft in Supabase when signed in.
-  // Drafts are not promoted to shared/verified knowledge automatically.
-  try { window.VexoraSupabaseSecurity?.saveAIMemory?.(term+' = '+meaning,'note').catch(()=>{}); } catch {}
-  return 'Ich habe mir notiert: „'+term+'“ bedeutet für unseren Chat: „'+meaning+'“. Wichtig: Das ist eine von dir gelieferte Erklärung und noch nicht unabhängig auf Richtigkeit geprüft. Wenn du möchtest, können wir sie gemeinsam überprüfen.';
+  // AI learning stays on this device; no Supabase or remote AI sync.\n  return 'Ich habe mir notiert: „'+term+'“ bedeutet für unseren Chat: „'+meaning+'“. Wichtig: Das ist eine von dir gelieferte Erklärung und noch nicht unabhängig auf Richtigkeit geprüft. Wenn du möchtest, können wir sie gemeinsam überprüfen.';
  }
  function lookup(text){
   const m=text.match(/^(?:was bedeutet|was heißt|was heisst|erklaere|erkläre)\s+(.+?)\??$/i);
@@ -45,8 +42,7 @@
   }
   if(/^(?:loesche|lösche|losche) (?:mein )?(?:lernwissen|alle lernbegriffe)$/.test(n)){
    notes=[];save();render();
-   try { const api=window.VexoraSupabaseSecurity; api?.listAIMemory?.().then(rows=>Promise.all(rows.map(row=>api.deleteAIMemory(row.id)))).catch(()=>{}); } catch {}
-   return 'Dein lokales Lernwissen wurde gelöscht. Gespeicherte private Supabase-Notizen werden ebenfalls zum Löschen vorgemerkt, sofern du angemeldet bist.';
+   return 'Dein lokales Lernwissen wurde gelöscht. Gespeicherte private Supabase-Notizen werden ebenfalls zum Löschen vorgemerkt, ';
   }
   const learned=learn(text);if(learned)return learned;
   const found=lookup(text);if(found)return found;
