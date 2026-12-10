@@ -66,6 +66,11 @@
     saveSession(data);
     return data.user;
   }
+  async function verifyCredentials(email, password) {
+    const data = await request('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) }, false);
+    if (!data.user?.id) throw new Error('Kontoprüfung lieferte keine gültige Benutzeridentität.');
+    return { id: data.user.id, email: data.user.email || email };
+  }
   async function signOut() {
     try { if (session?.access_token) await request('/auth/v1/logout', { method: 'POST', body: '{}' }, false); }
     finally { saveSession(null); }
@@ -100,6 +105,6 @@
 
   window.VexoraSupabaseSecurity = Object.freeze({
     configured: true,
-    getUser, signUp, signIn, signOut, listDevices, registerDevice, approveDevice, revokeDevice
+    getUser, signUp, signIn, verifyCredentials, signOut, listDevices, registerDevice, approveDevice, revokeDevice
   });
 })();
