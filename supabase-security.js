@@ -101,10 +101,33 @@
     });
   }
   async function approveDevice(id) { return rpc('security_approve_device', { p_device_id: id }); }
+  function getAccessToken() { return session?.access_token || null; }
+  async function listAIMemory() {
+    if (!session?.access_token) return [];
+    const rows = await request('/rest/v1/vexora_ai_memory?select=id,memory_type,content,source,review_status,created_at&order=created_at.desc&limit=20', { method: 'GET' });
+    return Array.isArray(rows) ? rows : [];
+  }
+  async function saveAIMemory(content, memoryType = 'note') {
+    if (!session?.access_token) return false;
+    const user = await getUser();
+    if (!user?.id) throw new Error('Bitte zuerst anmelden.');
+    const text = String(content || '').trim().slice(0, 2000);
+    if (!text) throw new Error('Die Notiz ist leer.');
+    return request('/rest/v1/vexora_ai_memory', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ user_id: user.id, memory_type: ['preference','fact','instruction','note'].includes(memoryType) ? memoryType : 'note', content: text, source: 'explicit-user-entry', review_status: 'draft' })
+    });
+  }
+  async function deleteAIMemory(id) {
+    if (!session?.access_token) throw new Error('Bitte zuerst anmelden.');
+    if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) throw new Error('Ungültige Notiz-ID.');
+    return request('/rest/v1/vexora_ai_memory?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+  }
   async function revokeDevice(id) { return rpc('security_revoke_device', { p_device_id: id }); }
 
   window.VexoraSupabaseSecurity = Object.freeze({
     configured: true,
-    getUser, signUp, signIn, verifyCredentials, signOut, listDevices, registerDevice, approveDevice, revokeDevice
+    getUser, signUp, signIn, verifyCredentials, signOut, listDevices, registerDevice, approveDevice, revokeDevice, getAccessToken, listAIMemory, saveAIMemory, deleteAIMemory
   });
 })();
