@@ -133,10 +133,10 @@ async function loadDeviceIdentity(){
   currentDeviceIdentity=await window.VexoraDeviceCrypto.getExistingIdentity();
   if(!currentDeviceIdentity){status.className='notice';status.textContent='Noch keine Geräteidentität auf diesem Browser angelegt.';copy.disabled=true;return;}
   status.className='notice good';
-  status.innerHTML='Geräteidentität auf diesem Browser vorhanden.<br><strong>Fingerprint (SHA-256):</strong><br><code style="overflow-wrap:anywhere">'+currentDeviceIdentity.fingerprint+'</code><br><span class="small">Privater Schlüssel: lokal gespeichert · nicht exportierbar</span>';
+  status.textContent='Geräteidentität vorhanden. Sensible Schlüssel- und Kennungsdaten werden nicht angezeigt.';
   copy.disabled=false;create.textContent='Identität aktualisieren';
  }catch(error){
-  status.className='notice';status.textContent='Geräteidentität konnte nicht geladen werden: '+String(error.message||error);
+  status.className='notice';status.textContent='Geräteidentität konnte nicht geladen werden. Bitte später erneut versuchen.';
  }
 }
 async function runDeviceKeyAudit(){
@@ -147,7 +147,7 @@ async function runDeviceKeyAudit(){
  let identity=null, fingerprint='';
  try{
   identity=await window.VexoraDeviceCrypto.getExistingIdentity();
-  if(!identity){results.push(['Handy-Schlüssel',false,'Auf diesem Browser ist noch kein privater Geräteschlüssel angelegt.']);}
+  if(!identity){results.push(['Geräteschutz',false,'Geräteidentität ist noch nicht eingerichtet.']);}
   else{
    if(!identity.privateKey||identity.privateKey.extractable!==false||identity.privateKey.type!=='private')throw new Error('Privater Schlüssel ist nicht wie erwartet geschützt.');
    const probe=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
@@ -157,23 +157,23 @@ async function runDeviceKeyAudit(){
    const digest=await crypto.subtle.digest('SHA-256',raw);
    fingerprint=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
    if(fingerprint!==identity.fingerprint)throw new Error('Fingerprint passt nicht zum gespeicherten öffentlichen Schlüssel.');
-   results.push(['Handy-Schlüssel',true,'Privater Schlüssel vorhanden, nicht exportierbar; öffentlicher Fingerprint stimmt.']);
+   results.push(['Geräteschutz',true,'Geräteidentität wurde erfolgreich geprüft.']);
   }
- }catch(error){results.push(['Handy-Schlüssel',false,String(error.message||error)]);}
+ }catch(error){results.push(['Geräteschutz',false,'Die interne Geräteprüfung konnte nicht abgeschlossen werden.']);}
  let user=null,devices=[];
  try{user=await window.VexoraSupabaseSecurity.getUser();if(user)devices=await window.VexoraSupabaseSecurity.listDevices();}
- catch(error){results.push(['Supabase-Prüfung',false,String(error.message||error).slice(0,160)]);}
+ catch(error){results.push(['Kontoprüfung',false,'Die geschützte Kontoprüfung ist derzeit nicht verfügbar.']);}
  let currentRecord=null;
  if(user&&fingerprint){
   currentRecord=devices.find(d=>String(d.fingerprint||'').replace(/[^a-f0-9]/gi,'').toLowerCase()===fingerprint);
-  results.push(['Supabase-Gerätefreigabe',!!currentRecord&&currentRecord.status==='active',!currentRecord?'Diese Identität ist nicht im Konto registriert.':currentRecord.status==='active'?'Gerät ist freigegeben.':'Gerät ist noch nicht freigegeben oder wurde widerrufen.']);
- }else if(!user){results.push(['Supabase-Gerätefreigabe',false,'Nicht angemeldet; Server-Freigabe kann nicht geprüft werden.']);}
+  results.push(['Gerätefreigabe',!!currentRecord&&currentRecord.status==='active',!currentRecord?'Gerät ist noch nicht freigegeben.':currentRecord.status==='active'?'Gerät ist freigegeben.':'Gerät wartet auf Freigabe oder wurde widerrufen.']);
+ }else if(!user){results.push(['Gerätefreigabe',false,'Bitte anmelden, um die Gerätefreigabe zu prüfen.']);}
  const otherTrusted=user&&currentRecord?devices.some(d=>d.id!==currentRecord.id&&d.status==='active'):false;
  if(user&&currentRecord&&currentRecord.status==='active'&&otherTrusted){reset.disabled=false;reset.dataset.recordId=currentRecord.id;reset.dataset.fingerprint=fingerprint;}
  else{delete reset.dataset.recordId;delete reset.dataset.fingerprint;}
  const cameraReady=false,gatewayReady=false;
- results.push(['Kamera-Schlüssel',cameraReady,'Noch nicht gekoppelt; Kamera-Protokoll und eigener Kameraschlüssel sind nicht bestätigt.']);
- results.push(['Gateway-Schlüssel',gatewayReady,'Gateway ist noch nicht installiert bzw. registriert.']);
+ results.push(['Kamera-Anbindung',cameraReady,'Noch nicht verfügbar.']);
+ results.push(['Zusätzlicher Schutz',gatewayReady,'Noch nicht eingerichtet.']);
  const passed=results.filter(x=>x[1]).length;
  output.className='notice '+(passed===results.length?'good':'');
  output.innerHTML='<strong>'+passed+' von '+results.length+' Prüfungen erfüllt</strong><div style="display:grid;gap:8px;margin-top:10px">'+results.map(x=>'<div><strong style="color:'+(x[1]?'var(--green)':'var(--amber)')+'">'+(x[1]?'✓ ':'! ')+escapeHTML(x[0])+'</strong><div class="small muted">'+escapeHTML(x[2])+'</div></div>').join('')+'</div>';
@@ -210,7 +210,7 @@ async function refreshSecurityAccount(){
   signIn.disabled=signedIn;signUp.disabled=signedIn;signOut.disabled=!signedIn;refresh.disabled=!signedIn;
   register.disabled=!signedIn;
   if(!signedIn){status.className='notice';status.textContent='Nicht angemeldet. Melde dich an, um deine Geräte zu verwalten.';list.className='empty';list.textContent='Nach der Anmeldung kannst du dieses Gerät hinzufügen und weitere Geräte freigeben.';return;}
-  status.className='notice good';status.textContent='Angemeldet als '+(user.email||'VEXORA-Konto')+'. Deine Geräteliste ist geschützt.';
+  status.className='notice good';status.textContent='Angemeldet. Deine Geräteliste ist geschützt.';
   const devices=await window.VexoraSupabaseSecurity.listDevices();
   if(!devices.length){list.className='empty';list.textContent='Noch keine Geräte hinzugefügt. Tippe auf „Dieses Gerät hinzufügen“, um diesen Browser zu registrieren.';return;}
   list.className='device-list';
@@ -218,9 +218,9 @@ async function refreshSecurityAccount(){
    const stateLabel=d.status==='active'?'Freigegeben':d.status==='revoked'?'Widerrufen':'Wartet auf Freigabe';
    const actions=d.status==='pending'?'<button class="btn primary" data-approve-device="'+escapeHTML(d.id)+'">Freigeben</button>':'';
    const revoke=d.status!=='revoked'?'<button class="btn danger" data-revoke-device="'+escapeHTML(d.id)+'">Widerrufen</button>':'';
-   return '<div class="setting device-row"><div style="min-width:0"><strong>'+escapeHTML(d.label)+'</strong><p>Fingerprint: '+escapeHTML(d.fingerprint)+'<br>Status: '+stateLabel+'</p></div><div class="row device-actions" style="flex:0 0 auto;gap:6px">'+actions+revoke+'</div></div>';
+   return '<div class="setting device-row"><div style="min-width:0"><strong>Registriertes Gerät</strong><p>Status: '+stateLabel+'</p></div><div class="row device-actions" style="flex:0 0 auto;gap:6px">'+actions+revoke+'</div></div>';
   }).join('');
- }catch(error){status.className='notice';status.textContent='Verbindung nicht möglich: '+String(error.message||error).slice(0,200);}
+ }catch(error){status.className='notice';status.textContent='Kontoverbindung derzeit nicht verfügbar. Bitte später erneut versuchen.';}
 }
 async function securityAuthAction(action){
  const email=$('#securityEmail').value.trim(),password=$('#securityPassword').value;
@@ -291,7 +291,7 @@ $('#runDiagnostics').onclick=async()=>{
  add('Kamera-Treiber',adapters>0,adapters?adapters+' geprüfte Adapter registriert.':'Kein bestätigter Kamera-Treiber registriert. Livebild, Audio und Hardwaresteuerung bleiben deshalb gesperrt.');
  add('Supabase-Modul',!!window.VexoraSupabaseSecurity?.configured,window.VexoraSupabaseSecurity?.configured?'Kontomodul ist eingebunden.':'Supabase-Modul wurde nicht geladen.');
  let account='Anmeldestatus nicht geprüft.';
- try{const user=await window.VexoraSupabaseSecurity?.getUser();account=user?'Angemeldet: '+(user.email||'Konto vorhanden'):'Nicht angemeldet.';add('Supabase-Sitzung',true,account)}catch(error){add('Supabase-Verbindung',false,String(error.message||error).slice(0,140))}
+ try{const user=await window.VexoraSupabaseSecurity?.getUser();account=user?'Angemeldet.':'Nicht angemeldet.';add('Kontositzung',true,account)}catch(error){add('Kontoverbindung',false,'Die geschützte Kontoprüfung ist derzeit nicht verfügbar.')}
  add('Discord-Meldungen',false,'Aus Sicherheitsgründen deaktiviert, bis der Worker Supabase-JWTs serverseitig prüft.');
  const failed=checks.filter(x=>!x.ok).length;
  output.className='notice '+(failed?'':'good');
