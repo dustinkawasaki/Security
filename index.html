@@ -96,7 +96,7 @@
  <div class="sectionhead"><div><div class="eyebrow">VEXORA SECURITY INTELLIGENCE</div><h2>KI-Sicherheitsassistent</h2><p class="muted small">Kann bereits grundlegende deutsche Sicherheitsbefehle verstehen.</p></div><span class="badge muted">BETA · IN ENTWICKLUNG</span></div>
  <div class="notice good"><strong>Was bereits funktioniert</strong><br>Lokaler Sicherheitsstatus · Meldungen zählen und zusammenfassen · Warnungen erklären · letzte Meldung anzeigen · einfache Hilfe- und Statusbefehle.</div>
  <div class="card" style="margin-top:14px"><h3>Mit VEXORA sprechen</h3><p class="muted small">Schreibe einen Befehl oder wähle ein Beispiel. Mit Enter kannst du ihn absenden.</p><textarea id="aiQuestion" rows="3" maxlength="500" placeholder="z. B. Zeige mir den Sicherheitsstatus"></textarea><div class="row" style="margin-top:10px"><button class="btn primary" id="aiAsk" type="button">Befehl senden</button></div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" data-ai-command="Hilfe">Hilfe</button><button class="btn" type="button" data-ai-command="Zeige den Sicherheitsstatus">Sicherheitsstatus</button><button class="btn" type="button" data-ai-command="Gibt es Warnungen?">Warnungen</button><button class="btn" type="button" data-ai-command="Was ist zuletzt passiert?">Letzte Meldung</button><button class="btn" type="button" data-ai-command="Was kannst du schon?">Funktionen</button></div><div id="aiAnswer" class="notice" role="status" aria-live="polite" style="margin-top:12px">Hallo! Ich bin VEXORA. Schreibe „Hilfe“, um meine Befehle kennenzulernen.</div></div>
- <div class="sectionhead" style="margin-top:18px"><h3>Analysierte Sicherheitsmeldungen</h3></div>
+  <div class="card" style="margin-top:14px"><h3>VEXORA etwas beibringen</h3><p class="muted small">Du kannst Begriffe und Abkürzungen ausdrücklich speichern. Beispiel: „Merke dir: RTSP = ein Protokoll für Videostreams“. Mit „Was bedeutet RTSP?“ kann VEXORA das später wiedergeben.</p><div id="aiLearnedTerms" class="notice" role="status">Noch keine eigenen Lernbegriffe gespeichert.</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" data-ai-command="Zeige mein Lernwissen">Mein Lernwissen</button><button class="btn danger" type="button" data-ai-command="Lösche mein Lernwissen">Lernwissen löschen</button></div><p class="muted small" style="margin-top:8px">Wichtig: VEXORA speichert nur ausdrücklich beigebrachte Begriffe lokal in diesem Browser. Deine Notizen werden als Nutzernotizen markiert und nicht ungeprüft als Wahrheit ausgegeben. Gesprächskontext bleibt nur während der aktuellen Sitzung im Arbeitsspeicher.</p></div>\n <div class="sectionhead" style="margin-top:18px"><h3>Analysierte Sicherheitsmeldungen</h3></div>
  <div id="aiSecurityFeed" class="empty" style="margin-top:14px">Noch keine Sicherheitsmeldungen.</div>
 </div>
 </section>
@@ -202,7 +202,7 @@
 <script src="./camera-network-setup.js"></script>
 <script src="./security-device-registry.js"></script>
 <script src="./app.js"></script>
-<script src="./transaction-security.js"></script>
+<script src="./transaction-security.js"></script>\n<script src="./ai-learning.js"></script>
 <script src="./ai-integrator.js"></script>
 <script src="./ai-engine.js"></script>
 <script src="./security-center.js"></script>
