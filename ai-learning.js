@@ -44,7 +44,9 @@
    render();return notes.length?'Dein gespeichertes Lernwissen:\n'+notes.map(x=>'• '+x.term+': '+x.meaning+' (ungeprüfte Nutzernotiz)').join('\n'):'Du hast noch keine Lernbegriffe gespeichert.';
   }
   if(/^(?:loesche|lösche|losche) (?:mein )?(?:lernwissen|alle lernbegriffe)$/.test(n)){
-   notes=[];save();render();return 'Dein gespeichertes Lernwissen wurde aus diesem Browser gelöscht.';
+   notes=[];save();render();
+   try { const api=window.VexoraSupabaseSecurity; api?.listAIMemory?.().then(rows=>Promise.all(rows.map(row=>api.deleteAIMemory(row.id)))).catch(()=>{}); } catch {}
+   return 'Dein lokales Lernwissen wurde gelöscht. Gespeicherte private Supabase-Notizen werden ebenfalls zum Löschen vorgemerkt, sofern du angemeldet bist.';
   }
   const learned=learn(text);if(learned)return learned;
   const found=lookup(text);if(found)return found;
