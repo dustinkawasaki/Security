@@ -32,7 +32,7 @@
           target.searchParams.get("limit") === "20";
         if (verb === "POST") return target.searchParams.size === 0;
         if (verb === "DELETE") return target.searchParams.size === 1 &&
-          /^eq\\.[0-9a-f-]{36}$/i.test(target.searchParams.get("id") || "");
+          /^eq\.[0-9a-f-]{36}$/i.test(target.searchParams.get("id") || "");
         return false;
       }
       if (target.pathname === "/rest/v1/security_devices") {
