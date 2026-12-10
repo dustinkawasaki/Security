@@ -1,5 +1,5 @@
-const CACHE='vexora-security-v13';;;;
-const CORE=['./','./index.html','./app.js','./medical.js','./medical.css','./pwa.js','./manifest.webmanifest','./vexora-icon.svg','./camera-engine.js','./device-crypto.js','./supabase-security.js','./security-device-registry.js','./ai-cloudflare.js','./ai-engine.js','./ai-learning.js','./ai-integrator.js','./transaction-security.js','./security-center.js'];
+const CACHE='vexora-security-v14';;;;
+const CORE=['./','./index.html','./app.js','./medical.js','./medical.css','./pwa.js','./manifest.webmanifest','./vexora-icon.svg','./camera-engine.js','./device-crypto.js','./supabase-security.js','./security-device-registry.js','./ai-engine.js','./ai-learning.js','./ai-integrator.js','./transaction-security.js','./security-center.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{
