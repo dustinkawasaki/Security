@@ -27,7 +27,7 @@ function addCamera(){
  const body='<p>Wähle zuerst den Kameratyp. Danach zeigt VEXORA den einfachsten passenden Einrichtungsweg.</p><div class="field"><label>HERSTELLER / MODELL</label><select id="cameraModelChoice"><option value="XIAOVV / V380 Pro – genaue Variante prüfen">XIAOVV / V380 Pro</option><option value="Andere V380-Kamera">Andere V380-Kamera</option><option value="ONVIF / RTSP-Netzwerkkamera">ONVIF / RTSP-Netzwerkkamera</option><option value="Anderes Kameramodell">Anderes Kameramodell</option></select></div><div class="notice">Einfachster Weg für V380: Kamera zuerst wie bisher in V380 Pro eingerichtet lassen. VEXORA kann sie dann ohne QR-Code, Seriennummer oder IP-Adresse als Gerät vormerken. Das allein schaltet aber noch keinen Live-Stream frei.</div><div class="featuregrid"><button class="featurebtn" data-setup-method="v380"><strong>▣ Mit Hersteller-App eingerichtet</strong><span>Einfacher Weg für V380 / XIAOVV – keine IP nötig</span></button><button class="featurebtn" data-setup-method="wifi"><strong>⌁ Andere lokale Kamera</strong><span>Manuelle Netzwerkverbindung, falls unterstützt</span></button></div>';
  modal('Kamera hinzufügen',body,'<button class="btn" id="cancelModal">Abbrechen</button>');
  $('#cancelModal').onclick=closeModal;
- $$('#modalContent [data-setup-method]').forEach(btn=>btn.onclick=()=>{const model=$('#cameraModelChoice').value;showCameraSetup(btn.dataset.setupMethod,{model});});
+ // Setup buttons are handled by the delegated click listener below.
 }
 function showCameraSetup(method, detected={}){
  const labels={wifi:'WLAN / IP-Adresse',bluetooth:'Gerät in der Nähe suchen',qr:'QR-Code',serial:'Seriennummer / Gerätecode',v380:'V380 Pro bereits verbunden'};
@@ -304,4 +304,6 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()})
 render();
 restoreAlarm();
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+document.addEventListener('click',e=>{const button=e.target.closest('#modalContent [data-setup-method]');if(!button)return;e.preventDefault();e.stopImmediatePropagation();const choice=$('#cameraModelChoice');if(!choice){toast('Kameramodell-Auswahl fehlt. Bitte Dialog neu öffnen.');return;}try{showCameraSetup(button.dataset.setupMethod,{model:choice.value});}catch(error){console.error('VEXORA camera setup failed:',error);toast('Einrichtung konnte nicht geöffnet werden. Bitte Seite neu laden.');}},true);
 })();
