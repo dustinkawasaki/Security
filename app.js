@@ -2,7 +2,7 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
-const names = {overview:"Sicherheitsübersicht",connections:"Verbindungen",cyberalarm:"VEXORA Cyber-Alarm",simulator:"Test-Simulator",checks:"Sicherheitschecks",report:"Prüfbericht"};
+const names = {overview:"Sicherheitsübersicht",connections:"Verbindungen",bluetoothlab:"VEXORA Bluetooth Lab",cyberalarm:"VEXORA Cyber-Alarm",simulator:"Test-Simulator",checks:"Sicherheitschecks",report:"Prüfbericht"};
 const checks = [
 ["Autorisierung erforderlich","Eine Schutzänderung ohne bestätigte Freigabe wird abgelehnt."],
 ["Unbekannte Zustände sicher behandeln","Nicht erkannte Szenarien dürfen keinen Freigabezustand erzeugen."],
@@ -45,7 +45,8 @@ function refreshNetwork(){
  setText("#mobileDetail",c?.type==="cellular"?"Der Browser meldet eine Mobilfunkverbindung.":"Internet ist "+(online?"verfügbar":"nicht verfügbar")+". Ob WLAN oder mobile Daten aktiv sind, kann dieser Browser nicht zuverlässig melden.");
 }
 function connectionLog(message){setText("#connectionLog",new Date().toLocaleTimeString("de-DE")+" · "+message);}
-window.addEventListener("vexora:alarm-log",e=>{const d=e.detail||{};log(d.title||"Cyber-Alarm",d.status||"INFO",d.detail||"");});\nfunction init(){
+window.addEventListener("vexora:alarm-log",e=>{const d=e.detail||{};log(d.title||"Cyber-Alarm",d.status||"INFO",d.detail||"");});
+function init(){
  const list=$("#checkList");
  if(list)list.innerHTML=checks.map((c,i)=>'<div class="check-row"><div><strong>'+String(i+1).padStart(2,"0")+' · '+c[0]+'</strong><p>'+c[1]+'</p></div><span class="check-result">BEREIT</span></div>').join("");
  setText("#statTotal",String(checks.length).padStart(2,"0"));
