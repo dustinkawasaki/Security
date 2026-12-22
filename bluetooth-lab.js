@@ -1,6 +1,8 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s);
-let device=null,server=null;\nfunction showTerminal(){const modal=$("#bleConsoleModal");if(modal){modal.hidden=false;modal.setAttribute("aria-hidden","false");}}\nfunction hideTerminal(){const modal=$("#bleConsoleModal");if(modal){modal.hidden=true;modal.setAttribute("aria-hidden","true");}}
+let device=null,server=null;
+function showTerminal(){const modal=$("#bleConsoleModal");if(modal){modal.hidden=false;modal.setAttribute("aria-hidden","false");}}
+function hideTerminal(){const modal=$("#bleConsoleModal");if(modal){modal.hidden=true;modal.setAttribute("aria-hidden","true");}}
 function line(kind,message){const box=$("#bleTerminal");if(!box)return;const d=document.createElement("div");d.className="terminal-line";const t=document.createElement("span");t.className="terminal-time";t.textContent="["+new Date().toLocaleTimeString("de-DE")+"] "+kind;d.append(t,document.createTextNode(" "+message));box.append(d);box.scrollTop=box.scrollHeight;}
 function state(text,good=false){const el=$("#bleState");if(el){el.textContent=text;el.className="connection-state"+(good?" good":"");}}
 function disconnect(){if(device?.gatt?.connected)device.gatt.disconnect();device=null;server=null;state("GETRENNT");$("#bleDeviceState").textContent="KEIN GERÄT";$("#bleDeviceInfo").textContent="Keine aktive BLE-Verbindung.";$("#bleDisconnect").disabled=true;$("#bleReadInfo").disabled=true;line("info","Verbindung getrennt.");}
