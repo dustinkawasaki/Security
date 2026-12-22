@@ -1,16 +1,1 @@
-{
-  "id":"./",
-  "name":"VEXORA SECURITY",
-  "short_name":"VEXORA",
-  "description":"Lokale Sicherheits- und Geräteübersicht von VEXORA",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "orientation":"any",
-  "background_color":"#07111f",
-  "theme_color":"#07111f",
-  "lang":"de",
-  "icons":[
-    {"src":"./vexora-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
-  ]
-}
+{"name":"VEXORA iOS Security Lab","short_name":"VEXORA Lab","description":"Autorisierte Bildschirmzeit-Sicherheits-Simulation","start_url":"./","display":"standalone","background_color":"#090b14","theme_color":"#090b14","lang":"de"}
