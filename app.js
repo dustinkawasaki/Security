@@ -52,6 +52,7 @@ function init(){
  setText("#statTotal",String(checks.length).padStart(2,"0"));
  setText("#demoClock",new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}));
  updateRange();refreshNetwork();
+ $(".nav[data-view]").forEach(item=>item.addEventListener("click",event=>{event.preventDefault();go(item.dataset.view);}));
  document.addEventListener("click",async(event)=>{
   const nav=event.target.closest("[data-view]");if(nav){event.preventDefault();go(nav.dataset.view);return;}
   const goto=event.target.closest("[data-goto]");if(goto){event.preventDefault();go(goto.dataset.goto);return;}
