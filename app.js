@@ -1,99 +1,28 @@
-(() => {
-"use strict";
-const $ = (s) => document.querySelector(s);
-const $$ = (s) => Array.from(document.querySelectorAll(s));
-const names = {overview:"Sicherheitsübersicht",connections:"Verbindungen",bluetoothlab:"VEXORA Bluetooth Lab",cyberalarm:"VEXORA Cyber-Alarm",simulator:"Test-Simulator",checks:"Sicherheitschecks",report:"Prüfbericht"};
-const checks = [
-["Autorisierung erforderlich","Eine Schutzänderung ohne bestätigte Freigabe wird abgelehnt."],
-["Unbekannte Zustände sicher behandeln","Nicht erkannte Szenarien dürfen keinen Freigabezustand erzeugen."],
-["Testdaten lokal halten","Die Sandbox sendet keine Nutzungsdaten an einen Server."],
-["Keine echte Gerätesteuerung","Die Web-App darf keine iOS-Beschränkungen verändern."],
-["Ereignisse nachvollziehbar protokollieren","Jeder ausgeführte Test erhält einen lokalen Protokolleintrag."],
-["Szenario sauber zurücksetzen","Ein Reset setzt die Demo auf den neutralen Zustand zurück."]
+(()=>{"use strict";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const defaults=[
+{id:"living",name:"Wohnzimmerlicht",room:"Wohnzimmer",type:"light",icon:"☼",on:true,detail:"Dimmbare Beleuchtung"},
+{id:"hall",name:"Flurlicht",room:"Flur",type:"light",icon:"✧",on:true,detail:"Deckenbeleuchtung"},
+{id:"bed",name:"Schlafzimmerlicht",room:"Schlafzimmer",type:"light",icon:"☾",on:false,detail:"Nachttischbeleuchtung"},
+{id:"climate",name:"Heizung",room:"Wohnzimmer",type:"climate",icon:"♨",on:true,detail:"Temperatursteuerung"},
+{id:"plug",name:"Steckdose",room:"Küche",type:"plug",icon:"ϟ",on:false,detail:"Schaltbare Steckdose"},
+{id:"cam",name:"Außenkamera",room:"Eingang",type:"security",icon:"◎",on:false,detail:"Noch nicht verbunden"}
 ];
-const scenarioText = {
-normal:["Alles im grünen Bereich","Dein simuliertes Gerät ist innerhalb des Testlimits."],
-limit:["Tageslimit erreicht","Die Demo zeigt eine Sperre bis zur nächsten Freigabe."],
-downtime:["Auszeit aktiv","In diesem Zeitraum sind ausgewählte Apps pausiert."],
-approval:["Freigabe erforderlich","Für diese Demo-App wird eine autorisierte Freigabe benötigt."],
-restricted:["Änderung abgelehnt","Eine nicht autorisierte Änderung wurde sicher zurückgewiesen."]
-};
-let logs = [];
-function setText(selector,value){const el=$(selector);if(el)el.textContent=value;}
-function log(title,status,detail){
- const item={time:new Date().toISOString(),title,status,detail};logs.unshift(item);
- const list=$("#logList");if(list)list.innerHTML=logs.map(x=>'<div class="log"><div><strong>'+escapeHtml(x.title)+'</strong><br><small>'+escapeHtml(x.detail)+'</small></div><span class="check-result">'+escapeHtml(x.status)+'</span></div>').join("");
- setText("#logCount",logs.length+" EINTRÄGE");
- setText("#statRun",new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}));
- setText("#reportStatus",status+" · "+title);
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function go(id){
- if(!names[id])return;
- $$(".view").forEach(v=>v.classList.toggle("active",v.id===id));
- $$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
- setText("#pageTitle",names[id]);
-}
-function updateRange(){const range=$("#usageRange");if(range)setText("#rangeValue",range.value+" Min.");}
-function refreshNetwork(){
- const online=navigator.onLine;
- const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
- setText("#netState",online?"ONLINE":"OFFLINE");
- const ns=$("#netState");if(ns)ns.className="connection-state "+(online?"good":"bad");
- setText("#netDetail",(online?"Internetverbindung ist verfügbar.":"Der Browser meldet keine Internetverbindung.")+(c?.effectiveType?" · Verbindungstyp: "+c.effectiveType:""));
- setText("#mobileState",c?.type==="cellular"?"Mobilfunk erkannt":"Nicht eindeutig ermittelbar");
- setText("#mobileDetail",c?.type==="cellular"?"Der Browser meldet eine Mobilfunkverbindung.":"Internet ist "+(online?"verfügbar":"nicht verfügbar")+". Ob WLAN oder mobile Daten aktiv sind, kann dieser Browser nicht zuverlässig melden.");
-}
-function connectionLog(message){setText("#connectionLog",new Date().toLocaleTimeString("de-DE")+" · "+message);}
-window.addEventListener("vexora:alarm-log",e=>{const d=e.detail||{};log(d.title||"Cyber-Alarm",d.status||"INFO",d.detail||"");});
-function init(){
- const list=$("#checkList");
- if(list)list.innerHTML=checks.map((c,i)=>'<div class="check-row"><div><strong>'+String(i+1).padStart(2,"0")+' · '+c[0]+'</strong><p>'+c[1]+'</p></div><span class="check-result">BEREIT</span></div>').join("");
- setText("#statTotal",String(checks.length).padStart(2,"0"));
- setText("#demoClock",new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}));
- updateRange();refreshNetwork();
- $(".nav[data-view]").forEach(item=>item.addEventListener("click",event=>{event.preventDefault();go(item.dataset.view);}));
- document.addEventListener("click",async(event)=>{
-  const nav=event.target.closest("[data-view]");if(nav){event.preventDefault();go(nav.dataset.view);return;}
-  const goto=event.target.closest("[data-goto]");if(goto){event.preventDefault();go(goto.dataset.goto);return;}
-  const button=event.target.closest("button");if(!button)return;
-  if(button.id==="runScenario"){
-   const key=$("#scenario")?.value||"normal",mins=Number($("#usageRange")?.value||80),copy=scenarioText[key]||scenarioText.normal;
-   setText("#phoneState",copy[0]);setText("#phoneCopy",copy[1]);setText("#usageText",Math.floor(mins/60)+" Std. "+mins%60+" Min.");
-   const bar=$("#usageBar");if(bar)bar.style.width=Math.min(100,mins/180*100)+"%";
-   const status=key==="restricted"?"BLOCKIERT":"BESTANDEN",detail=copy[1]+" Nutzungszeit: "+mins+" Minuten.";
-   setText("#scenarioResult",status+" — "+detail);log("Szenario: "+($("#scenario option:checked")?.textContent||key),status,detail);return;
-  }
-  if(button.id==="resetScenario"){
-   if($("#scenario"))$("#scenario").value="normal";if($("#usageRange"))$("#usageRange").value=80;updateRange();
-   setText("#phoneState",scenarioText.normal[0]);setText("#phoneCopy",scenarioText.normal[1]);setText("#usageText","1 Std. 20 Min.");
-   const bar=$("#usageBar");if(bar)bar.style.width="44%";
-   setText("#scenarioResult","Simulator wurde auf den Ausgangszustand zurückgesetzt.");log("Simulator zurückgesetzt","BESTANDEN","Demo-Zustand auf Standard gesetzt.");return;
-  }
-  if(button.id==="exportReport"){
-   const data={product:"VEXORA iOS Security Lab",version:"1.1",environment:"local-simulation-only",exportedAt:new Date().toISOString(),notice:"Diese Ergebnisse betreffen ausschließlich die lokale Simulation und sind kein iOS-Sicherheitsnachweis.",results:logs};
-   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-   const a=document.createElement("a");a.href=url;a.download="vexora-ios-security-report.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
-  }
-  if(button.id==="refreshNetwork"||button.id==="refreshMobile"){refreshNetwork();connectionLog("Netzwerkstatus aktualisiert.");return;}
-  if(button.id==="connectBluetooth"){
-   if(!navigator.bluetooth){setText("#btState","NICHT UNTERSTÜTZT");setText("#btDetail","Dieser Browser bietet Web Bluetooth nicht an. Verwende einen kompatiblen Chromium-Browser auf einem unterstützten Gerät.");connectionLog("Bluetooth: Browserfunktion nicht verfügbar.");return;}
-   button.disabled=true;button.textContent="Suche läuft …";
-   try{const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true});setText("#btState","AUSGEWÄHLT");setText("#btDetail","Ausgewähltes Gerät: "+(device.name||"Unbenanntes Gerät")+". Ein Datenaustausch benötigt einen passenden GATT-Dienst.");connectionLog("Bluetooth-Gerät ausgewählt: "+(device.name||"Unbenannt"));}
-   catch(e){const msg=e.name==="NotFoundError"?"Kein Gerät ausgewählt.":e.name==="NotAllowedError"?"Auswahl wurde abgebrochen oder nicht erlaubt.":e.message;setText("#btState","NICHT VERBUNDEN");setText("#btDetail",msg);connectionLog("Bluetooth: "+msg);}
-   finally{button.disabled=false;button.textContent="Bluetooth-Gerät auswählen";}return;
-  }
-  if(button.id==="connectUsb"){
-   if(!navigator.usb){setText("#usbState","NICHT UNTERSTÜTZT");setText("#usbDetail","Dieser Browser stellt WebUSB nicht bereit. Auf iPhones/iPads ist WebUSB im Browser nicht verfügbar.");connectionLog("USB: Browserfunktion nicht verfügbar.");return;}
-   button.disabled=true;button.textContent="Suche läuft …";
-   try{const device=await navigator.usb.requestDevice({filters:[]});setText("#usbState","AUSGEWÄHLT");setText("#usbDetail","Ausgewähltes USB-Gerät: "+(device.productName||"Unbenanntes Gerät")+". Datenzugriff benötigt ein unterstütztes Geräteprotokoll.");connectionLog("USB-Gerät ausgewählt: "+(device.productName||"Unbenannt"));}
-   catch(e){const msg=e.name==="NotFoundError"?"Kein Gerät ausgewählt.":e.name==="SecurityError"?"USB-Zugriff durch Browser oder Gerät blockiert.":e.message;setText("#usbState","NICHT VERBUNDEN");setText("#usbDetail",msg);connectionLog("USB: "+msg);}
-   finally{button.disabled=false;button.textContent="USB-Gerät auswählen";}return;
-  }
- });
- $("#usageRange")?.addEventListener("input",updateRange);
- window.addEventListener("online",refreshNetwork);window.addEventListener("offline",refreshNetwork);
-}
+const rooms=[["Wohnzimmer","⌂","2 Geräte"],["Schlafzimmer","☾","1 Gerät"],["Küche","◇","1 Gerät"],["Flur","⇢","1 Gerät"],["Eingang","◎","1 Gerät"]];
+let devices=load("vx-devices",defaults),automations=load("vx-auto",[{name:"Licht am Abend",trigger:"Bei Sonnenuntergang",action:"Wohnzimmerlicht einschalten",on:true},{name:"Gute Nacht",trigger:"Um 22:30 Uhr",action:"Alle Demo-Lichter ausschalten",on:false}]),filter="all",selectedRoom="Wohnzimmer";
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function save(){localStorage.setItem("vx-devices",JSON.stringify(devices));localStorage.setItem("vx-auto",JSON.stringify(automations))}
+function toast(s){let t=$("#toast");if(!t)return;t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+function go(id){$$(".view").forEach(v=>v.classList.toggle("active",v.id===id));$$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===id));let n=$('.nav[data-view="'+id+'"]');$("#pageTitle").textContent=({overview:"Dein Zuhause",rooms:"Räume",devices:"Geräte",scenes:"Szenen",automations:"Automationen",energy:"Energie",settings:"Einstellungen"})[id]||"Dein Zuhause";window.scrollTo({top:0,behavior:"smooth"})}
+function deviceTile(d){return '<button class="tile" data-toggle="'+d.id+'"><b>'+(d.on?"● AN":"○ AUS")+'</b><span class="tile-icon">'+d.icon+'</span><h3>'+esc(d.name)+'</h3><p>'+esc(d.room)+' · '+esc(d.detail)+'</p><span class="tile-link">'+(d.on?"Ausschalten":"Einschalten")+' →</span></button>'}
+function render(){let q=$("#quickDevices");if(q)q.innerHTML=devices.slice(0,3).map(deviceTile).join("");let stat=$("#statDevices");if(stat)stat.textContent=devices.length;let active=$("#statActive");if(active)active.textContent=devices.filter(d=>d.on).length;let r=$("#overviewRooms");if(r)r.innerHTML=rooms.slice(0,3).map(roomCard).join("");let all=$("#allRooms");if(all)all.innerHTML=rooms.map(roomCard).join("");let grid=$("#deviceGrid");if(grid)grid.innerHTML=devices.filter(d=>filter==="all"||d.type===filter).map(d=>'<article class="device-card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="room-icon">'+d.icon+'</span><button class="switch '+(d.on?"on":"")+'" aria-label="'+(d.on?"Ausschalten":"Einschalten")+'" data-toggle="'+d.id+'"></button></div><h3>'+esc(d.name)+'</h3><p>'+esc(d.room)+' · '+esc(d.detail)+'</p><small class="'+(d.on?"good":"")+'">'+(d.on?"AKTIV":"AUSGESCHALTET")+' · LOKALE DEMO</small></article>').join("");renderRoom();renderAutos()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function roomCard(r){return '<button class="room-card" data-room="'+esc(r[0])+'"><span class="room-icon">'+r[1]+'</span><strong>'+r[0]+'</strong><p>'+devices.filter(d=>d.room===r[0]).length+' Demo-Geräte · '+r[2]+'</p></button>'}
+function renderRoom(){let el=$("#roomDetail");if(!el)return;let list=devices.filter(d=>d.room===selectedRoom);el.innerHTML='<div class="panel-head"><div><span class="eyebrow">ROOM CONTROL</span><h3>'+esc(selectedRoom)+'</h3></div><span class="badge">LOKALE DEMO</span></div>'+(list.length?'<div class="device-grid">'+list.map(d=>'<article class="device-card"><div style="display:flex;justify-content:space-between"><span>'+d.icon+' '+esc(d.name)+'</span><button class="switch '+(d.on?"on":"")+'" data-toggle="'+d.id+'"></button></div><p>'+esc(d.detail)+'</p></article>').join("")+'</div>':'<p class="muted">Noch keine Geräte in diesem Raum.</p>')}
+function renderAutos(){let el=$("#automationList");if(!el)return;el.innerHTML=automations.map((a,i)=>'<div class="automation-item"><div><strong>'+esc(a.name)+'</strong><p>'+esc(a.trigger)+' → '+esc(a.action)+' · DEMO</p></div><button class="switch '+(a.on?"on":"")+'" data-auto="'+i+'" aria-label="Automation umschalten"></button></div>').join("")||'<p class="muted">Noch keine Automationen angelegt.</p>'}
+function toggle(id){let d=devices.find(x=>x.id===id);if(!d)return;d.on=!d.on;save();render();toast(d.name+": "+(d.on?"Demo eingeschaltet":"Demo ausgeschaltet"))}
+function scene(key){let targets=devices.filter(d=>d.type==="light"||d.type==="plug");if(key==="arrive")targets.forEach(d=>{if(["Wohnzimmer","Flur"].includes(d.room))d.on=true});if(key==="leave"||key==="night")targets.forEach(d=>d.on=false);if(key==="relax")targets.forEach(d=>{d.on=d.room==="Wohnzimmer"});save();render();$("#sceneResult").textContent="Szene angewendet. Nur lokale Demo-Zustände wurden geändert.";toast("Demo-Szene aktiviert")}
+function init(){render();$("#energyChart").innerHTML=[55,76,45,88,64,72,48].map((h,i)=>'<span style="height:'+h+'%"><small>'+["Mo","Di","Mi","Do","Fr","Sa","So"][i]+'</small></span>').join("");document.addEventListener("click",e=>{let nav=e.target.closest("[data-view]");if(nav){go(nav.dataset.view);return}let gt=e.target.closest("[data-goto]");if(gt){go(gt.dataset.goto);return}let tg=e.target.closest("[data-toggle]");if(tg){toggle(tg.dataset.toggle);return}let rm=e.target.closest("[data-room]");if(rm){selectedRoom=rm.dataset.room;renderRoom();return}let au=e.target.closest("[data-auto]");if(au){let a=automations[Number(au.dataset.auto)];a.on=!a.on;save();renderAutos();toast("Automation "+(a.on?"aktiviert":"pausiert"));return}let f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;$$(".filter").forEach(b=>b.classList.toggle("active",b===f));render();return}let sc=e.target.closest("[data-scene]");if(sc){scene(sc.dataset.scene);return}if(e.target.id==="resetApp"){if(confirm("Alle lokalen Demo-Daten zurücksetzen?")){devices=defaults.map(d=>({...d}));automations=[];save();render();toast("Demo zurückgesetzt")}}if(e.target.id==="addDevice"){let name=prompt("Name des Demo-Geräts:");if(name&&name.trim()){devices.push({id:"custom-"+Date.now(),name:name.trim().slice(0,40),room:"Wohnzimmer",type:"plug",icon:"◇",on:false,detail:"Eigenes Demo-Gerät"});save();render();toast("Demo-Gerät hinzugefügt")}}});$("#createAutomation")?.addEventListener("click",()=>{let name=$("#automationName").value.trim();if(!name){toast("Bitte einen Namen eingeben.");return}let triggers={time:"Zu einer Uhrzeit",sunset:"Bei Sonnenuntergang",arrival:"Wenn ich nach Hause komme"},actions={lightsOn:"Wohnzimmerlicht einschalten",lightsOff:"Alle Demo-Lichter ausschalten",night:"Nachtmodus aktivieren"};automations.push({name,trigger:triggers[$("#automationTrigger").value],action:actions[$("#automationAction").value],on:true});$("#automationName").value="";save();renderAutos();toast("Demo-Automation gespeichert")});$("#aiForm")?.addEventListener("submit",e=>{e.preventDefault();let input=$("#aiInput"),chat=$("#aiChat"),v=input.value.trim();if(!v)return;chat.textContent="Du: "+v+" · VEXORA AI: Ich bin aktuell eine UI-Vorschau. Für echte KI-Antworten muss der KI-Dienst verbunden werden.";input.value=""});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
