@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VEXORA Smart Home</string>
+    <string name="vexora_accessibility_description">Erlaubt VEXORA, auf ausdrücklichen Sprachbefehl sichtbare Bedienelemente zu erkennen und einfache Bedienaktionen auf diesem Gerät auszuführen. Die Steuerung kann jederzeit in VEXORA oder in den Android-Einstellungen beendet werden.</string>
+</resources>
