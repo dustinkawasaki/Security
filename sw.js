@@ -1,4 +1,4 @@
-const CACHE="vexora-smart-home-v2";
+const CACHE="vexora-smart-home-v3";
 const ASSETS=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./vexora-icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("vexora-smart-home-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
