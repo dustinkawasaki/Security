@@ -1,16 +1,109 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b14"><meta name="description" content="VEXORA iOS Security Lab – sichere, autorisierte Tests für Bildschirmzeit-Schutzmechanismen."><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><title>VEXORA · Security Lab</title></head>
-<body><div class="app"><aside class="sidebar"><a class="brand" href="#"><span class="brandmark">V</span><span>VEXORA<small>SECURITY LAB</small></span></a><div class="nav-caption">LABOR</div><nav><button class="nav active" data-view="overview"><span>◫</span> Übersicht</button><button class="nav" data-view="connections"><span>⌘</span> Verbindungen</button><button class="nav" data-view="bluetoothlab"><span>ᛒ</span> Bluetooth Lab</button><button class="nav" data-view="cyberalarm"><span>⚠</span> Cyber-Alarm</button><button class="nav" data-view="simulator"><span>▣</span> Test-Simulator</button><button class="nav" data-view="checks"><span>⌁</span> Sicherheitschecks</button><button class="nav" data-view="report"><span>▤</span> Prüfbericht</button></nav><div class="side-foot"><span class="status-dot"></span><span>Lokaler Testmodus</span><p>Keine Verbindung zu echten iPhone-Sperren.</p></div></aside>
-<main><header><div><div class="kicker">CONTROL CENTER / IOS</div><h1 id="pageTitle">Sicherheitsübersicht</h1></div><div class="top-pill"><span class="status-dot"></span> TESTUMGEBUNG</div></header>
-<section class="view active" id="overview"><div class="hero"><div><div class="kicker">VEXORA SECURITY RESEARCH</div><h2>Schutz prüfen.<br><em>Sicherheit verstehen.</em></h2><p>Eine kontrollierte Umgebung, um Bildschirmzeit-Szenarien, Berechtigungen und Schutzreaktionen nachvollziehbar zu testen – ohne echte Gerätesperren zu verändern.</p><button class="primary" data-goto="simulator">Testumgebung öffnen <span>↗</span></button></div><div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="chip">V<span>·</span></div><div class="scanline"></div><small>DEVICE INTEGRITY<br>SIMULATION READY</small></div></div>
-<div class="stats"><article class="stat"><span>TESTFÄLLE</span><strong id="statTotal">06</strong><small>Lokale Szenarien</small></article><article class="stat"><span>LETZTER LAUF</span><strong id="statRun">—</strong><small>Wird lokal gehalten</small></article><article class="stat"><span>ECHTGERÄT</span><strong class="green">NICHT VERBUNDEN</strong><small>Keine iPhone-Steuerung</small></article></div>
-<div class="section-head"><div><div class="kicker">STARTPUNKTE</div><h3>Was möchtest du untersuchen?</h3></div></div><div class="tiles"><button class="tile" data-goto="simulator"><b>01</b><span class="tile-icon">▣</span><h3>Bildschirmzeit simulieren</h3><p>Limits, Auszeit und App-Freigaben in einer sicheren Demo testen.</p><span class="tile-link">Simulator öffnen →</span></button><button class="tile" data-goto="checks"><b>02</b><span class="tile-icon">⌁</span><h3>Schutzmechanismen prüfen</h3><p>Autorisierung, Zustandswechsel und Protokollierung kontrollieren.</p><span class="tile-link">Checks ansehen →</span></button><button class="tile" data-goto="report"><b>03</b><span class="tile-icon">▤</span><h3>Prüfbericht erstellen</h3><p>Ergebnisse auswerten und als JSON exportieren.</p><span class="tile-link">Bericht öffnen →</span></button></div>
-<div class="notice"><strong>Wichtige technische Grenze</strong><p>Eine Website oder PWA kann Apples Bildschirmzeit nicht direkt verwalten oder deren Schutz umgehen. Echte, autorisierte Bildschirmzeit-Integration benötigt eine native iOS-App mit Apples FamilyControls-, ManagedSettings- und DeviceActivity-APIs sowie die nötigen Apple-Berechtigungen.</p></div></section>
-<section class="view" id="connections"><div class="intro"><div class="kicker">DEVICE LINK / 00</div><h2>Verbindungen</h2><p>Verbindungsstatus prüfen und unterstützte Geräte nach deiner Freigabe auswählen. Die App verbindet sich nicht heimlich mit anderen Geräten.</p></div><div class="connection-grid"><article class="connection-card"><div class="connection-icon">⌁</div><div class="connection-title"><h3>WLAN / Internet</h3><span class="connection-state" id="netState">Wird geprüft …</span></div><p id="netDetail">Prüfe Netzwerkstatus.</p><button class="secondary" id="refreshNetwork">Status aktualisieren</button></article><article class="connection-card"><div class="connection-icon">ᛒ</div><div class="connection-title"><h3>Bluetooth</h3><span class="connection-state" id="btState">Browserprüfung</span></div><p id="btDetail">Bluetooth-Geräte können nur in unterstützten Browsern und nach deiner Auswahl angefragt werden.</p><button class="primary" id="connectBluetooth">Bluetooth-Gerät auswählen</button></article><article class="connection-card"><div class="connection-icon">↯</div><div class="connection-title"><h3>USB-C / USB</h3><span class="connection-state" id="usbState">Browserprüfung</span></div><p id="usbDetail">USB-Zugriff hängt von Browser, Betriebssystem und Geräteprotokoll ab. USB-C allein garantiert keine Steuerungsmöglichkeit.</p><button class="primary" id="connectUsb">USB-Gerät auswählen</button></article><article class="connection-card"><div class="connection-icon">◉</div><div class="connection-title"><h3>Mobile Daten</h3><span class="connection-state" id="mobileState">Nicht eindeutig ermittelbar</span></div><p id="mobileDetail">Die App kann Internetzugang erkennen, aber nicht auf jedem Handy sicher unterscheiden, ob WLAN oder Mobilfunk verwendet wird.</p><button class="secondary" id="refreshMobile">Verbindung prüfen</button></article></div><div class="panel connection-log"><div class="panel-head"><h3>Verbindungsprotokoll</h3><span class="badge">LOKAL</span></div><div id="connectionLog" class="empty">Noch keine Geräteauswahl angefragt.</div></div><div class="notice"><strong>Was diese Verbindungen leisten</strong><p>WLAN und mobile Daten stellen Internetverbindung bereit. Bluetooth und USB können – falls das Gerät und der Browser passende Schnittstellen anbieten – mit ausdrücklich ausgewählten Zubehörgeräten kommunizieren. Sie können nicht einfach Apples Bildschirmzeit auf einem anderen iPhone fernsteuern. Für eine echte iOS-Steuerung muss die autorisierte native VEXORA-App auf dem jeweiligen iPhone laufen.</p></div></section>
-<section class="view" id="bluetoothlab"><div class="intro"><div class="kicker">BLUETOOTH / LAB 05</div><h2>VEXORA Bluetooth Lab</h2><p>Suche nach BLE-Geräten in der Nähe und prüfe eine ausdrücklich ausgewählte Verbindung. Es werden keine fremden Apps oder Systeme gesteuert.</p></div><div class="connection-grid"><article class="connection-card"><div class="connection-icon">ᛒ</div><div class="connection-title"><h3>BLE-Gerätesuche</h3><span class="connection-state" id="bleState">BEREIT</span></div><p id="bleDetail">Starte die Gerätesuche. Dein Browser zeigt nur Geräte, die du im Auswahlfenster auswählst.</p><button class="primary" id="bleScan">Bluetooth-Gerät suchen</button><button class="secondary" id="bleDisconnect" disabled style="margin-left:7px">Trennen</button></article><article class="connection-card"><div class="connection-icon">⌘</div><div class="connection-title"><h3>Gerätestatus</h3><span class="connection-state" id="bleDeviceState">KEIN GERÄT</span></div><p id="bleDeviceInfo">Noch kein Gerät verbunden.</p><button class="secondary" id="bleReadInfo" disabled>Geräteinfos prüfen</button></article></div><div class="panel connection-log" style="margin-top:15px"><div class="panel-head"><h3>VEXORA Terminal</h3><span class="badge">LOKALES PROTOKOLL</span></div><div id="bleTerminal" class="terminal" role="log" aria-live="polite"><div class="terminal-line"><span class="terminal-time">[bereit]</span> VEXORA BLE LAB initialisiert.</div><div class="terminal-line"><span class="terminal-time">[info]</span> Keine Verbindung aktiv.</div></div><div class="terminal-compose"><input id="bleMessage" maxlength="120" placeholder="Lokale Testnotiz eingeben …" aria-label="Lokale Testnotiz"><button class="secondary" id="bleAddNote">Notiz protokollieren</button></div></div><div class="notice"><strong>Kompatibilität und Grenzen</strong><p>Web Bluetooth ist vor allem in unterstützten Chromium-Browsern verfügbar und wird von iOS Safari nicht unterstützt. Eine BLE-Verbindung allein kann keine Alarmmeldung auf einem anderen iPhone anzeigen. Dafür braucht das Zielgerät eine passende native VEXORA-App mit eigener, sicherer Nachrichtenfunktion. Dieses Labor sendet keine versteckten Befehle und löst keine Fernalarme aus.</p></div></section>
-<section class="view" id="cyberalarm"><div class="intro"><div class="kicker">CONTROLLED ALERT / 04</div><h2>VEXORA Cyber-Alarm</h2><p>Ein klar gekennzeichneter, lokaler Alarm zur Demonstration von Warnmeldungen. Er behauptet nicht, echte Schadsoftware gefunden zu haben.</p></div><div class="panel alarm-panel"><div class="alarm-banner"><span class="alarm-pulse"></span><div><strong>SIMULIERTE BEDROHUNG</strong><small>Nur Demo – kein echter Virenscan</small></div></div><div class="alarm-message"><div class="alarm-symbol">!</div><h3 id="alarmHeadline">Sicherheitswarnung bereit</h3><p id="alarmDescription">Starte den kontrollierten Alarm, um drei Demo-Warnungen und einen kurzen Signalton anzuzeigen.</p></div><div class="alarm-errors" id="alarmErrors"><div class="empty">Noch keine Warnungen erzeugt.</div></div><div class="alarm-actions"><button class="primary" id="startCyberAlarm">Alarm starten</button><button class="secondary" id="stopCyberAlarm" disabled>Alarm stoppen</button></div><p class="fineprint">Der Signalton dauert höchstens wenige Sekunden. Es werden keine Tabs geöffnet, keine Systemmeldungen erzeugt und keine anderen Apps gesteuert.</p></div></section>
-<section class="view" id="simulator"><div class="intro"><div class="kicker">SANDBOX / 01</div><h2>Bildschirmzeit-Simulator</h2><p>Alle Schalter und Zustände auf dieser Seite sind künstlich. Sie verändern keine Einstellungen auf einem iPhone.</p></div><div class="sim-layout"><div class="panel"><div class="panel-head"><div><span class="eyebrow">DEMO DEVICE</span><h3>iPhone-Testprofil</h3></div><span class="badge">SIMULIERT</span></div><div class="phone"><div class="phone-island"></div><div class="phone-time" id="demoClock">09:41</div><div class="phone-label">BILDSCHIRMZEIT</div><div class="phone-title" id="phoneState">Alles im grünen Bereich</div><div class="phone-copy" id="phoneCopy">Dein simuliertes Gerät ist innerhalb des Testlimits.</div><div class="usage"><div><span>Heute verwendet</span><b id="usageText">1 Std. 20 Min.</b></div><div class="bar"><i id="usageBar"></i></div><small>von 3 Std. Demo-Limit</small></div><div class="app-icons"><span>◎<small>Social</small></span><span>♫<small>Music</small></span><span>◇<small>Games</small></span><span>▣<small>Video</small></span></div><div class="phone-foot">VEXORA LAB · NUR SIMULATION</div></div></div>
-<div class="panel controls"><div class="panel-head"><div><span class="eyebrow">SCENARIO CONTROLS</span><h3>Testzustand einstellen</h3></div></div><label class="field-label" for="scenario">Testszenario</label><select id="scenario"><option value="normal">Normale Nutzung</option><option value="limit">Tageslimit erreicht</option><option value="downtime">Auszeit aktiv</option><option value="approval">App benötigt Freigabe</option><option value="restricted">Änderung nicht autorisiert</option></select><label class="field-label" for="usageRange">Simulierte Nutzungszeit <b id="rangeValue">80 Min.</b></label><input id="usageRange" type="range" min="0" max="240" value="80"><div class="control-actions"><button class="primary" id="runScenario">Szenario ausführen</button><button class="secondary" id="resetScenario">Zurücksetzen</button></div><div class="result" id="scenarioResult" aria-live="polite">Bereit. Wähle ein Szenario und starte den Test.</div></div></div></section>
-<section class="view" id="checks"><div class="intro"><div class="kicker">VALIDATION / 02</div><h2>Sicherheitschecks</h2><p>Prüfe, ob die Demo-App erwartete Schutzreaktionen korrekt abbildet.</p></div><div class="check-list" id="checkList"></div><div class="notice"><strong>Hinweis zum Testumfang</strong><p>Die Checks prüfen nur die Logik dieser Sandbox. Sie sind kein Penetrationstest von iOS und belegen keine Schwachstelle in Apple-Bildschirmzeit.</p></div></section>
-<section class="view" id="report"><div class="intro"><div class="kicker">AUDIT / 03</div><h2>Prüfbericht</h2><p>Alle Ergebnisse bleiben in dieser Browser-Sitzung. Exportiere sie bei Bedarf als JSON-Datei.</p></div><div class="report-summary"><div><span class="eyebrow">LETZTES ERGEBNIS</span><strong id="reportStatus">Noch kein Test ausgeführt</strong></div><button class="primary" id="exportReport">Bericht exportieren ↓</button></div><div class="panel"><div class="panel-head"><h3>Testprotokoll</h3><span class="badge" id="logCount">0 EINTRÄGE</span></div><div id="logList" class="log-list"><div class="empty">Noch keine Tests protokolliert.</div></div></div><p class="fineprint">Ein „Bestanden“ bedeutet nur, dass die simulierte Regel wie vorgesehen reagiert hat. Es ist keine Zertifizierung und kein Nachweis über die Sicherheit eines echten Geräts.</p></section>
-<footer>VEXORA iOS SECURITY LAB <span>BUILD 1.0 · LOCAL SANDBOX</span></footer></main></div><div class="ble-modal" id="bleConsoleModal" hidden aria-hidden="true"><div class="ble-console"><div class="ble-console-head"><div><span class="ble-live-dot"></span> VEXORA / BLE DIAGNOSTICS <small>LOCAL SESSION</small></div><button id="bleConsoleClose" class="ble-close" aria-label="Fenster schließen">×</button></div><div class="ble-console-screen"><div class="ble-console-title">SECURE DEVICE SESSION</div><div class="ble-console-sub">LIVE DIAGNOSTICS · READ-ONLY CHECKS</div><div class="ble-console-code" id="bleConsoleCode"><div><i>[00:00:00]</i> Initialisiere sichere Diagnosesitzung …</div><div><i>[00:00:01]</i> Prüfe BLE-Verbindungsstatus …</div><div><i>[00:00:02]</i> Warte auf Geräteinformationen …</div></div><div class="ble-console-foot"><span>● VERBUNDEN</span><span>KEINE SYSTEMBEFEHLE</span></div></div><p>Dieses Fenster zeigt lokale Verbindungsdiagnosen. Es nutzt keine Sicherheitslücken und steuert keine fremden Apps oder iOS-Funktionen.</p></div></div><script src="app.js"></script><script src="bluetooth-lab.js"></script><script src="cyber-alarm.js"></script></body></html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<meta name="description" content="VEXORA Smart Home – eine zentrale Oberfläche für Räume, Geräte, Szenen und Automatisierungen.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<title>VEXORA · Smart Home</title>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <a class="brand" href="#" aria-label="VEXORA Smart Home Startseite"><span class="brandmark">V</span><span>VEXORA<small>SMART HOME</small></span></a>
+  <div class="nav-caption">ZENTRALE</div>
+  <nav aria-label="Hauptnavigation">
+    <button class="nav active" data-view="overview"><span>⌂</span> Übersicht</button>
+    <button class="nav" data-view="rooms"><span>▦</span> Räume</button>
+    <button class="nav" data-view="devices"><span>◈</span> Geräte</button>
+    <button class="nav" data-view="scenes"><span>✧</span> Szenen</button>
+    <button class="nav" data-view="automations"><span>⟳</span> Automationen</button>
+    <button class="nav" data-view="energy"><span>ϟ</span> Energie</button>
+    <button class="nav" data-view="settings"><span>⚙</span> Einstellungen</button>
+  </nav>
+  <div class="side-foot"><span class="status-dot"></span><span>Lokaler Demo-Modus</span><p>Schalter und Szenen werden zunächst nur in dieser App simuliert.</p></div>
+</aside>
+<main>
+<header>
+  <div><div class="kicker">HOME / CONTROL CENTER</div><h1 id="pageTitle">Dein Zuhause</h1></div>
+  <div class="top-pill"><span class="status-dot"></span> <span id="headerStatus">DEMO AKTIV</span></div>
+</header>
+
+<section class="view active" id="overview">
+  <div class="hero">
+    <div><div class="kicker">WILLKOMMEN ZUHAUSE</div><h2>Dein Zuhause.<br><em>Deine Kontrolle.</em></h2>
+      <p>Behalte Räume, Beleuchtung, Klima und Automationen an einem Ort im Blick. Verbundene Geräte und echte Fernsteuerung werden später über passende Schnittstellen ergänzt.</p>
+      <button class="primary" data-goto="devices">Geräte ansehen <span>↗</span></button>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="house">⌂</div><div class="scanline"></div><small>VEXORA HOME<br>CONTROL SYSTEM</small></div>
+  </div>
+  <div class="stats">
+    <article class="stat"><span>GERÄTE</span><strong id="statDevices">6</strong><small>Lokale Demo-Geräte</small></article>
+    <article class="stat"><span>AKTIV</span><strong id="statActive">3</strong><small>Schalter eingeschaltet</small></article>
+    <article class="stat"><span>ENERGIE HEUTE</span><strong id="statEnergy">4,8 kWh</strong><small>Beispielwert · simuliert</small></article>
+  </div>
+  <div class="section-head"><div><div class="kicker">SCHNELLZUGRIFF</div><h3>Steuerung auf einen Blick</h3></div><button class="text-button" data-goto="rooms">Alle Räume →</button></div>
+  <div class="quick-grid" id="quickDevices"></div>
+  <div class="section-head"><div><div class="kicker">DEIN ZUHAUSE</div><h3>Räume</h3></div><button class="text-button" data-goto="rooms">Mehr anzeigen →</button></div>
+  <div class="room-grid" id="overviewRooms"></div>
+  <div class="notice"><strong>Aktueller Entwicklungsstand</strong><p>Diese Version ist eine funktionsfähige lokale Oberfläche. Die Schalter ändern den App-Zustand und speichern ihn auf diesem Gerät. Sie schalten noch keine echten Lampen, Steckdosen, Thermostate oder Kameras. Dafür müssen später konkrete Geräte und kompatible Integrationen eingerichtet werden.</p></div>
+</section>
+
+<section class="view" id="rooms">
+  <div class="intro"><div class="kicker">HOME AREAS / 01</div><h2>Räume</h2><p>Wähle einen Raum und steuere die dort hinterlegten Demo-Geräte.</p></div>
+  <div class="room-grid" id="allRooms"></div>
+  <div class="panel room-detail" id="roomDetail"><div class="empty">Wähle einen Raum aus.</div></div>
+</section>
+
+<section class="view" id="devices">
+  <div class="intro"><div class="kicker">CONNECTED HARDWARE / 02</div><h2>Geräte</h2><p>Alle Geräte an einem Ort. Aktuell sind Beispielgeräte hinterlegt; echte Verbindungen benötigen eine unterstützte Integration.</p></div>
+  <div class="toolbar"><div class="filter-pills" id="deviceFilters"><button class="filter active" data-filter="all">Alle</button><button class="filter" data-filter="light">Licht</button><button class="filter" data-filter="climate">Klima</button><button class="filter" data-filter="plug">Steckdosen</button><button class="filter" data-filter="security">Sicherheit</button></div><button class="primary" id="addDevice">＋ Gerät hinzufügen</button></div>
+  <div class="device-grid" id="deviceGrid"></div>
+  <div class="notice"><strong>Geräte verbinden</strong><p>Bluetooth oder WLAN allein reicht nicht für eine universelle Smart-Home-Steuerung. Je nach Gerät wird beispielsweise Matter, MQTT, eine Hersteller-API oder ein lokaler Hub benötigt. VEXORA zeigt den Verbindungsstatus erst dann als echt an, wenn eine Integration tatsächlich eingerichtet und geprüft wurde.</p></div>
+</section>
+
+<section class="view" id="scenes">
+  <div class="intro"><div class="kicker">HOME PRESETS / 03</div><h2>Szenen</h2><p>Mit einem Klick mehrere Einstellungen als lokale Demo anwenden.</p></div>
+  <div class="scene-grid">
+    <button class="scene-card" data-scene="arrive"><span class="scene-icon">⌂</span><strong>Ich bin zuhause</strong><small>Licht im Wohnzimmer und Flur einschalten.</small><b>Szene starten →</b></button>
+    <button class="scene-card" data-scene="leave"><span class="scene-icon">⇢</span><strong>Haus verlassen</strong><small>Demo-Lichter und Steckdosen ausschalten.</small><b>Szene starten →</b></button>
+    <button class="scene-card" data-scene="night"><span class="scene-icon">☾</span><strong>Gute Nacht</strong><small>Wohnbereiche ausschalten und Nachtmodus aktivieren.</small><b>Szene starten →</b></button>
+    <button class="scene-card" data-scene="relax"><span class="scene-icon">♫</span><strong>Entspannen</strong><small>Gemütliche Lichtstimmung simulieren.</small><b>Szene starten →</b></button>
+  </div>
+  <div class="result" id="sceneResult" aria-live="polite">Noch keine Szene gestartet.</div>
+</section>
+
+<section class="view" id="automations">
+  <div class="intro"><div class="kicker">RULE ENGINE / 04</div><h2>Automationen</h2><p>Lege fest, welche Abläufe VEXORA später automatisch ausführen soll. Die Regeln in dieser Version sind lokale Beispiele.</p></div>
+  <div class="automation-list" id="automationList"></div>
+  <div class="panel automation-create"><div class="panel-head"><div><span class="eyebrow">NEW ROUTINE</span><h3>Neue Automation</h3></div><span class="badge">DEMO</span></div>
+    <label class="field-label" for="automationName">Name</label><input id="automationName" maxlength="48" placeholder="z. B. Licht am Abend">
+    <label class="field-label" for="automationTrigger">Auslöser</label><select id="automationTrigger"><option value="time">Zu einer Uhrzeit</option><option value="sunset">Bei Sonnenuntergang</option><option value="arrival">Wenn ich nach Hause komme</option></select>
+    <label class="field-label" for="automationAction">Aktion</label><select id="automationAction"><option value="lightsOn">Wohnzimmerlicht einschalten</option><option value="lightsOff">Alle Demo-Lichter ausschalten</option><option value="night">Nachtmodus aktivieren</option></select>
+    <button class="primary" id="createAutomation">Automation speichern</button>
+  </div>
+</section>
+
+<section class="view" id="energy">
+  <div class="intro"><div class="kicker">POWER MONITOR / 05</div><h2>Energie</h2><p>Beispielhafte Übersicht zum Energieverbrauch. Die Werte sind Platzhalter und stammen nicht von einem echten Stromzähler.</p></div>
+  <div class="energy-summary"><article class="stat"><span>HEUTE</span><strong>4,8 kWh</strong><small>Simulierter Verbrauch</small></article><article class="stat"><span>DURCHSCHNITT</span><strong>5,2 kWh</strong><small>Demo der letzten 7 Tage</small></article><article class="stat"><span>AKTUELLE LAST</span><strong>620 W</strong><small>Beispielwert</small></article></div>
+  <div class="panel"><div class="panel-head"><div><span class="eyebrow">WEEKLY OVERVIEW</span><h3>Verbrauch der letzten 7 Tage</h3></div><span class="badge">SIMULIERT</span></div><div class="chart" id="energyChart" role="img" aria-label="Beispielhafte Balkengrafik des Energieverbrauchs"></div></div>
+  <div class="notice"><strong>Echte Messwerte</strong><p>Für echte Energieanzeigen braucht VEXORA einen kompatiblen Zwischenstecker, Stromzähler oder eine Datenquelle des Energieanbieters. Die Demo-Werte dürfen nicht als Messwerte verwendet werden.</p></div>
+</section>
+
+<section class="view" id="settings">
+  <div class="intro"><div class="kicker">SYSTEM / 06</div><h2>Einstellungen</h2><p>Grundlegende Einstellungen für diese VEXORA Smart-Home-Oberfläche.</p></div>
+  <div class="settings-grid">
+    <article class="panel"><div class="panel-head"><h3>App-Status</h3><span class="badge">LOKAL</span></div><p class="muted">Die Oberfläche läuft im lokalen Demo-Modus. Änderungen werden im Browser auf diesem Gerät gespeichert.</p><div class="setting-row"><span>Lokale Speicherung</span><b class="good">AKTIV</b></div><div class="setting-row"><span>Echte Geräteverbindung</span><b>NICHT EINGERICHTET</b></div><div class="setting-row"><span>VEXORA AI</span><b>GEPLANT</b></div></article>
+    <article class="panel"><div class="panel-head"><h3>Demo zurücksetzen</h3></div><p class="muted">Setzt Geräte, Szenenstatus und selbst erstellte Demo-Automationen auf den Ausgangszustand zurück.</p><button class="danger" id="resetApp">Alle Demo-Daten zurücksetzen</button></article>
+  </div>
+</section>
+<footer>VEXORA SMART HOME <span>BUILD 2.0 · LOCAL DEMO</span></footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
