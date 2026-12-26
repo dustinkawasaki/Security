@@ -1,28 +1,26 @@
-# VEXORA iOS Security Lab
+# VEXORA Smart Home
 
-Neuer Projektzweck: kontrollierte, autorisierte Tests rund um Bildschirmzeit und iOS-Schutzmechanismen. Die frühere Kamera-/Alarm-App wurde durch eine eigenständige Sandbox ersetzt.
+VEXORA Smart Home is being developed as a phone-first Android assistant with a separate web/PWA dashboard.
 
-## Aktueller Stand
-- Responsive Web-App/PWA mit Übersicht, Simulator, Sicherheitscheckliste und JSON-Prüfbericht.
-- Simulierte Bildschirmzeit-Szenarien: normales Nutzungsverhalten, Tageslimit, Auszeit, Freigabeanforderung und abgelehnte nicht autorisierte Änderung.
-- Testprotokoll bleibt lokal in der aktuellen Sitzung.
-- Keine Kamera-, Mikrofon-, Discord-, Supabase- oder Tracking-Integration.
-- Keine echte iPhone-Sperre wird verändert oder umgangen.
+## Android app (early prototype)
 
-## Wichtige iOS-Grenze
-Eine PWA kann Apples Bildschirmzeit nicht direkt steuern. Für eine echte, autorisierte iOS-Integration ist eine native iOS-App erforderlich. Apples Frameworks:
-- FamilyControls: Autorisierung und Auswahl von Apps/Kategorien.
-- ManagedSettings: autorisierte Einschränkungen verwalten.
-- DeviceActivity: Nutzungsaktivitäten und Schwellenwerte überwachen.
+The native Android project lives in `android/app`. The first prototype includes:
+- German speech input through Android speech recognition.
+- Text-to-speech replies.
+- A user-enabled Android Accessibility Service.
+- A visible on-screen banner while phone-control mode is active, with a STOPP button.
+- Basic commands to open selected apps, scroll, go back, and read accessible text from the current screen.
 
-Die Verfügbarkeit und nötigen Entitlements müssen in Apples Developer-Umgebung geprüft werden. Die App darf keine Schutzmechanismen heimlich umgehen oder ohne Zustimmung verändern.
+This is an early prototype, not a finished all-purpose phone agent. The wake phrase “Hey VEXORA” with continuous background listening is not implemented yet. Speech input currently starts when the user taps the microphone button. Some apps and protected screens do not expose readable content to Android accessibility services.
 
-## Projektstruktur
-- index.html – Oberfläche
-- style.css – Design und responsive Layout
-- app.js – lokale Simulator- und Prüfbericht-Logik
-- manifest.webmanifest / sw.js – PWA-Metadaten und Offline-Cache
-- ios/VexoraLab/ContentView.swift – Startgerüst für eine native iOS-Oberfläche
+## Permissions and safety
 
-## Starten
-Die Web-App kann über GitHub Pages veröffentlicht werden. Lokal genügt ein statischer Webserver. Für native iOS-Entwicklung werden Xcode und ein Mac benötigt.
+The user must manually enable VEXORA Handy-Steuerung in Android Settings. The service only performs commands after the user activates control mode. Stop it at any time using the visible STOPP button or the app. Message sending, purchases, account changes, and other sensitive actions are not automated in this prototype and must remain under the user's direct control.
+
+## Build without a PC
+
+GitHub Actions builds a debug APK in the cloud. Open the repository's **Actions** tab, choose **Build VEXORA Android APK**, and run the workflow. Download the artifact named `vexora-smart-home-debug-apk` from the completed run. No computer needs to stay on; the APK can be downloaded on an Android phone.
+
+## Existing web app
+
+The root `index.html`, `app.js`, and `style.css` files remain the browser/PWA interface. Its smart-home device controls are local demonstrations until real device integrations are configured.
