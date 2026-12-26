@@ -1,0 +1,204 @@
+package com.vexora.smarthome
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import java.util.Locale
+
+class MainActivity : Activity(), TextToSpeech.OnInitListener {
+    private var recognizer: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
+    private lateinit var statusView: TextView
+    private lateinit var resultView: TextView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        tts = TextToSpeech(this, this)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 48, 32, 32)
+            setBackgroundColor(0xFF090B14.toInt())
+        }
+        val title = TextView(this).apply {
+            text = "VEXORA"
+            textSize = 30f
+            setTextColor(0xFFB99AFF.toInt())
+            gravity = Gravity.CENTER
+        }
+        val subtitle = TextView(this).apply {
+            text = "SMART HOME · ANDROID CONTROL"
+            textSize = 12f
+            setTextColor(0xFFB8B8C8.toInt())
+            gravity = Gravity.CENTER
+        }
+        statusView = TextView(this).apply {
+            text = "Steuerung ist ausgeschaltet."
+            textSize = 16f
+            setTextColor(0xFFFFFFFF.toInt())
+            setPadding(0, 36, 0, 20)
+        }
+        resultView = TextView(this).apply {
+            text = "VEXORA ist bereit. Aktuell steuerst du sie über die Mikrofon-Schaltfläche."
+            textSize = 15f
+            setTextColor(0xFFD8D8E2.toInt())
+            setPadding(0, 12, 0, 28)
+        }
+
+        root.addView(title)
+        root.addView(subtitle)
+        root.addView(statusView)
+        root.addView(resultView)
+        root.addView(makeButton("Bedienungshilfe einrichten") {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        })
+        root.addView(makeButton("Steuerungsmodus aktivieren / stoppen") {
+            val service = VexoraAccessibilityService.instance
+            if (service == null) {
+                resultView.text = "Aktiviere zuerst „VEXORA Handy-Steuerung“ in den Android-Bedienungshilfen."
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } else {
+                if (service.isControlModeActive()) {
+                    service.stopControlMode()
+                    statusView.text = "Steuerung ist ausgeschaltet."
+                } else {
+                    service.startControlMode()
+                    statusView.text = "VEXORA steuert dein Handy."
+                }
+            }
+        })
+        root.addView(makeButton("Sprachbefehl sprechen") { listenOnce() })
+        root.addView(makeButton("Stopp") {
+            VexoraAccessibilityService.instance?.stopControlMode()
+            statusView.text = "Steuerung ist ausgeschaltet."
+            resultView.text = "Steuerungsmodus beendet."
+        })
+        setContentView(root)
+        refreshStatus()
+    }
+
+    private fun makeButton(label: String, action: () -> Unit): Button =
+        Button(this).apply {
+            text = label
+            isAllCaps = false
+            setOnClickListener { action() }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 12 }
+        }
+
+    private fun listenOnce() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 41)
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            resultView.text = "Die Android-Spracherkennung ist auf diesem Gerät nicht verfügbar."
+            return
+        }
+        recognizer?.destroy()
+        recognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+            setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {
+                    resultView.text = "Ich höre zu …"
+                }
+                override fun onResults(results: Bundle?) {
+                    val command = results
+                        ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull().orEmpty()
+                    if (command.isBlank()) {
+                        resultView.text = "Ich habe keinen Befehl erkannt."
+                    } else {
+                        resultView.text = "Du: $command"
+                        handleCommand(command)
+                    }
+                }
+                override fun onError(error: Int) {
+                    resultView.text = "Spracherkennung beendet (Fehler $error). Versuche es erneut."
+                }
+                override fun onBeginningOfSpeech() {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+                override fun onPartialResults(partialResults: Bundle?) {}
+                override fun onRmsChanged(rmsdB: Float) {}
+            })
+            startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE")
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            })
+        }
+    }
+
+    private fun handleCommand(command: String) {
+        val service = VexoraAccessibilityService.instance
+        val normalized = command.lowercase(Locale.GERMAN)
+        if (normalized.contains("steuer mein handy") || normalized.contains("steuerung starten")) {
+            if (service == null) {
+                resultView.text = "Bitte aktiviere zuerst die VEXORA-Bedienungshilfe."
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } else {
+                service.startControlMode()
+                statusView.text = "VEXORA steuert dein Handy."
+                speak("Steuerungsmodus aktiviert.")
+            }
+            return
+        }
+        if (normalized == "stopp" || normalized.contains("steuerung stoppen")) {
+            service?.stopControlMode()
+            statusView.text = "Steuerung ist ausgeschaltet."
+            speak("Steuerung beendet.")
+            return
+        }
+        if (service == null || !service.isControlModeActive()) {
+            resultView.text = "Aktiviere zuerst den Steuerungsmodus."
+            return
+        }
+        val answer = service.executeCommand(command)
+        resultView.text = answer
+        speak(answer)
+    }
+
+    private fun speak(text: String) {
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "vexora-response")
+    }
+
+    private fun refreshStatus() {
+        statusView.text = if (VexoraAccessibilityService.instance?.isControlModeActive() == true) {
+            "VEXORA steuert dein Handy."
+        } else {
+            "Steuerung ist ausgeschaltet."
+        }
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) tts?.language = Locale.GERMAN
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 41 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            listenOnce()
+        }
+    }
+
+    override fun onDestroy() {
+        recognizer?.destroy()
+        tts?.shutdown()
+        super.onDestroy()
+    }
+}
