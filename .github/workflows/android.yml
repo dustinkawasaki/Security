@@ -1,4 +1,4 @@
-name: Build VEXORA Android APK
+name: Build VEXORA Android app
 
 on:
   workflow_dispatch:
@@ -39,12 +39,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Upload APK
+      - name: Build installable debug APK and release bundle
+        run: gradle assembleDebug bundleRelease
+      - name: Upload Android files
         uses: actions/upload-artifact@v4
         with:
-          name: vexora-smart-home-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: vexora-android-builds
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
