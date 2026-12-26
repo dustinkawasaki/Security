@@ -1,1 +1,12 @@
-{"name":"VEXORA Smart Home","short_name":"VEXORA Home","description":"VEXORA Smart Home Control Center","start_url":"./","display":"standalone","background_color":"#080910","theme_color":"#080910","lang":"de"}
+{
+  "name": "VEXORA Smart Home",
+  "short_name": "VEXORA",
+  "description": "VEXORA – dein persönlicher Android- und Smart-Home-Assistent.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080910",
+  "theme_color": "#090b14",
+  "lang": "de",
+  "icons": [{"src":"./vexora-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
