@@ -65,3 +65,19 @@ p,h1,h2,h3,strong,small{overflow-wrap:anywhere}
   .ai-form .primary{width:100%}
   .section-head{gap:8px;align-items:flex-start}
 }
+
+/* Unified AI device control center */
+.control-center{margin:18px 0 24px;padding:18px;border:1px solid #49396e;border-radius:15px;background:linear-gradient(130deg,#171426,#10111c 68%,#1d1730)}
+.control-intro{margin:0 0 14px;color:var(--muted);font-size:11px;line-height:1.6}
+.integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.integration-card{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid #302b45;border-radius:10px;background:#0e0e18}
+.integration-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#29213f;color:#c5b5ff;font-size:19px}
+.integration-card>div{flex:1;min-width:0}
+.integration-card strong,.integration-card small{display:block;overflow-wrap:anywhere}
+.integration-card strong{font-size:11px}
+.integration-card small{margin-top:4px;color:var(--muted);font-size:9px;line-height:1.4}
+.state{flex:0 0 auto;font-size:8px;letter-spacing:.6px;padding:6px 7px;border-radius:20px;border:1px solid #51416f;color:#c7b5ff}
+.state.pending{border-color:#51485e;color:#b1aabd}
+.state.prototype{border-color:#7a623e;color:#e8c58a}
+.control-note{margin-top:12px;color:#a49bb8;font-size:9px;line-height:1.5}
+@media(max-width:600px){.control-center{padding:13px}.integration-grid{grid-template-columns:minmax(0,1fr)}.integration-card{padding:11px}.integration-card small{font-size:9px}.control-center .section-head{align-items:flex-start}}
