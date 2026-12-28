@@ -105,7 +105,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
 
     private fun enableWakeWord() {
-        if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+        if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
             resultView.text = "Dieses Android-Gerät bietet aktuell keine Offline-Spracherkennung. Der lokale Hey-VEXORA-Test kann deshalb nicht gestartet werden."
             return
         }
