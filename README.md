@@ -24,3 +24,7 @@ GitHub Actions builds a debug APK in the cloud. Open the repository's **Actions*
 ## Existing web app
 
 The root `index.html`, `app.js`, and `style.css` files remain the browser/PWA interface. Its smart-home device controls are local demonstrations until real device integrations are configured.
+
+## VEXORA AI Control Center
+
+The consolidated product requirements, safety rules, target architecture, current limitations, and implementation roadmap are documented in [`docs/VEXORA_AI_MASTERPLAN.md`](docs/VEXORA_AI_MASTERPLAN.md). This is the source of truth for the Jarvis-style phone, smart-home, Xbox, PC, and TV assistant scope.
