@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Build
 import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -79,6 +80,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 }
             }
         })
+        root.addView(makeButton("Hey VEXORA im Hintergrund aktivieren") { enableWakeWord() })
+        root.addView(makeButton("Hey VEXORA deaktivieren") { disableWakeWord() })
         root.addView(makeButton("Sprachbefehl sprechen") { listenOnce() })
         root.addView(makeButton("Stopp") {
             VexoraAccessibilityService.instance?.stopControlMode()
@@ -99,6 +102,34 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = 12 }
         }
+
+
+    private fun enableWakeWord() {
+        if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+            resultView.text = "Dieses Android-Gerät bietet aktuell keine Offline-Spracherkennung. Der lokale Hey-VEXORA-Test kann deshalb nicht gestartet werden."
+            return
+        }
+        val needed = mutableListOf(Manifest.permission.RECORD_AUDIO)
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (needed.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
+            requestPermissions(needed.toTypedArray(), 42)
+            return
+        }
+        val intent = Intent(this, VexoraWakeWordService::class.java)
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+            resultView.text = "VEXORA-Sprachaktivierung wurde gestartet. In der Statusleiste bleibt eine Mikrofon-Benachrichtigung sichtbar."
+        } catch (_: Exception) {
+            resultView.text = "Android hat den Mikrofon-Dienst nicht gestartet. Öffne VEXORA und versuche es erneut."
+        }
+    }
+
+    private fun disableWakeWord() {
+        stopService(Intent(this, VexoraWakeWordService::class.java))
+        resultView.text = "Die Hey-VEXORA-Sprachaktivierung wurde beendet."
+    }
 
     private fun listenOnce() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
