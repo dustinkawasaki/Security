@@ -135,33 +135,39 @@ class VexoraWakeWordService : Service(), TextToSpeech.OnInitListener {
     private fun processPhrase(raw: String) {
         val phrase = raw.lowercase(Locale.GERMAN).replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
         if (!waitingForCommand) {
-            if (phrase.contains("hey vexora") || phrase.contains("hey vexorra") || phrase.contains("hey vexora")) {
+            val wakePhraseFound = phrase.contains("hey vexora") || phrase.contains("hey vexorra")
+            if (!wakePhraseFound) return
+            val remainder = raw.substringAfter("vexora", "").trim().trim(',', '.', '!', '?')
+            if (remainder.isBlank()) {
                 waitingForCommand = true
                 speak("Ja? Ich höre zu.")
+            } else {
+                runUserCommand(remainder)
             }
             return
         }
         waitingForCommand = false
-        if (phrase.isBlank()) return
+        runUserCommand(raw)
+    }
+
+    private fun runUserCommand(raw: String) {
+        val phrase = raw.lowercase(Locale.GERMAN)
         if (phrase.contains("stopp") || phrase.contains("abbrechen")) {
             VexoraAccessibilityService.instance?.stopControlMode()
             speak("Okay, abgebrochen.")
             return
         }
         val service = VexoraAccessibilityService.instance
+        if (service == null) {
+            speak("Bitte aktiviere zuerst die VEXORA Bedienungshilfe.")
+            return
+        }
         if (phrase.contains("steuer mein handy") || phrase.contains("handy steuern")) {
-            if (service != null) {
-                service.startControlMode()
-                speak("Steuerungsmodus aktiviert.")
-            } else {
-                speak("Bitte aktiviere zuerst die VEXORA Bedienungshilfe.")
-            }
+            service.startControlMode()
+            speak("Steuerungsmodus aktiviert.")
             return
         }
-        if (service == null || !service.isControlModeActive()) {
-            speak("Bitte aktiviere zuerst den Handy-Steuerungsmodus in der VEXORA App.")
-            return
-        }
+        if (!service.isControlModeActive()) service.startControlMode()
         val answer = service.executeCommand(raw)
         speak(answer)
     }
