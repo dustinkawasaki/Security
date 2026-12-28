@@ -97,8 +97,8 @@ Das Produkt besteht aus:
 - Native Android-Grundstruktur mit deutscher Spracheingabe per manuellem Mikrofonstart, Sprachausgabe, Accessibility Service, App-Start, Scrollen, Zurück, zugänglichem Textauslesen und sichtbarem STOPP-Overlay.
 - GitHub-Actions-Workflow für Android-Builds.
 
-### Noch nicht fertig / nicht als vorhanden ausgeben
-- Dauerhaftes Wake-Word „Hey VEXORA“.
+### Aktueller Wake-Word-Prototyp\n- In der nativen App gibt es Schaltflächen zum Aktivieren und Deaktivieren von „Hey VEXORA“.\n- Bei Aktivierung läuft ein sichtbarer Android-Mikrofon-Foreground-Service mit permanenter Benachrichtigung und STOPP-Aktion.\n- Der Prototyp verwendet ausschließlich Androids On-Device-SpeechRecognizer; wenn das Gerät diese Funktion nicht anbietet, startet er nicht.\n- Er wartet auf „Hey VEXORA“, fragt anschließend nach dem Befehl und kann einige bereits implementierte Handy-Aktionen anstoßen.\n- Einschränkungen: wiederholte SpeechRecognizer-Sitzungen sind kein dedizierter Low-Power-Hotword-Chip. Akkuverbrauch, Erkennungs-Lücken, OEM-Hintergrundlimits, Sperrbildschirm-Verhalten und Gerätekompatibilität müssen auf echten Geräten getestet werden. Ein dauerhaftes Wake-Word wie beim Google Assistant ist damit noch nicht garantiert.\n\n### Noch nicht fertig / nicht als vorhanden ausgeben
+- Produktionsreifes Wake-Word „Hey VEXORA“ mit zuverlässigem Start aus Standby/gesperrtem Zustand. Ein erster opt-in Hintergrund-Prototyp wurde ergänzt; er nutzt Android-On-Device-Spracherkennung in einer sichtbaren Mikrofon-Foreground-Service-Sitzung und ist noch kein System-Hotword wie Google Assistant.
 - Echte KI-Engine/Backend-Verbindung und mehrstufige Agentenplanung.
 - Robustes semantisches Erkennen und Bedienen beliebiger App-Oberflächen.
 - Bestätigungsdialoge für vorbereitete Nachrichten und andere sensible Aktionen.
