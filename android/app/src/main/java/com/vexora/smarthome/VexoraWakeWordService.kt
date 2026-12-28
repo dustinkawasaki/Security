@@ -14,7 +14,6 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
-import androidx.core.app.NotificationCompat
 import java.util.Locale
 
 /**
@@ -66,14 +65,26 @@ class VexoraWakeWordService : Service(), TextToSpeech.OnInitListener {
     private fun buildNotification(): Notification {
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 2, Intent(this, VexoraWakeWordService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("VEXORA hört auf „Hey VEXORA“")
-            .setContentText("Mikrofon aktiv · Tippe auf STOPP, um die Sprachaktivierung zu beenden.")
-            .setContentIntent(open)
-            .setOngoing(true)
-            .addAction(android.R.drawable.ic_media_pause, "STOPP", stop)
-            .build()
+        return if (Build.VERSION.SDK_INT >= 26) {
+            Notification.Builder(this, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                .setContentTitle("VEXORA hört auf „Hey VEXORA“")
+                .setContentText("Mikrofon aktiv · Tippe auf STOPP, um die Sprachaktivierung zu beenden.")
+                .setContentIntent(open)
+                .setOngoing(true)
+                .addAction(Notification.Action.Builder(android.R.drawable.ic_media_pause, "STOPP", stop).build())
+                .build()
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                .setContentTitle("VEXORA hört auf „Hey VEXORA“")
+                .setContentText("Mikrofon aktiv")
+                .setContentIntent(open)
+                .setOngoing(true)
+                .addAction(android.R.drawable.ic_media_pause, "STOPP", stop)
+                .build()
+        }
     }
 
     private fun beginListening() {
