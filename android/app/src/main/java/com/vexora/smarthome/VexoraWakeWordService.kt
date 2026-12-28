@@ -40,7 +40,7 @@ class VexoraWakeWordService : Service(), TextToSpeech.OnInitListener {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+        if (!isOfflineSpeechAvailable()) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -87,14 +87,14 @@ class VexoraWakeWordService : Service(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun beginListening() {
+    private fun isOfflineSpeechAvailable(): Boolean = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)\n\n    private fun beginListening() {
         if (listening || isDestroyed) return
-        if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+        if (!isOfflineSpeechAvailable()) {
             stopSelf()
             return
         }
         recognizer?.destroy()
-        recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this).apply {
+        recognizer = if (Build.VERSION.SDK_INT >= 31) SpeechRecognizer.createOnDeviceSpeechRecognizer(this) else return\n        recognizer?.apply {
             setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: android.os.Bundle?) { listening = true; restarting = false }
                 override fun onResults(results: android.os.Bundle?) {
