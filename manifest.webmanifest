@@ -1,13 +1,32 @@
 {
-"name":"VEXORA Security",
-"short_name":"VEXORA",
-"description":"VEXORA Security – privates Sicherheits- und Gerätezentrum.",
-"start_url":"./",
-"scope":"./",
-"display":"standalone",
-"orientation":"portrait",
-"background_color":"#080812",
-"theme_color":"#080812",
-"lang":"de",
-"icons":[{"src":"./vexora-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "VEXORA Security",
+  "short_name": "VEXORA",
+  "description": "VEXORA Security – privates Sicherheits- und Gerätezentrum.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080812",
+  "theme_color": "#080812",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./icons/vexora-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/vexora-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/vexora-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
 }
