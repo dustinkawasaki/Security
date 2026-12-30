@@ -1,7 +1,7 @@
 {
-  "name": "VEXORA Security",
-  "short_name": "VEXORA",
-  "description": "VEXORA Security – privates Sicherheits- und Gerätezentrum.",
+  "name": "VEXORA-AI",
+  "short_name": "VEXORA-AI",
+  "description": "VEXORA-AI – dein intelligentes Sicherheitszentrum.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
