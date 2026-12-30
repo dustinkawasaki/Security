@@ -1,14 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
- <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0ddff"/><stop offset=".45" stop-color="#bd72ff"/><stop offset="1" stop-color="#6500e8"/></linearGradient>
- <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#211333"/><stop offset="1" stop-color="#07050d"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect width="512" height="512" rx="100" fill="#050408"/>
-<circle cx="256" cy="228" r="205" fill="none" stroke="#7800ff" stroke-width="4" stroke-dasharray="130 18 42 18" opacity=".8"/>
-<path d="M256 35 420 108v118c0 102-70 158-164 191C162 384 92 328 92 226V108z" fill="url(#dark)" stroke="url(#purple)" stroke-width="13" filter="url(#glow)"/>
-<path d="M153 130 256 342 359 130h-65l-38 91-38-91z" fill="url(#purple)" stroke="#f4eaff" stroke-width="5" stroke-linejoin="round" filter="url(#glow)"/>
-<path d="M205 360h102" stroke="#b65cff" stroke-width="5" stroke-linecap="round"/>
-<rect x="55" y="390" width="402" height="82" rx="20" fill="#09060f" stroke="#9b39ff" stroke-width="5" filter="url(#glow)"/>
-<text x="256" y="446" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="900" letter-spacing="1.5" fill="#f3eaff">VEXORA<tspan fill="#bd72ff">-AI</tspan></text>
-</svg>
+<defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0dcff"/><stop offset=".48" stop-color="#bd70ff"/><stop offset="1" stop-color="#7200e8"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#21142f"/><stop offset="1" stop-color="#06040b"/></linearGradient><filter id="g"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="512" height="512" rx="100" fill="#050408"/><circle cx="256" cy="228" r="205" fill="none" stroke="#7800ff" stroke-width="4" stroke-dasharray="130 18 42 18"/>
+<path d="M256 35 420 108v118c0 102-70 158-164 191C162 384 92 328 92 226V108z" fill="url(#d)" stroke="url(#p)" stroke-width="13" filter="url(#g)"/>
+<path d="M153 130 256 342 359 130h-65l-38 91-38-91z" fill="url(#p)" stroke="#f4eaff" stroke-width="5" stroke-linejoin="round" filter="url(#g)"/>
+<rect x="55" y="390" width="402" height="82" rx="20" fill="#09060f" stroke="#9b39ff" stroke-width="5"/>
+<text x="256" y="446" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="900" letter-spacing="1.5" fill="#f3eaff">VEXORA<tspan fill="#bd72ff">-AI</tspan></text></svg>
