@@ -2,6 +2,8 @@ package com.vexora.smarthome
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
+import android.widget.ScrollView
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -40,7 +42,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             gravity = Gravity.CENTER
         }
         val subtitle = TextView(this).apply {
-            text = "SMART HOME · ANDROID CONTROL"
+            text = "AI VOICE ASSISTANT · DEVICE CONTROL"
             textSize = 12f
             setTextColor(0xFFB8B8C8.toInt())
             gravity = Gravity.CENTER
@@ -52,7 +54,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             setPadding(0, 36, 0, 20)
         }
         resultView = TextView(this).apply {
-            text = "VEXORA ist bereit. Aktuell steuerst du sie über die Mikrofon-Schaltfläche."
+            text = "VEXORA ist bereit. Sprich mit ihr oder aktiviere „Hey VEXORA“."
             textSize = 15f
             setTextColor(0xFFD8D8E2.toInt())
             setPadding(0, 12, 0, 28)
@@ -83,12 +85,16 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         root.addView(makeButton("Hey VEXORA im Hintergrund aktivieren") { enableWakeWord() })
         root.addView(makeButton("Hey VEXORA deaktivieren") { disableWakeWord() })
         root.addView(makeButton("Sprachbefehl sprechen") { listenOnce() })
+        root.addView(makeButton("VEXORA Medical · Status ansehen") { showMedicalStatus() })
+        root.addView(makeButton("Demo-Alarm testen") { testDemoAlarm() })
+        root.addView(makeButton("Smart Home · Xbox · PC · TV") { showConnectionStatus() })
         root.addView(makeButton("Stopp") {
             VexoraAccessibilityService.instance?.stopControlMode()
             statusView.text = "Steuerung ist ausgeschaltet."
             resultView.text = "Steuerungsmodus beendet."
         })
-        setContentView(root)
+        val scroll = ScrollView(this).apply { isFillViewport = true; addView(root) }
+        setContentView(scroll)
         refreshStatus()
     }
 
@@ -103,6 +109,50 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             ).apply { bottomMargin = 12 }
         }
 
+
+
+    private fun showMedicalStatus() {
+        AlertDialog.Builder(this)
+            .setTitle("VEXORA Medical · Vorschau")
+            .setMessage(
+                "STATUS: NOCH KEIN MESSGERÄT VERBUNDEN\n\n" +
+                "Puls: keine Live-Daten\n" +
+                "Sauerstoffsättigung: keine Live-Daten\n" +
+                "Blutdruck: keine Live-Daten\n" +
+                "Blutzucker: keine Live-Daten\n\n" +
+                "Für echte Werte braucht VEXORA kompatible Messgeräte und eine geprüfte Schnittstelle. " +
+                "Diese Vorschau ist keine medizinische Überwachung und kann keinen Notfall erkennen."
+            )
+            .setPositiveButton("Verstanden", null)
+            .show()
+    }
+
+    private fun testDemoAlarm() {
+        AlertDialog.Builder(this)
+            .setTitle("VEXORA · DEMO-ALARM")
+            .setMessage("Das ist nur ein Funktionstest. Es wurden keine Vitaldaten gemessen und kein echter medizinischer Alarm ausgelöst.")
+            .setPositiveButton("Alarm vorlesen") { _, _ ->
+                speak("Achtung. Dies ist ein VEXORA Demo Alarm. Es liegen keine echten Messdaten vor.")
+                resultView.text = "Demo-Alarm wurde ausgelöst. Keine echte Messung."
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+    }
+
+    private fun showConnectionStatus() {
+        AlertDialog.Builder(this)
+            .setTitle("VEXORA · Verbindungen")
+            .setMessage(
+                "ANDROID: Sprachsteuerung als Prototyp\n" +
+                "SMART HOME: Noch kein Hub verbunden\n" +
+                "XBOX: Noch nicht verbunden\n" +
+                "PC: Companion-App erforderlich\n" +
+                "FERNSEHER: Kompatible Geräte-Schnittstelle erforderlich\n\n" +
+                "Nicht verbundene Geräte werden nicht als online angezeigt."
+            )
+            .setPositiveButton("OK", null)
+            .show()
+    }
 
     private fun enableWakeWord() {
         if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
@@ -224,6 +274,14 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 41 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             listenOnce()
+        }
+        if (requestCode == 42) {
+            val micGranted = permissions.indices.any {
+                permissions[it] == Manifest.permission.RECORD_AUDIO &&
+                    grantResults.getOrNull(it) == PackageManager.PERMISSION_GRANTED
+            }
+            if (micGranted) enableWakeWord()
+            else resultView.text = "Ohne Mikrofonfreigabe kann VEXORA nicht auf das Aktivierungswort hören."
         }
     }
 
