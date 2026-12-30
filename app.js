@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const KEY="vexora-security-devices-v1";let devices=read();let bleDevice=null,bleServer=null,bleCharacteristic=null;
+const KEY="vexora-security-devices-v1";let devices=read();let bleDevice=null,bleServer=null,bleCharacteristic=null;let installPrompt=null;
 function read(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
 function save(){localStorage.setItem(KEY,JSON.stringify(devices));render()}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -15,5 +15,10 @@ async function scanBle(){if(!navigator.bluetooth){toast("Bluetooth im Browser ni
 function disconnect(){try{if(bleCharacteristic)bleCharacteristic.removeEventListener("characteristicvaluechanged",onMeasurement);if(bleDevice?.gatt?.connected)bleDevice.gatt.disconnect()}catch{}bleServer=null;bleCharacteristic=null;bleDevice=null;showBleState("NICHT VERBUNDEN");$("#disconnectBle").classList.add("hidden");$("#measurement").innerHTML='<span class="muted">Noch keine Messdaten empfangen.</span>';$("#bleHint").textContent="Verbindung getrennt.";render()}
 document.addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav){page(nav.dataset.page);return}const open=e.target.closest("[data-open]");if(open){page(open.dataset.open);return}const rm=e.target.closest("[data-remove]");if(rm){devices.splice(Number(rm.dataset.remove),1);save();toast("Geräteeintrag entfernt.")}});
 $("#addDevice").addEventListener("click",addDevice);$("#refreshDevices").addEventListener("click",()=>{render();toast("Geräteliste aktualisiert.")});$("#scanBle").addEventListener("click",scanBle);$("#disconnectBle").addEventListener("click",disconnect);$("#clearData").addEventListener("click",()=>{if(confirm("Alle lokal gespeicherten Geräteeinträge löschen?")){devices=[];save();toast("Lokale Einträge gelöscht.")}});
-render();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installApp").classList.remove("hidden");$("#installAppSettings")?.classList.remove("hidden")});
+window.addEventListener("appinstalled",()=>{installPrompt=null;$("#installApp").classList.add("hidden");toast("VEXORA-AI wurde installiert.")});
+async function installApp(){if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;toast(choice.outcome==="accepted"?"Installation gestartet.":"Installation nicht abgeschlossen.");installPrompt=null;return}toast("Falls kein Installationsdialog erscheint: Chrome-Menü öffnen und „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.");}
+$("#installApp")?.addEventListener("click",installApp);$("#installAppSettings")?.addEventListener("click",installApp);
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
