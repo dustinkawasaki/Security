@@ -160,9 +160,6 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             return
         }
         val needed = mutableListOf(Manifest.permission.RECORD_AUDIO)
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            needed.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
         if (needed.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
             requestPermissions(needed.toTypedArray(), 42)
             return
