@@ -9,6 +9,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -28,6 +30,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener, VexoraMedicalBluet
     private lateinit var resultView: TextView
     private lateinit var medicalBluetooth: VexoraMedicalBluetoothManager
     private val medicalDevices = LinkedHashMap<String, BluetoothDevice>()
+    private val medicalScanHandler = Handler(Looper.getMainLooper())
+    private var medicalPickerShown = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -142,6 +146,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener, VexoraMedicalBluet
 
     private fun beginMedicalScan() {
         medicalDevices.clear()
+        medicalPickerShown = false
         medicalBluetooth.startScan()
         resultView.text = "Suche nach kompatiblen Bluetooth-Pulsoximetern …"
     }
@@ -166,8 +171,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener, VexoraMedicalBluet
     override fun onDeviceFound(device: BluetoothDevice, name: String) {
         runOnUiThread {
             medicalDevices[device.address] = device
-            resultView.text = "Bluetooth-Gerät gefunden: $name. Tippe auf „Geräte auswählen“."
-            if (!isFinishing) showMedicalDevices()
+            resultView.text = "Bluetooth-Gerät gefunden: $name. Sammle weitere Geräte …"
+            if (!medicalPickerShown && !isFinishing) {
+                medicalPickerShown = true
+                medicalScanHandler.postDelayed({ if (!isFinishing && medicalDevices.isNotEmpty()) showMedicalDevices() }, 2500)
+            }
         }
     }
 
@@ -361,6 +369,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener, VexoraMedicalBluet
 
     override fun onDestroy() {
         recognizer?.destroy()
+        medicalScanHandler.removeCallbacksAndMessages(null)
         medicalBluetooth.disconnect()
         tts?.shutdown()
         super.onDestroy()
