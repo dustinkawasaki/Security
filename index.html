@@ -1,127 +1,75 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b14">
-<meta name="description" content="VEXORA Smart Home – eine zentrale Oberfläche für Räume, Geräte, Szenen und Automatisierungen.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="vexora-icon.svg">
-<meta name="apple-mobile-web-app-title" content="VEXORA">
-<link rel="stylesheet" href="style.css">
-<title>VEXORA · Smart Home</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080812"><meta name="description" content="VEXORA Security – dein privates Sicherheits- und Gerätezentrum.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./vexora-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./vexora-icon.svg"><link rel="stylesheet" href="./style.css">
+<title>VEXORA Security</title>
 </head>
 <body>
-<div class="app">
-<aside class="sidebar">
-  <a class="brand" href="#" aria-label="VEXORA Smart Home Startseite"><span class="brandmark" aria-hidden="true">V</span><span>VEXORA<small>SMART HOME</small></span></a>
-  <div class="nav-caption">ZENTRALE</div>
-  <nav aria-label="Hauptnavigation">
-    <button class="nav active" data-view="overview"><span>⌂</span> Übersicht</button>
-    <button class="nav" data-view="rooms"><span>▦</span> Räume</button>
-    <button class="nav" data-view="devices"><span>◈</span> Geräte</button>
-    <button class="nav" data-view="scenes"><span>✧</span> Szenen</button>
-    <button class="nav" data-view="automations"><span>⟳</span> Automationen</button>
-    <button class="nav" data-view="energy"><span>ϟ</span> Energie</button>
-    <button class="nav" data-view="settings"><span>⚙</span> Einstellungen</button>
-  </nav>
-  <div class="side-foot"><span class="status-dot"></span><span>Lokaler Demo-Modus</span><p>Schalter und Szenen werden zunächst nur in dieser App simuliert.</p></div>
-</aside>
+<div class="shell">
+<header class="topbar"><a class="brand" href="#home" aria-label="VEXORA Security Start"><img src="./vexora-icon.svg" alt=""><span>VEXORA<small>SECURITY</small></span></a><div class="topstatus"><i></i><span id="systemStatus">LOKAL BEREIT</span></div></header>
+<nav class="nav" aria-label="Hauptnavigation">
+<button class="navbtn active" data-page="home"><span>⌂</span>Übersicht</button>
+<button class="navbtn" data-page="devices"><span>◈</span>Geräte</button>
+<button class="navbtn" data-page="bluetooth"><span>ᛒ</span>Bluetooth</button>
+<button class="navbtn" data-page="security"><span>⌑</span>Sicherheit</button>
+<button class="navbtn" data-page="settings"><span>⚙</span>Einstellungen</button>
+</nav>
 <main>
-<header>
-  <div><div class="kicker">VEXORA OS / SMART HOME CONTROL</div><h1 id="pageTitle">Smart Home Zentrale</h1></div>
-  <div class="top-pill"><span class="status-dot"></span> <span id="headerStatus">DEMO AKTIV</span></div>
-</header>
-
-<section class="view active" id="overview">
-  <div class="hero">
-    <div><div class="kicker">VEXORA SMART HOME · SYSTEM ONLINE</div><h2>Alles unter Kontrolle.<br><em>Ein Zuhause. Ein System.</em></h2>
-      <p>Deine zentrale Oberfläche für Räume, Geräte, Szenen und Automationen. Verwalte dein Zuhause über ein klares Kontrollzentrum – bereit für echte Geräte-Integrationen.</p>
-      <div class="hero-actions"><button class="primary" data-goto="devices">Geräte verwalten <span>↗</span></button><button class="secondary" data-goto="automations">Automationen öffnen</button></div>
-    </div>
-    <div class="hero-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="house">⌂</div><div class="scanline"></div><small>VEXORA OS<br>SMART HOME CORE</small></div>
-  </div>
-  <section class="control-center" aria-labelledby="controlCenterTitle">
-    <div class="section-head"><div><div class="kicker">ONE AI · ALL DEVICES</div><h3 id="controlCenterTitle">VEXORA AI Control Center</h3></div><span class="badge">IN ENTWICKLUNG</span></div>
-    <p class="control-intro">Eine zentrale KI für Handy, Zuhause und Unterhaltung. Verbundene Geräte werden hier später gemeinsam verwaltet.</p>
-    <div class="integration-grid">
-      <article class="integration-card"><span class="integration-icon">▣</span><div><strong>Android-Handy</strong><small>App-Steuerung · Bildschirmverständnis · Sprache</small></div><b class="state prototype">PROTOTYP</b></article>
-      <article class="integration-card"><span class="integration-icon">⌂</span><div><strong>Smart Home</strong><small>Licht · Heizung · Sensoren · Kameras</small></div><b class="state pending">HUB NÖTIG</b></article>
-      <article class="integration-card"><span class="integration-icon">▤</span><div><strong>Xbox</strong><small>Konsole und unterstützte Funktionen</small></div><b class="state pending">IN PLANUNG</b></article>
-      <article class="integration-card"><span class="integration-icon">▱</span><div><strong>PC</strong><small>Lokaler VEXORA-Companion erforderlich</small></div><b class="state pending">IN PLANUNG</b></article>
-      <article class="integration-card"><span class="integration-icon">▣</span><div><strong>Fernseher</strong><small>Hersteller-API · Google TV · Matter · HDMI-CEC</small></div><b class="state pending">IN PLANUNG</b></article>
-    </div>
-    <div class="control-note">Wichtig: Diese Kacheln zeigen den Entwicklungsstand. Sie behaupten keine Geräteverbindung und führen noch keine Aktionen aus.</div>
-  </section>
-  <div class="stats">
-    <article class="stat"><span>GERÄTE</span><strong id="statDevices">6</strong><small>Lokale Demo-Geräte</small></article>
-    <article class="stat"><span>AKTIV</span><strong id="statActive">3</strong><small>Schalter eingeschaltet</small></article>
-    <article class="stat"><span>ENERGIE HEUTE</span><strong id="statEnergy">4,8 kWh</strong><small>Beispielwert · simuliert</small></article>
-  </div>
-  <div class="section-head"><div><div class="kicker">LIVE CONTROL</div><h3>Deine Geräte im Schnellzugriff</h3></div><button class="text-button" data-goto="rooms">Alle Räume →</button></div>
-  <div class="quick-grid" id="quickDevices"></div>
-  <div class="dashboard-lower">
-    <article class="panel camera-panel"><div class="panel-head"><div><span class="eyebrow">LIVE VIEW</span><h3>Kamera-Übersicht</h3></div><span class="badge">NICHT VERBUNDEN</span></div><div class="camera-preview"><div class="camera-reticle">⌖</div><div class="camera-label">VEXORA CAM<br><small>WARTET AUF GERÄTEVERBINDUNG</small></div></div><p class="muted">Hier erscheint später der Stream einer kompatiblen, verbundenen Kamera. Aktuell wird kein Video übertragen.</p></article>
-    <article class="panel ai-panel"><div class="panel-head"><div><span class="eyebrow">VEXORA INTELLIGENCE</span><h3>VEXORA AI</h3></div><span class="badge">VORSCHAU</span></div><div class="ai-orb">V</div><p class="ai-greeting">Dein Zuhause im Blick.</p><p class="muted">Die Smart-Home-KI kann später Statusmeldungen erklären und Automationen unterstützen.</p><div class="ai-chat" id="aiChat"><span>System · Demo-Modus aktiv.</span></div><form id="aiForm" class="ai-form"><input id="aiInput" maxlength="180" placeholder="Frag VEXORA AI …" autocomplete="off"><button class="primary" type="submit">Senden</button></form></article>
-  </div>
-  <div class="section-head"><div><div class="kicker">DEIN ZUHAUSE</div><h3>Räume</h3></div><button class="text-button" data-goto="rooms">Mehr anzeigen →</button></div>
-  <div class="room-grid" id="overviewRooms"></div>
-  <div class="notice"><strong>Aktueller Entwicklungsstand</strong><p>Diese Version ist eine funktionsfähige lokale Oberfläche. Die Schalter ändern den App-Zustand und speichern ihn auf diesem Gerät. Sie schalten noch keine echten Lampen, Steckdosen, Thermostate oder Kameras. Dafür müssen später konkrete Geräte und kompatible Integrationen eingerichtet werden.</p></div>
+<section class="page active" id="home">
+<div class="eyebrow">VEXORA SECURITY / CONTROL CENTER</div><h1>Sicherheit beginnt<br><em>mit Überblick.</em></h1>
+<p class="lead">Dein persönliches Zentrum für kompatible Geräte, Verbindungen und Sicherheitsstatus – transparent und ohne erfundene Live-Daten.</p>
+<div class="hero-actions"><button class="btn primary" data-open="devices">Geräte ansehen <span>↗</span></button><button class="btn ghost" data-open="bluetooth">Bluetooth verbinden</button></div>
+<div class="statusgrid">
+<article class="statuscard"><span class="label">GERÄTE</span><strong id="deviceCount">0</strong><small>In VEXORA eingetragen</small></article>
+<article class="statuscard"><span class="label">VERBINDUNGEN</span><strong id="connectionCount">0</strong><small>Aktuell aktiv</small></article>
+<article class="statuscard"><span class="label">SYSTEM</span><strong class="ok">BEREIT</strong><small>PWA lokal gestartet</small></article>
+</div>
+<div class="sectiontitle"><div><div class="eyebrow">DEIN SYSTEM</div><h2>Kontrollzentrum</h2></div></div>
+<div class="featuregrid">
+<button class="feature" data-open="devices"><span class="featureicon">◈</span><b>Geräteverwaltung</b><small>Geräte und Verbindungsstatus organisieren.</small><span class="featurelink">Öffnen →</span></button>
+<button class="feature" data-open="bluetooth"><span class="featureicon">ᛒ</span><b>Bluetooth Lab</b><small>Kompatible BLE-Geräte suchen und verbinden.</small><span class="featurelink">Öffnen →</span></button>
+<button class="feature" data-open="security"><span class="featureicon">⌑</span><b>Sicherheitszentrale</b><small>Kamera- und Alarmverbindungen verwalten.</small><span class="featurelink">Öffnen →</span></button>
+</div>
+<div class="notice"><b>Transparenter Status</b><p>VEXORA zeigt Messwerte oder Gerätestatus nur an, wenn eine echte Verbindung Daten liefert. Nicht verbundene Geräte bleiben ausdrücklich als nicht verbunden markiert.</p></div>
 </section>
-
-<section class="view" id="rooms">
-  <div class="intro"><div class="kicker">HOME AREAS / 01</div><h2>Räume</h2><p>Wähle einen Raum und steuere die dort hinterlegten Demo-Geräte.</p></div>
-  <div class="room-grid" id="allRooms"></div>
-  <div class="panel room-detail" id="roomDetail"><div class="empty">Wähle einen Raum aus.</div></div>
+<section class="page" id="devices">
+<div class="eyebrow">DEVICE MANAGEMENT / 01</div><h1>Deine Geräte</h1><p class="lead">Hier siehst du Geräte, die du lokal in VEXORA hinterlegt oder tatsächlich verbunden hast.</p>
+<div class="toolbar"><button class="btn primary" id="addDevice">＋ Gerät eintragen</button><button class="btn ghost" id="refreshDevices">Ansicht aktualisieren</button></div>
+<div id="deviceList" class="deviceList"></div>
+<div class="notice"><b>Wichtig</b><p>Ein Eintrag in dieser Liste verbindet noch keine Hardware. Echte Steuerung braucht ein unterstütztes Protokoll und eine aktive Verbindung.</p></div>
 </section>
-
-<section class="view" id="devices">
-  <div class="intro"><div class="kicker">CONNECTED HARDWARE / 02</div><h2>Geräte</h2><p>Alle Geräte an einem Ort. Aktuell sind Beispielgeräte hinterlegt; echte Verbindungen benötigen eine unterstützte Integration.</p></div>
-  <div class="toolbar"><div class="filter-pills" id="deviceFilters"><button class="filter active" data-filter="all">Alle</button><button class="filter" data-filter="light">Licht</button><button class="filter" data-filter="climate">Klima</button><button class="filter" data-filter="plug">Steckdosen</button><button class="filter" data-filter="security">Sicherheit</button></div><button class="primary" id="addDevice">＋ Gerät hinzufügen</button></div>
-  <div class="device-grid" id="deviceGrid"></div>
-  <div class="notice"><strong>Geräte verbinden</strong><p>Bluetooth oder WLAN allein reicht nicht für eine universelle Smart-Home-Steuerung. Je nach Gerät wird beispielsweise Matter, MQTT, eine Hersteller-API oder ein lokaler Hub benötigt. VEXORA zeigt den Verbindungsstatus erst dann als echt an, wenn eine Integration tatsächlich eingerichtet und geprüft wurde.</p></div>
+<section class="page" id="bluetooth">
+<div class="eyebrow">BLE CONNECTIVITY / 02</div><h1>Bluetooth Lab</h1><p class="lead">Suche nach Geräten, die dein Browser über Bluetooth Low Energy freigibt. Die Funktion benötigt HTTPS und einen kompatiblen Browser, beispielsweise Chrome auf Android.</p>
+<div class="panel">
+<div class="panelhead"><div><span class="tiny">PULSOXIMETER SERVICE</span><h2>Messgerät verbinden</h2></div><span class="pill" id="bleState">NICHT VERBUNDEN</span></div>
+<p class="muted">VEXORA sucht nach dem standardisierten Bluetooth-Pulsoximeter-Dienst. Viele Geräte verwenden jedoch eigene Protokolle und werden hier möglicherweise nicht erkannt.</p>
+<button class="btn primary full" id="scanBle">Bluetooth-Gerät suchen</button>
+<button class="btn danger full hidden" id="disconnectBle">Verbindung trennen</button>
+<div class="measurement" id="measurement"><span class="muted">Noch keine Messdaten empfangen.</span></div>
+<div class="smallnote" id="bleHint" aria-live="polite">Es werden keine Beispielwerte angezeigt.</div>
+</div>
+<div class="notice"><b>Hinweis zu Messwerten</b><p>Werte werden nur dargestellt, wenn ein kompatibles Gerät sie tatsächlich sendet. Diese PWA ist kein Medizinprodukt und ersetzt keine medizinische Untersuchung oder Überwachung.</p></div>
 </section>
-
-<section class="view" id="scenes">
-  <div class="intro"><div class="kicker">HOME PRESETS / 03</div><h2>Szenen</h2><p>Mit einem Klick mehrere Einstellungen als lokale Demo anwenden.</p></div>
-  <div class="scene-grid">
-    <button class="scene-card" data-scene="arrive"><span class="scene-icon">⌂</span><strong>Ich bin zuhause</strong><small>Licht im Wohnzimmer und Flur einschalten.</small><b>Szene starten →</b></button>
-    <button class="scene-card" data-scene="leave"><span class="scene-icon">⇢</span><strong>Haus verlassen</strong><small>Demo-Lichter und Steckdosen ausschalten.</small><b>Szene starten →</b></button>
-    <button class="scene-card" data-scene="night"><span class="scene-icon">☾</span><strong>Gute Nacht</strong><small>Wohnbereiche ausschalten und Nachtmodus aktivieren.</small><b>Szene starten →</b></button>
-    <button class="scene-card" data-scene="relax"><span class="scene-icon">♫</span><strong>Entspannen</strong><small>Gemütliche Lichtstimmung simulieren.</small><b>Szene starten →</b></button>
-  </div>
-  <div class="result" id="sceneResult" aria-live="polite">Noch keine Szene gestartet.</div>
+<section class="page" id="security">
+<div class="eyebrow">SECURITY STATUS / 03</div><h1>Sicherheitszentrale</h1><p class="lead">Verbindungen und Funktionen an einem Ort. Noch nicht eingerichtete Integrationen werden klar gekennzeichnet.</p>
+<div class="securitylist">
+<article class="securityrow"><span class="roundicon">◎</span><div><b>Überwachungskamera</b><small>Kein Kamerastream verbunden</small></div><span class="pill off">NICHT VERBUNDEN</span></article>
+<article class="securityrow"><span class="roundicon">⌁</span><div><b>Smart Home</b><small>Kein Hub oder Herstellerdienst eingerichtet</small></div><span class="pill off">NICHT VERBUNDEN</span></article>
+<article class="securityrow"><span class="roundicon">◉</span><div><b>VEXORA AI</b><small>KI-Dienst noch nicht konfiguriert</small></div><span class="pill wait">NICHT AKTIV</span></article>
+<article class="securityrow"><span class="roundicon">⌖</span><div><b>Alarmmeldungen</b><small>Keine externe Alarmzustellung eingerichtet</small></div><span class="pill wait">NICHT AKTIV</span></article>
+</div>
+<div class="notice"><b>Keine Schein-Sicherheit</b><p>Diese Übersicht löst keine echten Alarmierungen aus und ersetzt keine Alarmanlage. Für echte Benachrichtigungen müssen passende Geräte und ein sicherer Dienst angebunden werden.</p></div>
 </section>
-
-<section class="view" id="automations">
-  <div class="intro"><div class="kicker">RULE ENGINE / 04</div><h2>Automationen</h2><p>Lege fest, welche Abläufe VEXORA später automatisch ausführen soll. Die Regeln in dieser Version sind lokale Beispiele.</p></div>
-  <div class="automation-list" id="automationList"></div>
-  <div class="panel automation-create"><div class="panel-head"><div><span class="eyebrow">NEW ROUTINE</span><h3>Neue Automation</h3></div><span class="badge">DEMO</span></div>
-    <label class="field-label" for="automationName">Name</label><input id="automationName" maxlength="48" placeholder="z. B. Licht am Abend">
-    <label class="field-label" for="automationTrigger">Auslöser</label><select id="automationTrigger"><option value="time">Zu einer Uhrzeit</option><option value="sunset">Bei Sonnenuntergang</option><option value="arrival">Wenn ich nach Hause komme</option></select>
-    <label class="field-label" for="automationAction">Aktion</label><select id="automationAction"><option value="lightsOn">Wohnzimmerlicht einschalten</option><option value="lightsOff">Alle Demo-Lichter ausschalten</option><option value="night">Nachtmodus aktivieren</option></select>
-    <button class="primary" id="createAutomation">Automation speichern</button>
-  </div>
+<section class="page" id="settings">
+<div class="eyebrow">APP CONFIGURATION / 04</div><h1>Einstellungen</h1><p class="lead">Lokale App-Informationen und gespeicherte Einträge.</p>
+<div class="panel settingspanel"><div class="settingrow"><div><b>Installierbare PWA</b><small>Über das Browsermenü zum Startbildschirm hinzufügen.</small></div><span class="pill">AKTIV</span></div><div class="settingrow"><div><b>Lokale Speicherung</b><small>Geräte-Einträge bleiben in diesem Browser gespeichert.</small></div><span class="pill">AKTIV</span></div><div class="settingrow"><div><b>App-Version</b><small>VEXORA Security · PWA 1.0</small></div><span class="pill">1.0.0</span></div><button class="btn danger" id="clearData">Lokale App-Daten löschen</button></div>
 </section>
-
-<section class="view" id="energy">
-  <div class="intro"><div class="kicker">POWER MONITOR / 05</div><h2>Energie</h2><p>Beispielhafte Übersicht zum Energieverbrauch. Die Werte sind Platzhalter und stammen nicht von einem echten Stromzähler.</p></div>
-  <div class="energy-summary"><article class="stat"><span>HEUTE</span><strong>4,8 kWh</strong><small>Simulierter Verbrauch</small></article><article class="stat"><span>DURCHSCHNITT</span><strong>5,2 kWh</strong><small>Demo der letzten 7 Tage</small></article><article class="stat"><span>AKTUELLE LAST</span><strong>620 W</strong><small>Beispielwert</small></article></div>
-  <div class="panel"><div class="panel-head"><div><span class="eyebrow">WEEKLY OVERVIEW</span><h3>Verbrauch der letzten 7 Tage</h3></div><span class="badge">SIMULIERT</span></div><div class="chart" id="energyChart" role="img" aria-label="Beispielhafte Balkengrafik des Energieverbrauchs"></div></div>
-  <div class="notice"><strong>Echte Messwerte</strong><p>Für echte Energieanzeigen braucht VEXORA einen kompatiblen Zwischenstecker, Stromzähler oder eine Datenquelle des Energieanbieters. Die Demo-Werte dürfen nicht als Messwerte verwendet werden.</p></div>
-</section>
-
-<section class="view" id="settings">
-  <div class="intro"><div class="kicker">SYSTEM / 06</div><h2>Einstellungen</h2><p>Grundlegende Einstellungen für diese VEXORA Smart-Home-Oberfläche.</p></div>
-  <div class="settings-grid">
-    <article class="panel"><div class="panel-head"><h3>App-Status</h3><span class="badge">LOKAL</span></div><p class="muted">Die Oberfläche läuft im lokalen Demo-Modus. Änderungen werden im Browser auf diesem Gerät gespeichert.</p><div class="setting-row"><span>Lokale Speicherung</span><b class="good">AKTIV</b></div><div class="setting-row"><span>Echte Geräteverbindung</span><b>NICHT EINGERICHTET</b></div><div class="setting-row"><span>VEXORA AI</span><b>GEPLANT</b></div></article>
-    <article class="panel"><div class="panel-head"><h3>Demo zurücksetzen</h3></div><p class="muted">Setzt Geräte, Szenenstatus und selbst erstellte Demo-Automationen auf den Ausgangszustand zurück.</p><button class="danger" id="resetApp">Alle Demo-Daten zurücksetzen</button></article>
-  </div>
-</section>
-<footer>VEXORA SMART HOME <span>BUILD 2.0 · LOCAL DEMO</span></footer>
 </main>
+<footer><span>VEXORA SECURITY</span><span>PRIVATE · TRANSPARENT · DEVICE FIRST</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
-</body>
-</html>
+<script src="./app.js"></script>
+</body></html>
