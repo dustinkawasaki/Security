@@ -1,6 +1,7 @@
 package com.vexora.smarthome
 
 import android.Manifest
+import android.bluetooth.BluetoothDevice
 import android.app.Activity
 import android.app.AlertDialog
 import android.widget.ScrollView
@@ -20,15 +21,18 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import java.util.Locale
 
-class MainActivity : Activity(), TextToSpeech.OnInitListener {
+class MainActivity : Activity(), TextToSpeech.OnInitListener, VexoraMedicalBluetoothManager.Listener {
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private lateinit var statusView: TextView
     private lateinit var resultView: TextView
+    private lateinit var medicalBluetooth: VexoraMedicalBluetoothManager
+    private val medicalDevices = LinkedHashMap<String, BluetoothDevice>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tts = TextToSpeech(this, this)
+        medicalBluetooth = VexoraMedicalBluetoothManager(this, this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -86,6 +90,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         root.addView(makeButton("Hey VEXORA deaktivieren") { disableWakeWord() })
         root.addView(makeButton("Sprachbefehl sprechen") { listenOnce() })
         root.addView(makeButton("VEXORA Medical · Status ansehen") { showMedicalStatus() })
+        root.addView(makeButton("Bluetooth-Messgerät suchen / verbinden") { requestMedicalBluetoothPermissions() })
+        root.addView(makeButton("Messgerät trennen") {
+            medicalBluetooth.disconnect()
+            resultView.text = "Bluetooth-Messgerät getrennt."
+        })
         root.addView(makeButton("Demo-Alarm testen") { testDemoAlarm() })
         root.addView(makeButton("Smart Home · Xbox · PC · TV") { showConnectionStatus() })
         root.addView(makeButton("Stopp") {
@@ -110,6 +119,69 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         }
 
 
+
+
+    private fun requestMedicalBluetoothPermissions() {
+        val needed = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 31) {
+            if (checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
+                needed.add(Manifest.permission.BLUETOOTH_SCAN)
+            }
+            if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                needed.add(Manifest.permission.BLUETOOTH_CONNECT)
+            }
+        } else if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        if (needed.isNotEmpty()) {
+            requestPermissions(needed.toTypedArray(), 43)
+            return
+        }
+        beginMedicalScan()
+    }
+
+    private fun beginMedicalScan() {
+        medicalDevices.clear()
+        medicalBluetooth.startScan()
+        resultView.text = "Suche nach kompatiblen Bluetooth-Pulsoximetern …"
+    }
+
+    private fun showMedicalDevices() {
+        val devices = medicalDevices.values.toList()
+        if (devices.isEmpty()) return
+        val labels = devices.map { device ->
+            val name = try { device.name ?: "Bluetooth-Messgerät" } catch (_: SecurityException) { "Bluetooth-Messgerät" }
+            "$name · ${device.address}"
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Gefundene Bluetooth-Geräte")
+            .setItems(labels) { _, which ->
+                medicalBluetooth.connect(devices[which])
+            }
+            .setNegativeButton("Weiter suchen", null)
+            .setNeutralButton("Suche stoppen") { _, _ -> medicalBluetooth.stopScan() }
+            .show()
+    }
+
+    override fun onDeviceFound(device: BluetoothDevice, name: String) {
+        runOnUiThread {
+            medicalDevices[device.address] = device
+            resultView.text = "Bluetooth-Gerät gefunden: $name. Tippe auf „Geräte auswählen“."
+            if (!isFinishing) showMedicalDevices()
+        }
+    }
+
+    override fun onStatus(message: String) {
+        runOnUiThread { resultView.text = message }
+    }
+
+    override fun onMeasurement(oxygenPercent: Double?, pulseBpm: Double?) {
+        runOnUiThread {
+            val oxygenText = oxygenPercent?.let { String.format(Locale.GERMANY, "%.1f %%", it) } ?: "nicht geliefert"
+            val pulseText = pulseBpm?.let { String.format(Locale.GERMANY, "%.0f bpm", it) } ?: "nicht geliefert"
+            resultView.text = "LIVE-DATEN VOM BLUETOOTH-MESSGERÄT\nSpO₂: $oxygenText\nPuls: $pulseText\n\nMesswerte des Geräts – keine medizinische Diagnose."
+        }
+    }
 
     private fun showMedicalStatus() {
         AlertDialog.Builder(this)
@@ -272,6 +344,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         if (requestCode == 41 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             listenOnce()
         }
+        if (requestCode == 43) {
+            val granted = permissions.indices.all { grantResults.getOrNull(it) == PackageManager.PERMISSION_GRANTED }
+            if (granted) beginMedicalScan()
+            else resultView.text = "Ohne Bluetooth-Berechtigung kann VEXORA keine Messgeräte suchen."
+        }
         if (requestCode == 42) {
             val micGranted = permissions.indices.any {
                 permissions[it] == Manifest.permission.RECORD_AUDIO &&
@@ -284,6 +361,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         recognizer?.destroy()
+        medicalBluetooth.disconnect()
         tts?.shutdown()
         super.onDestroy()
     }
