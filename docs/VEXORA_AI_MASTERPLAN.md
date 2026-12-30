@@ -95,13 +95,22 @@ Das Produkt besteht aus:
 - PWA-Oberfläche mit Räumen, Demo-Geräten, Szenen, Automationen und Energie-Demo.
 - Mobile CSS-Anpassungen.
 - Native Android-Grundstruktur mit deutscher Spracheingabe per manuellem Mikrofonstart, Sprachausgabe, Accessibility Service, App-Start, Scrollen, Zurück, zugänglichem Textauslesen und sichtbarem STOPP-Overlay.
+- Erste Bluetooth-LE-Anbindung für Geräte, die den Bluetooth-SIG-Pulsoximeter-Dienst (0x1822) und die Messcharakteristik (0x2A5F) standardkonform bereitstellen. Die App kann solche Geräte suchen, verbinden und übermittelte SpO₂-/Pulsdaten anzeigen.
 - GitHub-Actions-Workflow für Android-Builds.
 
-### Aktueller Wake-Word-Prototyp\n- In der nativen App gibt es Schaltflächen zum Aktivieren und Deaktivieren von „Hey VEXORA“.\n- Bei Aktivierung läuft ein sichtbarer Android-Mikrofon-Foreground-Service mit permanenter Benachrichtigung und STOPP-Aktion.\n- Der Prototyp verwendet ausschließlich Androids On-Device-SpeechRecognizer; wenn das Gerät diese Funktion nicht anbietet, startet er nicht.\n- Er wartet auf „Hey VEXORA“, fragt anschließend nach dem Befehl und kann einige bereits implementierte Handy-Aktionen anstoßen.\n- Einschränkungen: wiederholte SpeechRecognizer-Sitzungen sind kein dedizierter Low-Power-Hotword-Chip. Akkuverbrauch, Erkennungs-Lücken, OEM-Hintergrundlimits, Sperrbildschirm-Verhalten und Gerätekompatibilität müssen auf echten Geräten getestet werden. Ein dauerhaftes Wake-Word wie beim Google Assistant ist damit noch nicht garantiert.\n\n### Noch nicht fertig / nicht als vorhanden ausgeben
+### Aktueller Wake-Word-Prototyp\n- In der nativen App gibt es Schaltflächen zum Aktivieren und Deaktivieren von „Hey VEXORA“.\n- Bei Aktivierung läuft ein sichtbarer Android-Mikrofon-Foreground-Service mit permanenter Benachrichtigung und STOPP-Aktion.\n- Der Prototyp verwendet ausschließlich Androids On-Device-SpeechRecognizer; wenn das Gerät diese Funktion nicht anbietet, startet er nicht.\n- Er wartet auf „Hey VEXORA“, fragt anschließend nach dem Befehl und kann einige bereits implementierte Handy-Aktionen anstoßen.\n- Einschränkungen: wiederholte SpeechRecognizer-Sitzungen sind kein dedizierter Low-Power-Hotword-Chip. Akkuverbrauch, Erkennungs-Lücken, OEM-Hintergrundlimits, Sperrbildschirm-Verhalten und Gerätekompatibilität müssen auf echten Geräten getestet werden. Ein dauerhaftes Wake-Word wie beim Google Assistant ist damit noch nicht garantiert.\n\n### Medizinische Geräte: Stand und Grenzen
+- Der native Bluetooth-LE-Connector sucht nach Geräten und unterstützt den standardisierten Bluetooth-SIG-Pulsoximeter-Dienst (0x1822) mit Messcharakteristik (0x2A5F).
+- Das ist keine universelle Smartwatch-Unterstützung: viele Uhren und Fitnessarmbänder übertragen Messwerte nur über Hersteller-Apps oder proprietäre SDKs. Für diese Geräte sind je Hersteller Health-Connect- oder SDK-Connectoren nötig.
+- Die Bluetooth-Anbindung muss mit realen Geräten getestet werden. Ein gefundener Bluetooth-Name allein bedeutet nicht, dass das Gerät kompatible Messdaten sendet.
+- Messwerte sind Geräteanzeigen und keine Diagnose. VEXORA darf daraus keine Notfall-Erkennung oder medizinische Alarmgarantie ableiten.
+
+### Noch nicht fertig / nicht als vorhanden ausgeben
 - Produktionsreifes Wake-Word „Hey VEXORA“ mit zuverlässigem Start aus Standby/gesperrtem Zustand. Ein erster opt-in Hintergrund-Prototyp wurde ergänzt; er nutzt Android-On-Device-Spracherkennung in einer sichtbaren Mikrofon-Foreground-Service-Sitzung und ist noch kein System-Hotword wie Google Assistant.
 - Echte KI-Engine/Backend-Verbindung und mehrstufige Agentenplanung.
 - Robustes semantisches Erkennen und Bedienen beliebiger App-Oberflächen.
 - Bestätigungsdialoge für vorbereitete Nachrichten und andere sensible Aktionen.
+- Health-Connect-Anbindung für Smartwatches/Fitnessarmbänder und zusätzliche Hersteller-SDKs.
+- Hersteller-spezifische Bluetooth-Protokolle für Pulsoximeter, die den Bluetooth-SIG-Standard nicht verwenden.
 - Echte Smart-Home-Geräteverbindungen und Live-Kameraintegration.
 - Xbox-, PC- und TV-Connectoren.
 - Signierter Release-Build und Play-Store-Veröffentlichung.
