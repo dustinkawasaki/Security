@@ -28,6 +28,7 @@ class VexoraWakeWordService : Service(), TextToSpeech.OnInitListener {
     private var waitingForCommand = false
     private var listening = false
     private var restarting = false
+    @Volatile private var stopped = false
 
     override fun onCreate() {
         super.onCreate()
@@ -90,7 +91,7 @@ class VexoraWakeWordService : Service(), TextToSpeech.OnInitListener {
     private fun isOfflineSpeechAvailable(): Boolean = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
 
     private fun beginListening() {
-        if (listening || isDestroyed) return
+        if (listening || stopped) return
         if (!isOfflineSpeechAvailable()) {
             stopSelf()
             return
@@ -173,7 +174,7 @@ class VexoraWakeWordService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun scheduleRestart(delay: Long) {
-        if (restarting || isDestroyed) return
+        if (restarting || stopped) return
         restarting = true
         handler.postDelayed({
             restarting = false
@@ -190,6 +191,7 @@ class VexoraWakeWordService : Service(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+        stopped = true
         handler.removeCallbacksAndMessages(null)
         recognizer?.destroy()
         recognizer = null
